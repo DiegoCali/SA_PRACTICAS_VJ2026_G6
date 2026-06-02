@@ -6,6 +6,25 @@ Esta carpeta corresponde al caso de uso extendido **CDU02 - Visualización de pe
 
 En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conservar su archivo editable crudo (`.drawio`) y su versión exportada en vector (`.svg`):
 
+- **Diagramas de Casos de Uso**
+- **Diagramas de Actividades**
+- **Diagramas de Secuencias**
+- **Diagramas de Entidad-Relación** (por cada microservicio involucrado)
+
+## Diagramas del módulo
+
+### Diagramas disponibles
+
+- **Casos de Uso**
+  - Archivo editable: [casos-uso-peliculas-categoria.drawio](./casos-uso-peliculas-categoria.drawio)
+  - Archivo exportado: [casos-uso-peliculas-categoria.svg](./casos-uso-peliculas-categoria.svg)
+
+### Diagramas pendientes
+
+- **Diagrama de Actividades**: pendiente para modelar el flujo de consulta y filtrado por categoría.
+- **Diagrama de Secuencias**: pendiente para mostrar la interacción entre usuario, frontend y servicio de cartelera.
+- **Diagrama Entidad-Relación**: pendiente para el microservicio de Películas/Cartelera.
+
 ## CDU02 - Visualización de Películas por Categoría
 
 ![](./casos-uso-peliculas-categoria.svg)
