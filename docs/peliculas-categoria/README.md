@@ -18,16 +18,20 @@ En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conser
 - **Casos de Uso**
   - Archivo editable: [casos-uso-peliculas-categoria.drawio](./casos-uso-peliculas-categoria.drawio)
   - Archivo exportado: [casos-uso-peliculas-categoria.svg](./casos-uso-peliculas-categoria.svg)
+- **Diagrama de Actividades**
+  - Archivo editable: [actividad-peliculas-categoria.drawio](./actividad-peliculas-categoria.drawio)
+  - Archivo exportado: [actividad-peliculas-categoria.svg](./actividad-peliculas-categoria.svg)
 
 ### Diagramas pendientes
 
-- **Diagrama de Actividades**: pendiente para modelar el flujo de consulta y filtrado por categoría.
 - **Diagrama de Secuencias**: pendiente para mostrar la interacción entre usuario, frontend y servicio de cartelera.
 - **Diagrama Entidad-Relación**: pendiente para el microservicio de Películas/Cartelera.
 
 ## CDU02 - Visualización de Películas por Categoría
 
 ![](./casos-uso-peliculas-categoria.svg)
+
+![](./actividad-peliculas-categoria.svg)
 
 ---
 
