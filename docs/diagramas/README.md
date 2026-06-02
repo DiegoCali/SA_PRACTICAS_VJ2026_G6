@@ -15,5 +15,6 @@ A continuación se detalla a quién corresponde la elaboración de cada uno de l
 - **Diagrama Lógico:** Responsable: **Kimberly**
 - **Diagrama de Procesos:** Responsable: **Diego Josué**
 - **Diagrama de Componentes (PIM):** Responsable: **Josué**
-- **Diagrama de Despliegue y Bloques:** Responsable: **Gabriel**
+- **Diagrama de Despliegue:** Responsable: **Gabriel**
 - **Diagrama de Componentes (PSM):** Responsable: **Diego Cali**
+- **Diagrama de Arquitectura General (Bloques):** Responsable: **Dereck**
