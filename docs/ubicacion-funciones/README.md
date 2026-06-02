@@ -6,13 +6,13 @@ Esta carpeta corresponde al caso de uso **CDU01 - Selección de Ubicación y Fun
 
 En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe subir el archivo editable crudo y su respectiva versión exportada en vector (`.svg` o `.png`):
 
-- [x] **Diagramas de Casos de Uso** - `seleccion_ubicacion_funciones.uxf` / `seleccion_ubicacion_funciones.png`
+- [x] **Diagramas de Casos de Uso** - `seleccion_ubicacion_funciones.drawio` / `seleccion_ubicacion_funciones.png`
 - [ ] **Diagramas de Escenarios** (si aplica)
 - [ ] **Diagramas de Actividades**
 - [ ] **Diagramas de Secuencias**
-- [x] **Diagramas de Entidad-Relación** - `er_cdu01.png` (DBML listo, pendiente exportar imagen)
+- [x] **Diagramas de Entidad-Relación** - `er_cdu01.drawio` / `er_cdu01.svg` (pendiente exportar imagen)
 
-> **Herramienta utilizada:** Los diagramas de este módulo fueron elaborados con **UMLetino**. El archivo editable crudo tiene extensión `.uxf` (`seleccion_ubicacion_funciones.uxf`) y puede abrirse directamente en [UMLetino](https://www.umletino.com/) o en el plugin UMLet para VS Code / IntelliJ. La imagen exportada se encuentra como `seleccion_ubicacion_funciones.png`.
+> **Herramienta utilizada:** Los diagramas de este módulo fueron elaborados con **draw.io**. El archivo editable crudo tiene extensión `.drawio` y puede abrirse en [draw.io](https://app.diagrams.net/) o en el plugin draw.io para VS Code. La imagen exportada se encuentra como `seleccion_ubicacion_funciones.png`.
 
 ---
 
@@ -20,7 +20,7 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 #### Diagrama de Casos de Uso CDU01
 
-![diagrama_CDU01](seleccion_ubicacion_funciones.png)
+![diagrama_CDU01](seleccion_ubicacion_funciones.svg)
 
 ---
 
@@ -67,8 +67,8 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 | Actores           | Usuario                                                                                                                                                                                                                                                                                                                                                  |
 | Descripción       | Muestra al usuario todas las funciones programadas en el cine seleccionado, agrupadas por película e incluyendo tipo de proyección (Estreno, Pre-venta, Re-estreno), sala y horario.                                                                                                                                                                     |
 | Precondiciones    | CDU01.2 completado: cine seleccionado.                                                                                                                                                                                                                                                                                                                   |
-| Postcondiciones   | El usuario puede seleccionar una función para ver su detalle (CDU01.4) o aplicar filtros opcionales (CDU01.5).                                                                                                                                                                                                                                           |
-| Flujo principal   | 1. El sistema recupera las funciones activas del cine seleccionado.<br>2. El sistema agrupa las funciones por película.<br>3. Para cada película se muestran los horarios disponibles, sala y tipo de proyección.<br>4. El usuario selecciona una función específica.<br>5. El sistema navega al detalle de la función (CDU01.4).                        |
+| Postcondiciones   | El usuario puede seleccionar una función para ver su detalle (CDU01.4) o aplicar filtros opcionales sobre el listado.                                                                                                                                                                                                                                           |
+| Flujo principal   | 1. El sistema recupera las funciones activas del cine seleccionado.<br>2. El sistema agrupa las funciones por película.<br>3. Para cada película se muestran los horarios disponibles, sala y tipo de proyección.<br>4. El usuario selecciona una función específica.<br>5. El sistema navega al detalle de la función (CDU01.4).<br>*El usuario puede filtrar el listado por fecha o tipo de proyección (Estreno, Pre-venta, Re-estreno) en cualquier momento; la lista se actualiza en tiempo real sin abandonar esta vista.* |
 | Flujo alterno     | **FA1 - Sin funciones para la fecha:**<br>1. El sistema muestra "No hay funciones disponibles para la fecha seleccionada."<br>2. Se sugiere al usuario seleccionar otra fecha.<br><br>**FE1 - Error al cargar funciones:**<br>1. El servicio de cartelera no responde.<br>2. El sistema muestra "No fue posible cargar las funciones. Intente de nuevo." |
 | Reglas de negocio | Solo se muestran funciones con fecha y hora posterior al momento actual.<br>Las funciones ya iniciadas no aparecen en el listado.                                                                                                                                                                                                                        |
 | Reglas de calidad | El listado debe reflejar el estado real con un desfase máximo de 30 segundos.                                                                                                                                                                                                                                                                            |
@@ -93,79 +93,56 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 ---
 
 
-## CDU01.5 - Filtrar funciones *(extend de CDU01.3)*
 
-| Campo             | Detalle                                                                                                                                                                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nombre            | Filtrar funciones                                                                                                                                                                                                                            |
-| Código            | CDU01.5                                                                                                                                                                                                                                      |
-| Actores           | Usuario                                                                                                                                                                                                                                      |
-| Descripción       | Permite al usuario aplicar filtros opcionales sobre la lista de funciones visible en CDU01.3: por fecha o por tipo de proyección (Estreno, Pre-venta, Re-estreno).                                                                           |
-| Precondiciones    | CDU01.3 activo: el usuario está visualizando el listado de funciones de un cine.                                                                                                                                                             |
-| Postcondiciones   | La lista de funciones se actualiza en pantalla según los filtros aplicados.                                                                                                                                                                  |
-| Flujo principal   | 1. El usuario selecciona la opción de filtrar.<br>2. El sistema muestra las opciones disponibles: fecha y tipo de proyección.<br>3. El usuario configura uno o más filtros.<br>4. El sistema actualiza la lista de funciones en tiempo real. |
-| Flujo alterno     | **FA1 - Sin resultados con los filtros aplicados:**<br>1. El sistema muestra "No hay funciones que coincidan con los filtros aplicados."<br>2. Se ofrece la opción de limpiar filtros para volver a CDU01.3 completo.                        |
-| Reglas de negocio | Los filtros son acumulables.<br>Al limpiar los filtros, se restaura la lista completa de CDU01.3.                                                                                                                                            |
-| Reglas de calidad | La actualización de la lista al aplicar filtros no debe exceder 1 segundo.                                                                                                                                                                   |
 ---
 
 ## Diagrama Entidad-Relación - Servicio CDU01
 
-> Motor: **PostgreSQL**. El servicio CDU01 es dueño de las tablas `Ciudad`, `Cine`, `Sala` y `Funcion`. La entidad `Pelicula` pertenece al servicio CDU02; `pelicula_id` en `Funcion` es una **referencia lógica entre servicios** (no una FK real de base de datos - la integridad se garantiza a nivel de aplicación).
+> Motor: **PostgreSQL**. El servicio CDU01 es dueño de las tablas `Ciudad`, `Cine`, `Sala` y `Funcion`. La entidad `Pelicula` pertenece al servicio CDU02; `pelicula_id` en `Funcion` es una **referencia lógica entre servicios** (no una FK real de base de datos — la integridad se garantiza a nivel de aplicación). Archivo editable: `er_cdu01.drawio` (draw.io).
 
 ![er_cdu01](er_cdu01.svg)
 
-### Código DBML (dbdiagram.io)
+### Script SQL propuesto (PostgreSQL)
 
-```dbml
-// CDU01 – Servicio de Ubicación y Funciones
-// FilmStars | Motor: PostgreSQL
+```sql
+-- CDU01: Servicio de Ubicación y Funciones — FilmStars
+-- Motor: PostgreSQL
 
-Enum tipo_sala {
-  "2D"
-  "3D"
-  "IMAX"
-  "VIP"
-}
+CREATE TYPE tipo_sala AS ENUM ('2D', '3D', 'IMAX', 'VIP');
+CREATE TYPE tipo_proyeccion AS ENUM ('ESTRENO', 'PRE_VENTA', 'RE_ESTRENO');
 
-Enum tipo_proyeccion {
-  ESTRENO
-  PRE_VENTA
-  RE_ESTRENO
-}
+CREATE TABLE Ciudad (
+    id          SERIAL          PRIMARY KEY,
+    nombre      VARCHAR(100)    NOT NULL,
+    pais        VARCHAR(100)    NOT NULL DEFAULT 'Guatemala',
+    activo      BOOLEAN         NOT NULL DEFAULT TRUE
+);
 
-Table Ciudad {
-  id serial [pk]
-  nombre varchar(100) [not null]
-  pais varchar(100) [not null, default: 'Guatemala']
-  activo boolean [not null, default: true]
-}
+CREATE TABLE Cine (
+    id          SERIAL          PRIMARY KEY,
+    ciudad_id   INT             NOT NULL REFERENCES Ciudad(id),
+    nombre      VARCHAR(150)    NOT NULL,
+    direccion   VARCHAR(255)    NOT NULL,
+    activo      BOOLEAN         NOT NULL DEFAULT TRUE
+);
 
-Table Cine {
-  id serial [pk]
-  ciudad_id int [not null, ref: > Ciudad.id]
-  nombre varchar(150) [not null]
-  direccion varchar(255) [not null]
-  activo boolean [not null, default: true]
-}
+CREATE TABLE Sala (
+    id          SERIAL          PRIMARY KEY,
+    cine_id     INT             NOT NULL REFERENCES Cine(id),
+    nombre      VARCHAR(50)     NOT NULL,
+    capacidad   INT             NOT NULL,
+    tipo_sala   tipo_sala       NOT NULL
+);
 
-Table Sala {
-  id serial [pk]
-  cine_id int [not null, ref: > Cine.id]
-  nombre varchar(50) [not null]
-  capacidad int [not null]
-  tipo_sala tipo_sala [not null]
-}
-
-Table Funcion {
-  id serial [pk]
-  sala_id int [not null, ref: > Sala.id]
-  pelicula_id int [not null, note: 'Ref. lógica al servicio CDU02 – sin FK real']
-  fecha_hora timestamp [not null]
-  tipo_proyeccion tipo_proyeccion [not null]
-  precio decimal(10,2) [not null]
-  activo boolean [not null, default: true]
-}
+CREATE TABLE Funcion (
+    id               SERIAL           PRIMARY KEY,
+    sala_id          INT              NOT NULL REFERENCES Sala(id),
+    pelicula_id      INT              NOT NULL, -- Ref. lógica al servicio CDU02 (sin FK real)
+    fecha_hora       TIMESTAMP        NOT NULL,
+    tipo_proyeccion  tipo_proyeccion  NOT NULL,
+    precio           DECIMAL(10,2)    NOT NULL,
+    activo           BOOLEAN          NOT NULL DEFAULT TRUE
+);
 ```
 
 ---
