@@ -6,11 +6,16 @@ Esta carpeta corresponde a un caso de uso extendido del sistema.
 
 En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe subir el archivo editable crudo (`.drawio`) y su respectiva versión exportada en vector (`.svg`):
 
+Debido a la alta complejidad de este dominio (manejo de concurrencia), las responsabilidades se han dividido de la siguiente manera:
+
+**Responsable Original:**
 - **Diagramas de Casos de Uso**
 - **Diagramas de Escenarios** (si aplica)
-- **Diagramas de Actividades**
-- **Diagramas de Secuencias**
 - **Diagramas de Entidad-Relación** (por cada microservicio involucrado)
+
+**Dereck:**
+- **Diagramas de Actividades** (Flujos de selección y estado)
+- **Diagramas de Secuencias** (Comunicación asíncrona, Message Broker)
 
 > **Nota:** No se han creado los archivos `.drawio` ni `.svg` por defecto. Los responsables de documentar el caso de uso deberán generar los diagramas y almacenarlos en esta carpeta siguiendo la convención de extensiones.
 
