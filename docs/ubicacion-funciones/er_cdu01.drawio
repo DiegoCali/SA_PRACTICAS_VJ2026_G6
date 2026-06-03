@@ -2,8 +2,6 @@
   <root>
     <mxCell id="0" />
     <mxCell id="1" parent="0" />
-
-    <!-- ===== CIUDAD ===== -->
     <mxCell id="2" value="Ciudad" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
       <mxGeometry x="40" y="40" width="260" height="150" as="geometry" />
     </mxCell>
@@ -43,8 +41,6 @@
     <mxCell id="14" value="activo: BOOLEAN" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;" vertex="1" parent="12">
       <mxGeometry x="40" width="220" height="30" as="geometry"><mxRectangle width="220" height="30" as="alternateBounds" /></mxGeometry>
     </mxCell>
-
-    <!-- ===== CINE ===== -->
     <mxCell id="15" value="Cine" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fontSize=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
       <mxGeometry x="380" y="40" width="260" height="180" as="geometry" />
     </mxCell>
@@ -93,8 +89,6 @@
     <mxCell id="30" value="activo: BOOLEAN" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;" vertex="1" parent="28">
       <mxGeometry x="40" width="220" height="30" as="geometry"><mxRectangle width="220" height="30" as="alternateBounds" /></mxGeometry>
     </mxCell>
-
-    <!-- ===== SALA ===== -->
     <mxCell id="31" value="Sala" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
       <mxGeometry x="720" y="40" width="260" height="180" as="geometry" />
     </mxCell>
@@ -143,8 +137,6 @@
     <mxCell id="46" value="tipo_sala: tipo_sala" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;" vertex="1" parent="44">
       <mxGeometry x="40" width="220" height="30" as="geometry"><mxRectangle width="220" height="30" as="alternateBounds" /></mxGeometry>
     </mxCell>
-
-    <!-- ===== FUNCION ===== -->
     <mxCell id="47" value="Funcion" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fontSize=14;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
       <mxGeometry x="1060" y="40" width="290" height="240" as="geometry" />
     </mxCell>
@@ -211,17 +203,12 @@
     <mxCell id="68" value="activo: BOOLEAN" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;" vertex="1" parent="66">
       <mxGeometry x="40" width="250" height="30" as="geometry"><mxRectangle width="250" height="30" as="alternateBounds" /></mxGeometry>
     </mxCell>
-
-    <!-- ===== RELACIONES FK ===== -->
-    <!-- Ciudad.id → Cine.ciudad_id -->
     <mxCell id="69" value="" style="endArrow=ERmany;startArrow=ERone;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="3" target="19" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <!-- Cine.id → Sala.cine_id -->
     <mxCell id="70" value="" style="endArrow=ERmany;startArrow=ERone;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="16" target="35" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <!-- Sala.id → Funcion.sala_id -->
     <mxCell id="71" value="" style="endArrow=ERmany;startArrow=ERone;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="32" target="51" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>

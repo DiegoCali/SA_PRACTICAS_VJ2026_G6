@@ -1,6 +1,4 @@
-# Documentación de Caso de Uso Extendido
-
-Esta carpeta corresponde al caso de uso **CDU01 - Selección de Ubicación y Funciones**.
+# Documentación CDU01 - Selección de Ubicación y Funciones
 
 ## Estructura de la carpeta
 
@@ -8,19 +6,26 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 - [x] **Diagramas de Casos de Uso** - `seleccion_ubicacion_funciones.drawio` / `seleccion_ubicacion_funciones.png`
 - [x] **Diagramas de Escenarios** (si aplica)
-- [ ] **Diagramas de Actividades**
-- [ ] **Diagramas de Secuencias**
+- [x] **Diagramas de Actividades** - `diagrama_actividades_cdu01.drawio` / `diagrama_actividades_cdu01.svg`
+- [x] **Diagramas de Secuencias** - `diagrama_secuencia_cdu01.drawio` / `diagrama_secuencia_cdu01.svg`
 - [x] **Diagramas de Entidad-Relación** - `er_cdu01.drawio` / `er_cdu01.svg` (pendiente exportar imagen)
 
 > **Herramienta utilizada:** Los diagramas de este módulo fueron elaborados con **draw.io**. El archivo editable crudo tiene extensión `.drawio` y puede abrirse en [draw.io](https://app.diagrams.net/) o en el plugin draw.io para VS Code. La imagen exportada se encuentra como `seleccion_ubicacion_funciones.png`.
 
 ---
 
+# Diagrama de Actividades
+![diagrama_actividades](diagrama_actividades_cdu01.svg)
+
+# Diagrama de Secuencia
+![diagrama_secuencia](diagrama_secuencia_cdu01.svg)
+
+# Diagrama de Casos de Uso
+
 ## CDU01 - Selección de Ubicación y Funciones
-
-#### Diagrama de Casos de Uso CDU01
-
 ![diagrama_CDU01](seleccion_ubicacion_funciones.svg)
+
+
 
 ---
 
@@ -81,51 +86,8 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 ## Diagrama Entidad-Relación - Servicio CDU01
 
-> Motor: **PostgreSQL**. El servicio CDU01 es dueño de las tablas `Ciudad`, `Cine`, `Sala` y `Funcion`. La entidad `Pelicula` pertenece al servicio CDU02; `pelicula_id` en `Funcion` es una **referencia lógica entre servicios** (no una FK real de base de datos — la integridad se garantiza a nivel de aplicación). Archivo editable: `er_cdu01.drawio` (draw.io).
+> Motor: **PostgreSQL**. El servicio CDU01 es dueño de las tablas `Ciudad`, `Cine`, `Sala` y `Funcion`. La entidad `Pelicula` pertenece al servicio CDU02; `pelicula_id` en `Funcion` es una **referencia lógica entre servicios** (no una FK real de base de datos - la integridad se garantiza a nivel de aplicación). Archivo editable: `er_cdu01.drawio` (draw.io).
 
 ![er_cdu01](er_cdu01.svg)
-
-### Script SQL propuesto (PostgreSQL)
-
-```sql
--- CDU01: Servicio de Ubicación y Funciones — FilmStars
--- Motor: PostgreSQL
-
-CREATE TYPE tipo_sala AS ENUM ('2D', '3D', 'IMAX', 'VIP');
-CREATE TYPE tipo_proyeccion AS ENUM ('ESTRENO', 'PRE_VENTA', 'RE_ESTRENO');
-
-CREATE TABLE Ciudad (
-    id          SERIAL          PRIMARY KEY,
-    nombre      VARCHAR(100)    NOT NULL,
-    pais        VARCHAR(100)    NOT NULL DEFAULT 'Guatemala',
-    activo      BOOLEAN         NOT NULL DEFAULT TRUE
-);
-
-CREATE TABLE Cine (
-    id          SERIAL          PRIMARY KEY,
-    ciudad_id   INT             NOT NULL REFERENCES Ciudad(id),
-    nombre      VARCHAR(150)    NOT NULL,
-    direccion   VARCHAR(255)    NOT NULL,
-    activo      BOOLEAN         NOT NULL DEFAULT TRUE
-);
-
-CREATE TABLE Sala (
-    id          SERIAL          PRIMARY KEY,
-    cine_id     INT             NOT NULL REFERENCES Cine(id),
-    nombre      VARCHAR(50)     NOT NULL,
-    capacidad   INT             NOT NULL,
-    tipo_sala   tipo_sala       NOT NULL
-);
-
-CREATE TABLE Funcion (
-    id               SERIAL           PRIMARY KEY,
-    sala_id          INT              NOT NULL REFERENCES Sala(id),
-    pelicula_id      INT              NOT NULL, -- Ref. lógica al servicio CDU02 (sin FK real)
-    fecha_hora       TIMESTAMP        NOT NULL,
-    tipo_proyeccion  tipo_proyeccion  NOT NULL,
-    precio           DECIMAL(10,2)    NOT NULL,
-    activo           BOOLEAN          NOT NULL DEFAULT TRUE
-);
-```
 
 ---

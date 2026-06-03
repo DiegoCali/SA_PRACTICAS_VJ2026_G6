@@ -1,0 +1,222 @@
+<mxfile host="65bd71144e">
+    <diagram id="cdu01-secuencia" name="Diagrama de Secuencia">
+        <mxGraphModel dx="1235" dy="662" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1400" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Diagrama de Secuencia - Selección de Ubicación y Funciones (CDU01)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=16;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="200" y="20" width="900" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="actor" value="Usuario" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="105" y="80" width="30" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="vista" value="frmUbicacionFunciones" style="shape=umlBoundary;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="365" y="75" width="50" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="control" value="ctrlCDU01" style="shape=umlControl;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="635" y="75" width="50" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="servicio" value="srvUbicacionFunciones" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="905" y="75" width="50" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="life-user" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="205" as="sourcePoint"/>
+                        <mxPoint x="120" y="1370" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-vista" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="390" y="155" as="sourcePoint"/>
+                        <mxPoint x="390" y="1370" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-control" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="660" y="155" as="sourcePoint"/>
+                        <mxPoint x="660" y="1370" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-servicio" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="930" y="155" as="sourcePoint"/>
+                        <mxPoint x="930" y="1370" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="act-vista" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="382" y="230" width="16" height="1130" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-ctrl-1" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="652" y="285" width="16" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-ctrl-2" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="652" y="560" width="16" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-ctrl-3" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="652" y="835" width="16" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-ctrl-4" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="652" y="1110" width="16" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-serv-1" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="922" y="340" width="16" height="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-serv-2" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="922" y="615" width="16" height="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-serv-3" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="922" y="890" width="16" height="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-serv-4" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="922" y="1165" width="16" height="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="m1" value="1.0 acceder()" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="245" as="sourcePoint"/>
+                        <mxPoint x="382" y="245" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m2" value="1.1 getCiudades()" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="398" y="300" as="sourcePoint"/>
+                        <mxPoint x="652" y="300" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m3" value="1.2 consultarCiudades()" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="668" y="355" as="sourcePoint"/>
+                        <mxPoint x="922" y="355" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m4" value="1.2.1 ciudades: List&lt;Ciudad&gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="922" y="410" as="sourcePoint"/>
+                        <mxPoint x="668" y="410" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m5" value="1.2.2 mostrarCiudades(lista)" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="652" y="465" as="sourcePoint"/>
+                        <mxPoint x="398" y="465" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m6" value="1.3 seleccionarCiudad(ciudadId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="120" y="520" as="sourcePoint"/>
+                        <mxPoint x="382" y="520" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m7" value="1.4 getCinesPorCiudad(ciudadId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="398" y="575" as="sourcePoint"/>
+                        <mxPoint x="652" y="575" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m8" value="1.5 consultarCines(ciudadId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="668" y="630" as="sourcePoint"/>
+                        <mxPoint x="922" y="630" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m9" value="1.5.1 cines: List&lt;Cine&gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="922" y="685" as="sourcePoint"/>
+                        <mxPoint x="668" y="685" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m10" value="1.5.2 mostrarCines(lista)" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="652" y="740" as="sourcePoint"/>
+                        <mxPoint x="398" y="740" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m11" value="1.6 seleccionarCine(cineId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="120" y="795" as="sourcePoint"/>
+                        <mxPoint x="382" y="795" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m12" value="1.7 getFunciones(cineId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="398" y="850" as="sourcePoint"/>
+                        <mxPoint x="652" y="850" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m13" value="1.8 consultarFunciones(cineId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="668" y="905" as="sourcePoint"/>
+                        <mxPoint x="922" y="905" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m14" value="1.8.1 funciones: List&lt;Funcion&gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="922" y="960" as="sourcePoint"/>
+                        <mxPoint x="668" y="960" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m15" value="1.8.2 mostrarFunciones(lista)" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="652" y="1015" as="sourcePoint"/>
+                        <mxPoint x="398" y="1015" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m16" value="1.9 seleccionarFuncion(funcionId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="120" y="1070" as="sourcePoint"/>
+                        <mxPoint x="382" y="1070" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m17" value="1.10 getDetalleFuncion(funcionId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="398" y="1125" as="sourcePoint"/>
+                        <mxPoint x="652" y="1125" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m18" value="1.11 consultarDetalle(funcionId)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="668" y="1180" as="sourcePoint"/>
+                        <mxPoint x="922" y="1180" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m19" value="1.11.1 detalle: Funcion" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="922" y="1235" as="sourcePoint"/>
+                        <mxPoint x="668" y="1235" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m20" value="1.11.2 mostrarDetalle(detalle)" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="-15" relative="1" as="geometry">
+                        <mxPoint x="652" y="1290" as="sourcePoint"/>
+                        <mxPoint x="398" y="1290" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m21" value="1.12 confirmarFuncion()" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry x="-0.04" y="10" relative="1" as="geometry">
+                        <mxPoint x="120" y="1345" as="sourcePoint"/>
+                        <mxPoint x="382" y="1345" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
