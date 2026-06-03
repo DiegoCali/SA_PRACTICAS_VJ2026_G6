@@ -1,49 +1,150 @@
-# Documentación de Caso de Uso Extendido
+# Diagramas
 
-Esta carpeta corresponde a un caso de uso extendido del sistema.
+## Actividades
 
-## Estructura de la carpeta
+![actividades](./compra-boletos-act.svg)
 
-En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe subir el archivo editable crudo (`.drawio`) y su respectiva versión exportada en vector (`.svg`):
+## Secuencia
 
-- **Diagramas de Casos de Uso**
-- **Diagramas de Escenarios** (si aplica)
-- **Diagramas de Actividades**
-- **Diagramas de Secuencias**
-- **Diagramas de Entidad-Relación** (por cada microservicio involucrado)
+![secuencia](./compra-boletos-sec.svg)
 
-> **Nota:** No se han creado los archivos `.drawio` ni `.svg` por defecto. Los responsables de documentar el caso de uso deberán generar los diagramas y almacenarlos en esta carpeta siguiendo la convención de extensiones.
+## Entidad relacion
 
-## Plantilla del Caso de Uso
+![entidad-relacion](./compra-boletos-er.svg)
 
-Utilicen la siguiente plantilla en Markdown para documentar y detallar el caso de uso correspondiente:
+## Caso de uso
 
-### [Nombre del Caso de Uso]
+![caso-uso](./compra-boletos-cdu.svg)
 
-**Código:** CU-XXX  
-**Actor Principal:** [Nombre del actor que inicia el caso de uso]  
-**Actores Secundarios:** [Si aplica, otros actores o sistemas involucrados]  
+# Casos de Uso: Gestión Compra de Boletos
+
+### CU-001: Realizar Compra
+
+**Código:** CU-001  
+**Actor Principal:** Usuario  
+**Actores Secundarios:** Pasarela de Pagos (Simulada)  
 
 **Descripción:**  
-[Breve descripción de lo que el actor quiere lograr con este caso de uso.]
+El usuario inicia el proceso de compra de boletos seleccionando los asientos deseados y proporcionando sus datos de facturación para obtener los boletos de su función. Este es el flujo orquestador central.
 
 **Precondiciones:**  
-- [Condición que debe ser verdadera antes de que el caso de uso pueda comenzar.]
-- [Otra precondición...]
+- El usuario debe haber seleccionado previamente los asientos.
+- El usuario debe proporcionar los datos de facturación en un formulario (NIT, Nombre Cliente, Dirección).
 
 **Flujo Principal (Básico):**  
-1. El actor hace [acción].
-2. El sistema responde con [respuesta].
-3. El actor provee [información].
-4. El sistema valida y realiza [proceso].
-5. El sistema notifica el éxito de la operación.
+1. El Usuario envía la solicitud para iniciar la compra con la lista de asientos y sus datos de facturación.
+2. El sistema incluye el caso de uso **Consultar Asientos Seleccionados (CU-002)** para validar la disponibilidad.
+3. El sistema valida que los asientos están disponibles.
+4. El sistema incluye el caso de uso **Pago con tarjeta (CU-003)** para procesar la transacción.
+5. El sistema confirma la recepción del pago aprobado.
+6. El sistema registra la Compra y genera los Boletos asociados (con su respectivo Código QR).
+7. El sistema confirma la compra y retorna los boletos generados al Usuario.
 
 **Flujos Alternativos (Excepciones):**  
-- **2a. Excepción de validación:** 
-  1. Si en el paso 2 la validación falla, el sistema muestra el error "XXX".
-  2. El actor corrige la información y el flujo retorna al paso 2 del flujo principal.
-- **[Otro flujo alternativo]**
+- **3a. Error de disponibilidad:** 
+  1. Si en el paso 3 los asientos no son válidos o ya están ocupados, el sistema muestra un Error de Disponibilidad al usuario.
+  2. El flujo termina.
+- **5a. Pago rechazado:** 
+  1. Si el pago es rechazado por la pasarela, se ejecuta el caso de uso extendido **Cancelar compra (CU-004)**.
+- **5b. Cancelación voluntaria:** 
+  1. El usuario decide no continuar con la transacción antes de confirmar el pago y ejecuta el caso de uso extendido **Cancelar compra (CU-004)**.
 
 **Postcondiciones:**  
-- [Estado final del sistema si el caso de uso es exitoso.]
-- [Otra postcondición...]
+- Se crea un registro de la `Compra` en estado "Completada".
+- Se crea el registro del `Pago` asociado a la compra.
+- Se crean los `Boleto`s (con su ID de función y Código QR).
+- Los asientos quedan definitivamente bloqueados/vendidos.
+
+---
+
+### CU-002: Consultar Asientos Seleccionados
+
+**Código:** CU-002  
+**Actor Principal:** Servicio Compra Boletos  
+**Actores Secundarios:** N/A  
+
+**Descripción:**  
+El sistema verifica que la lista de asientos seleccionados por el usuario se encuentre validada y disponible antes de proceder con el cobro.
+
+**Precondiciones:**  
+- El sistema recibe una lista de IDs de asientos que el usuario desea comprar.
+
+**Flujo Principal (Básico):**  
+1. El Servicio Compra Boletos recibe la petición de validación de asientos.
+2. El sistema consulta el estado actual de los asientos solicitados (verificando en las entidades correspondientes al otro microservicio).
+3. El sistema confirma que todos los asientos están disponibles.
+4. El sistema reserva temporalmente los asientos.
+5. El sistema retorna la confirmación de validez al flujo de compra.
+
+**Flujos Alternativos (Excepciones):**  
+- **3a. Asientos no válidos o ya ocupados:** 
+  1. Si uno o más asientos ya no están disponibles, el sistema retorna un rechazo de disponibilidad.
+
+**Postcondiciones:**  
+- Los asientos verificados se confirman como listos para ser pagados.
+
+---
+
+### CU-003: Pago con tarjeta
+
+**Código:** CU-003  
+**Actor Principal:** Usuario  
+**Actores Secundarios:** Pasarela de Pagos (Simulada)  
+
+**Descripción:**  
+Gestiona la comunicación con la pasarela de pagos simulada para procesar el monto total de la compra mediante tarjeta de crédito o débito.
+
+**Precondiciones:**  
+- Los asientos han sido validados exitosamente.
+- Existe un monto total calculado para la compra.
+
+**Flujo Principal (Básico):**  
+1. El sistema solicita al Usuario los datos de su tarjeta (Tipo de Tarjeta, etc.).
+2. El Usuario provee la información de pago.
+3. El sistema envía los datos de la compra (monto) y la tarjeta a la Pasarela de Pagos simulada.
+4. La Pasarela de Pagos procesa la transacción.
+5. La Pasarela de Pagos retorna una respuesta de Aprobación.
+6. El sistema crea un registro de `Pago` con el estado "Aprobado", el tipo de tarjeta, el monto y vinculado al ID de la Compra.
+
+**Flujos Alternativos (Excepciones):**  
+- **5a. Pago Rechazado:** 
+  1. La Pasarela de Pagos retorna una respuesta de Rechazo (fondos insuficientes, tarjeta inválida, etc.).
+  2. El sistema notifica al flujo principal que el pago no fue aprobado.
+
+**Postcondiciones:**  
+- Si es exitoso, se confirma el cobro y se almacena la transacción de `Pago`.
+
+---
+
+### CU-004: Cancelar compra
+
+**Código:** CU-004  
+**Actor Principal:** Usuario  
+**Actores Secundarios:** Servicio Compra Boletos  
+
+**Descripción:**  
+Cancela y revierte el proceso de compra, ya sea por el rechazo de la pasarela de pagos o por una decisión explícita y voluntaria del usuario.
+
+**Precondiciones:**  
+- El caso de uso **Realizar Compra (CU-001)** debe estar en progreso.
+
+**Flujo Principal (Básico) - Cancelación Voluntaria:**  
+1. El Usuario selecciona la opción de "Cancelar Compra" en la interfaz.
+2. El sistema solicita confirmación para cancelar la transacción en curso.
+3. El Usuario confirma la cancelación.
+4. El sistema libera la reserva temporal de los asientos.
+5. El sistema cambia el estado de la `Compra` a "Cancelada".
+6. El sistema notifica al usuario que la compra ha sido cancelada exitosamente.
+
+**Flujos Alternativos (Excepciones):**  
+- **1a. Cancelación automática por pago rechazado:** 
+  1. El sistema detecta un rechazo desde la Pasarela de Pagos.
+  2. El flujo continúa desde el paso 4 del flujo principal, cancelando la compra automáticamente e informando el error de pago al usuario.
+- **3a. Usuario se arrepiente de cancelar:**
+  1. El Usuario no confirma la cancelación.
+  2. El sistema retoma el caso de uso de compra en el paso donde se quedó.
+
+**Postcondiciones:**  
+- El estado de la `Compra` es "Cancelada".
+- Los asientos son liberados y quedan disponibles para otros usuarios.
+- No se genera ningún `Boleto`.
