@@ -1,3 +1,21 @@
+# Diagramas
+
+## Actividades
+
+![actividades](./compra-boletos-act.svg)
+
+## Secuencia
+
+![secuencia](./compra-boletos-sec.svg)
+
+## Entidad relacion
+
+![entidad-relacion](./compra-boletos-er.svg)
+
+## Caso de uso
+
+![caso-uso](./compra-boletos-cdu.svg)
+
 # Casos de Uso: Gestión Compra de Boletos
 
 ### CU-001: Realizar Compra
