@@ -23,8 +23,8 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 ## Tabla CDU03.1 - Ingresar cantidad de asientos
 
-| Campo             | Detalle                                                                                                                                                                                                                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Campo       |       Detalle       |
+|-------------|---------------------|
 | **Nombre** | Ingresar cantidad de asientos |
 | **Codigo** | CDU03.1 |
 | **actores** | Usuario |
@@ -40,8 +40,8 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 ## Tabla CDU03.2 - Seleccionar asientos deseados
 
-| Campo             | Detalle                                                                                                                                                                                                                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Campo       |       Detalle       |
+|-------------|---------------------|
 | **Nombre** | Seleccionar asientos deseados |
 | **Codigo** | CDU03.2 |
 | **actores** | Usuario  |
@@ -57,8 +57,8 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 ## Tabla CDU03.3 - Confirmar selección
 
-| Campo             | Detalle                                                                                                                                                                                                                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Campo       |       Detalle       |
+|-------------|---------------------|
 | **Nombre** | Confirmar selección |
 | **Codigo** | CDU03.3 |
 | **actores** | Usuario |
@@ -71,7 +71,7 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 | **Reglas de calidad** | RC01: El servicio de confirmación no debe bloquear el hilo principal. |
 
 ## Diagrama Entidad Relacion
-![alt text](./ER-Selecionar-siento.png)
+![alt text](./ER-Selecionar-asiento.png)
 
 
 ## Diagrama de Actividades 
