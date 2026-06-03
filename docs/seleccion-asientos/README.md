@@ -9,18 +9,17 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 **Responsable Original:**
 - **Diagramas de Casos de Uso**
-- **Diagramas de Escenarios** (si aplica)
 - **Diagramas de Entidad-Relación** (por cada microservicio involucrado)
-
-**Dereck:**
 - **Diagramas de Actividades** (Flujos de selección y estado)
 - **Diagramas de Secuencias** (Comunicación asíncrona, Message Broker)
 
 
 ## CDU03 - Selección de Asientos
-![](./Casos%20de%20Uso/CDU03-Selecionar-asientos.jpg)
+![alt text](./CDU03-Selecionar-asientos.png)
+
 
 ---
+
 
 ## Tabla CDU03.1 - Ingresar cantidad de asientos
 
@@ -52,7 +51,7 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 | **Flujo principal** | 1. El usuario da clic en un asiento disponible.<br>2. El sistema lo marca como "seleccionado".<br>3. El usuario repite hasta completar la cantidad deseada.<br>4. El sistema no permite seleccionar más de la cantidad indicada. |
 | **Flujo alterno** | **A1 - Cambiar selección**: El usuario da clic en un asiento ya seleccionado para desmarcarlo y elegir otro.<br>**A2 - Asiento ocupado en tiempo real**: Mientras el usuario elige, otro usuario compra el mismo asiento; el sistema lo actualiza a ocupado y notifica el cambio. |
 | **Reglas de negocio** | RN01: No se pueden seleccionar asientos ocupados.<br>RN02: Un asiento bloqueado por otro usuario no puede ser seleccionado.<br>RN03: El mapa se actualiza en tiempo real con el estado actual. |
-| **Reglas de calidad** | RC01: La selección debe reflejarse en menos de 1 segundo.<br>RC02: La comunicación del estado debe ser asíncrona vía message broker. |
+| **Reglas de calidad** | RC01: La selección debe reflejarse en menos de 1 segundo.|
 
 ---
 
@@ -69,4 +68,14 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 | **Flujo principal** | 1. El usuario presiona el botón "Confirmar selección".<br>2. El sistema envía los asientos elegidos a la cola de mensajería.<br>3. Un consumidor procesa la solicitud.<br>4. El sistema responde que la reserva temporal es válida.<br>5. El sistema redirige al flujo de pago. |
 | **Flujo alterno** | **A1 - Asientos ya ocupados**: El consumidor detecta que un asiento ya fue pagado; el sistema rechaza la confirmación y muestra error.<br>**A2 - Tiempo de espera agotado**: La cola tarda más de 5 segundos; el sistema notifica reintento. |
 | **Reglas de negocio** | RN01: Solo se confirma si todos los asientos siguen disponibles.<br>RN02: La confirmación no espera respuesta síncrona; entra a cola.<br>RN03: Una confirmación exitosa cambia el estado a "reservado en proceso de pago". |
-| **Reglas de calidad** | RC01: El servicio de confirmación no debe bloquear el hilo principal.<br>RC02: Se debe usar RabbitMQ o Kafka para evitar condiciones de carrera. |
+| **Reglas de calidad** | RC01: El servicio de confirmación no debe bloquear el hilo principal. |
+
+## Diagrama Entidad Relacion
+![alt text](./ER-Selecionar-siento.png)
+
+
+## Diagrama de Actividades 
+![alt text](./Actividades-seleccionar-asientos.jpg)
+
+## Diagrama de Secuencia
+![alt text](image-1.png)
