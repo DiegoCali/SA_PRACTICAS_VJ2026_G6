@@ -1,0 +1,200 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.5.2 Chrome/142.0.7444.265 Electron/39.6.1 Safari/537.36" version="29.5.2">
+  <diagram name="Diagrama de Actividades - CDU01" id="act_cdu01_001">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="LBL1" parent="1" style="text;align=center;fontStyle=1;verticalAlign=middle;spacingLeft=3;spacingRight=3;strokeColor=none;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="Usuario" vertex="1">
+          <mxGeometry height="30" width="160" x="30" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="LBL2" parent="1" style="text;align=center;fontStyle=1;verticalAlign=middle;spacingLeft=3;spacingRight=3;strokeColor=none;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="Servicio CDU01" vertex="1">
+          <mxGeometry height="30" width="200" x="390" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="SEP" parent="1" style="endArrow=none;html=1;rounded=0;" value="" edge="1">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="220" y="1550" as="sourcePoint" />
+            <mxPoint x="220" y="70" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="N0" parent="1" style="ellipse;fillColor=strokeColor;html=1;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="95" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="N1" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Cargar ciudades disponibles" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="N2" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="¿Error al cargar ciudades?" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="N2E" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Mostrar error y ofrecer reintento" vertex="1">
+          <mxGeometry height="40" width="170" x="610" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="FIN1" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="680" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="N3" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Ver y seleccionar ciudad" vertex="1">
+          <mxGeometry height="40" width="160" x="30" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="N4" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Validar cines activos en ciudad" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="N5" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="¿Hay cines disponibles?" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="N5E" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Mostrar &quot;Sin cines disponibles&quot;" vertex="1">
+          <mxGeometry height="40" width="170" x="30" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="FIN2" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="100" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="N6" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Cargar y mostrar lista de cines" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="N7" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Seleccionar cine" vertex="1">
+          <mxGeometry height="40" width="160" x="30" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="N8" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Cargar funciones del cine" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="N9" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="¿Error al cargar funciones?" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="N9E" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Mostrar error al cargar funciones" vertex="1">
+          <mxGeometry height="40" width="170" x="610" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="FIN3" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="680" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="N10" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Agrupar y mostrar funciones por película" vertex="1">
+          <mxGeometry height="50" width="170" x="395" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="N11" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Aplicar filtros opcionales (fecha / tipo proyección)" vertex="1">
+          <mxGeometry height="50" width="160" x="30" y="970" as="geometry" />
+        </mxCell>
+        <mxCell id="N12" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Seleccionar función específica" vertex="1">
+          <mxGeometry height="40" width="160" x="30" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="N13" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Cargar detalle de función" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="1140" as="geometry" />
+        </mxCell>
+        <mxCell id="N14" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="¿Función agotada o ya iniciada?" vertex="1">
+          <mxGeometry height="40" width="170" x="395" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="N14E" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Mostrar &quot;Agotado&quot; y deshabilitar botón" vertex="1">
+          <mxGeometry height="40" width="170" x="610" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="FIN4" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="680" y="1300" as="geometry" />
+        </mxCell>
+        <mxCell id="N15" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Mostrar detalle completo (película, sala, horario, asientos disponibles)" vertex="1">
+          <mxGeometry height="50" width="170" x="395" y="1300" as="geometry" />
+        </mxCell>
+        <mxCell id="N16" parent="1" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" value="Confirmar y avanzar a Selección de Asientos" vertex="1">
+          <mxGeometry height="40" width="160" x="30" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="FIN0" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="95" y="1470" as="geometry" />
+        </mxCell>
+        <mxCell id="E01" edge="1" parent="1" source="N0" target="N1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E12" edge="1" parent="1" source="N1" target="N2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E2SI" edge="1" parent="1" source="N2" target="N2E" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E2SI_lbl" connectable="0" parent="E2SI" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="SI" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E2EFIN1" edge="1" parent="1" source="N2E" target="FIN1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E2NO" edge="1" parent="1" source="N2" target="N3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E2NO_lbl" connectable="0" parent="E2NO" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="NO" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E34" edge="1" parent="1" source="N3" target="N4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E45" edge="1" parent="1" source="N4" target="N5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E5NO" edge="1" parent="1" source="N5" target="N5E" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E5NO_lbl" connectable="0" parent="E5NO" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="NO" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E5EFIN2" edge="1" parent="1" source="N5E" target="FIN2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E5SI" edge="1" parent="1" source="N5" target="N6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E5SI_lbl" connectable="0" parent="E5SI" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="SI" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E67" edge="1" parent="1" source="N6" target="N7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E78" edge="1" parent="1" source="N7" target="N8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E89" edge="1" parent="1" source="N8" target="N9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E9SI" edge="1" parent="1" source="N9" target="N9E" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E9SI_lbl" connectable="0" parent="E9SI" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="SI" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E9EFIN3" edge="1" parent="1" source="N9E" target="FIN3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E9NO" edge="1" parent="1" source="N9" target="N10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E9NO_lbl" connectable="0" parent="E9NO" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="NO" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E1011" edge="1" parent="1" source="N10" target="N11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E1112" edge="1" parent="1" source="N11" target="N12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E1213" edge="1" parent="1" source="N12" target="N13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E1314" edge="1" parent="1" source="N13" target="N14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E14SI" edge="1" parent="1" source="N14" target="N14E" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E14SI_lbl" connectable="0" parent="E14SI" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="SI" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E14EFIN4" edge="1" parent="1" source="N14E" target="FIN4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E14NO" edge="1" parent="1" source="N14" target="N15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E14NO_lbl" connectable="0" parent="E14NO" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="NO" vertex="1">
+          <mxGeometry relative="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="E1516" edge="1" parent="1" source="N15" target="N16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="E16FIN0" edge="1" parent="1" source="N16" target="FIN0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

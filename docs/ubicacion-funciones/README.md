@@ -1,49 +1,104 @@
-# Documentación de Caso de Uso Extendido
-
-Esta carpeta corresponde a un caso de uso extendido del sistema.
+# Documentación CDU01 - Selección de Ubicación y Funciones
 
 ## Estructura de la carpeta
 
-En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe subir el archivo editable crudo (`.drawio`) y su respectiva versión exportada en vector (`.svg`):
+En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe subir el archivo editable crudo y su respectiva versión exportada en vector (`.svg` o `.png`):
 
-- **Diagramas de Casos de Uso**
-- **Diagramas de Escenarios** (si aplica)
-- **Diagramas de Actividades**
-- **Diagramas de Secuencias**
-- **Diagramas de Entidad-Relación** (por cada microservicio involucrado)
+- [x] **Diagramas de Casos de Uso** - `seleccion_ubicacion_funciones.drawio` / `seleccion_ubicacion_funciones.png`
+- [x] **Diagramas de Escenarios** (si aplica)
+- [x] **Diagramas de Actividades** - `diagrama_actividades_cdu01.drawio` / `diagrama_actividades_cdu01.svg`
+- [x] **Diagramas de Secuencias** - `diagrama_secuencia_cdu01.drawio` / `diagrama_secuencia_cdu01.svg`
+- [x] **Diagramas de Entidad-Relación** - `er_cdu01.drawio` / `er_cdu01.svg` (pendiente exportar imagen)
 
-> **Nota:** No se han creado los archivos `.drawio` ni `.svg` por defecto. Los responsables de documentar el caso de uso deberán generar los diagramas y almacenarlos en esta carpeta siguiendo la convención de extensiones.
+> **Herramienta utilizada:** Los diagramas de este módulo fueron elaborados con **draw.io**. El archivo editable crudo tiene extensión `.drawio` y puede abrirse en [draw.io](https://app.diagrams.net/) o en el plugin draw.io para VS Code. La imagen exportada se encuentra como `seleccion_ubicacion_funciones.png`.
 
-## Plantilla del Caso de Uso
+---
 
-Utilicen la siguiente plantilla en Markdown para documentar y detallar el caso de uso correspondiente:
+# Diagrama de Actividades
+![diagrama_actividades](diagrama_actividades_cdu01.svg)
 
-### [Nombre del Caso de Uso]
+# Diagrama de Secuencia
+![diagrama_secuencia](diagrama_secuencia_cdu01.svg)
 
-**Código:** CU-XXX  
-**Actor Principal:** [Nombre del actor que inicia el caso de uso]  
-**Actores Secundarios:** [Si aplica, otros actores o sistemas involucrados]  
+# Diagrama de Casos de Uso
 
-**Descripción:**  
-[Breve descripción de lo que el actor quiere lograr con este caso de uso.]
+## CDU01 - Selección de Ubicación y Funciones
+![diagrama_CDU01](seleccion_ubicacion_funciones.svg)
 
-**Precondiciones:**  
-- [Condición que debe ser verdadera antes de que el caso de uso pueda comenzar.]
-- [Otra precondición...]
 
-**Flujo Principal (Básico):**  
-1. El actor hace [acción].
-2. El sistema responde con [respuesta].
-3. El actor provee [información].
-4. El sistema valida y realiza [proceso].
-5. El sistema notifica el éxito de la operación.
 
-**Flujos Alternativos (Excepciones):**  
-- **2a. Excepción de validación:** 
-  1. Si en el paso 2 la validación falla, el sistema muestra el error "XXX".
-  2. El actor corrige la información y el flujo retorna al paso 2 del flujo principal.
-- **[Otro flujo alternativo]**
+---
 
-**Postcondiciones:**  
-- [Estado final del sistema si el caso de uso es exitoso.]
-- [Otra postcondición...]
+## CDU01.1 - Ver cines disponibles
+
+| Campo             | Detalle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Nombre            | Ver cines disponibles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Código            | CDU01.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Actores           | Usuario                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Descripción       | Permite al usuario elegir la ciudad y consultar los cines activos en ella. El sistema carga dinámicamente el listado de ciudades; al confirmar la selección, muestra los cines disponibles con nombre, dirección y número de funciones.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Precondiciones    | El usuario accede a la plataforma FilmStars.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Postcondiciones   | El usuario puede ver los cines disponibles y seleccionar uno para consultar sus funciones (CDU01.2).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Flujo principal   | 1. El usuario accede a la pantalla principal.<br>2. El sistema muestra un listado de ciudades disponibles.<br>3. El usuario selecciona su ciudad.<br>4. El sistema valida que existen cines activos en esa ciudad.<br>5. El sistema recupera y muestra una tarjeta por cada cine con nombre, dirección y cantidad de funciones activas.<br>6. El usuario selecciona un cine.<br>7. El sistema navega a la vista de horarios y funciones (CDU01.2).                                                                                                                                                                                                                                                                       |
+| Flujo alterno     | **FA1 - Sin cines en la ciudad:**<br>1. El sistema detecta que no hay cines registrados.<br>2. Muestra el mensaje "No hay cines disponibles en esta ciudad por el momento."<br>3. El usuario puede seleccionar otra ciudad.<br><br>**FA2 - Cine sin funciones activas:**<br>1. El cine aparece listado con la indicación "Sin funciones disponibles hoy".<br><br>**FE1 - Error al cargar ciudades:**<br>1. El servicio no responde.<br>2. El sistema muestra "No fue posible cargar las ciudades. Intente de nuevo."<br>3. Se ofrece botón de reintento.<br><br>**FE2 - Error al cargar cines:**<br>1. El servicio no responde.<br>2. El sistema muestra "No se pudo obtener la información de cines. Intente de nuevo." |
+| Reglas de negocio | Solo se muestran ciudades donde exista al menos un cine registrado y activo en el sistema.<br>Solo se listan cines activos que tengan al menos una función programada.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Reglas de calidad | El listado de ciudades debe cargarse en menos de 2 segundos.<br>La lista de cines debe renderizarse en menos de 3 segundos.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+---
+
+## CDU01.2 - Ver horarios y funciones
+
+| Campo             | Detalle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nombre            | Ver horarios y funciones                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Código            | CDU01.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Actores           | Usuario                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Descripción       | Muestra al usuario todas las funciones programadas en el cine seleccionado, agrupadas por película e incluyendo tipo de proyección (Estreno, Pre-venta, Re-estreno), sala y horario.                                                                                                                                                                                                                                                                                                                                             |
+| Precondiciones    | CDU01.1 completado: cine seleccionado.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Postcondiciones   | El usuario puede seleccionar una función para ver su detalle (CDU01.3) o aplicar filtros opcionales sobre el listado.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Flujo principal   | 1. El sistema recupera las funciones activas del cine seleccionado.<br>2. El sistema agrupa las funciones por película.<br>3. Para cada película se muestran los horarios disponibles, sala y tipo de proyección.<br>4. El usuario puede filtrar el listado por fecha o tipo de proyección (Estreno, Pre-venta, Re-estreno) en cualquier momento; la lista se actualiza en tiempo real sin abandonar esta vista.<br>5. El usuario selecciona una función específica.<br>6. El sistema navega al detalle de la función (CDU01.3). |
+| Flujo alterno     | **FA1 - Sin funciones para la fecha:**<br>1. El sistema muestra "No hay funciones disponibles para la fecha seleccionada."<br>2. Se sugiere al usuario seleccionar otra fecha.<br><br>**FE1 - Error al cargar funciones:**<br>1. El servicio de cartelera no responde.<br>2. El sistema muestra "No fue posible cargar las funciones. Intente de nuevo."                                                                                                                                                                         |
+| Reglas de negocio | Solo se muestran funciones con fecha y hora posterior al momento actual.<br>Las funciones ya iniciadas no aparecen en el listado.                                                                                                                                                                                                                                                                                                                                                                                                |
+| Reglas de calidad | El listado debe reflejar el estado real con un desfase máximo de 30 segundos.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+---
+
+## CDU01.3 - Ver detalle de función
+
+| Campo             | Detalle                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nombre            | Ver detalle de función                                                                                                                                                                                                                                                                                                                                            |
+| Código            | CDU01.3                                                                                                                                                                                                                                                                                                                                                           |
+| Actores           | Usuario                                                                                                                                                                                                                                                                                                                                                           |
+| Descripción       | Muestra la información completa de una función seleccionada: película, clasificación, duración, sala, horario, tipo de proyección y disponibilidad general de asientos. Desde aquí el usuario puede continuar al módulo de selección de asientos.                                                                                                                 |
+| Precondiciones    | El usuario ha seleccionado una función en CDU01.2.                                                                                                                                                                                                                                                                                                                |
+| Postcondiciones   | El usuario cuenta con la información completa de la función y puede avanzar al módulo de selección de asientos.                                                                                                                                                                                                                                                   |
+| Flujo principal   | 1. El sistema carga la información detallada de la función.<br>2. El sistema muestra título de película, sinopsis breve, clasificación, duración, sala, horario y tipo de proyección.<br>3. El sistema indica la disponibilidad general de asientos (disponibles vs. ocupados).<br>4. El usuario confirma su interés y avanza al módulo de selección de asientos. |
+| Flujo alterno     | **FA1 - Función agotada:**<br>1. El sistema muestra el estado "Agotado" en la función.<br>2. El botón para continuar se deshabilita.<br><br>**FE1 - Error al cargar detalle:**<br>1. El sistema muestra "No se pudo cargar la información de la función. Intente de nuevo."                                                                                       |
+| Reglas de negocio | Si la función ya inició (hora actual mayor a la hora de la función), el sistema no permite continuar a la compra y debe indicarlo visualmente.                                                                                                                                                                                                                    |
+| Reglas de calidad | El detalle debe cargarse en menos de 2 segundos.                                                                                                                                                                                                                                                                                                                  |
+
+---
+
+
+
+---
+
+## Diagrama Entidad-Relación - Servicio CDU01
+
+> Motor: **PostgreSQL**. El servicio CDU01 es dueño de las tablas `Ciudad`, `Cine`, `Sala` y `Funcion`. Archivo editable: `er_cdu01.drawio` (draw.io).
+
+### Aclaración de diseño - Referencias entre servicios
+
+Todas las referencias cruzadas entre microservicios son **lógicas** (no FKs reales de base de datos). La integridad se garantiza a nivel de aplicación: el servicio consumidor valida la existencia del ID consultando la API del servicio dueño antes de procesar la operación.
+
+| Referencia                 | Dirección     | Servicio consumidor           | Uso                                                                                                                                                                            |
+| -------------------------- | ------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pelicula_id` en `Funcion` | CDU02 → CDU01 | CDU01 - Ubicación y Funciones | `Funcion` almacena el ID de la película que pertenece al servicio de Películas (CDU02). CDU01 la trata como referencia de solo lectura para mostrar el título en la cartelera. |
+| `Funcion.id`               | CDU01 → CDU03 | CDU03 - Selección de Asientos | Identifica la función sobre la que se reservan asientos.                                                              |
+| `Funcion.id`               | CDU01 → CDU04 | CDU04 - Compra de Boletos     | Se incluye en el ticket generado para asociar la compra a una función concreta.                                                                                                |
+| `Sala.id`                  | CDU01 → CDU03 | CDU03 - Selección de Asientos | Permite al servicio de asientos cargar el mapa de sala correspondiente.                                                                                                        |
+
+![er_cdu01](er_cdu01.svg)
+
+---
