@@ -24,10 +24,13 @@ En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conser
 - **Diagrama de Secuencias**
   - Archivo editable: [secuencia-peliculas-categoria.drawio](./secuencia-peliculas-categoria.drawio)
   - Archivo exportado: [secuencia-peliculas-categoria.svg](./secuencia-peliculas-categoria.svg)
+- **Diagrama Entidad-Relación**
+  - Archivo editable: [er_cdu02.drawio](./er_cdu02.drawio)
+  - Archivo exportado: [er_cdu02.svg](./er_cdu02.svg)
 
 ### Diagramas pendientes
 
-- **Diagrama Entidad-Relación**: pendiente para el microservicio de Películas/Cartelera.
+- No hay diagramas pendientes para este módulo.
 
 ## CDU02 - Visualización de Películas por Categoría
 
@@ -36,6 +39,8 @@ En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conser
 ![](./actividad-peliculas-categoria.svg)
 
 ![](./secuencia-peliculas-categoria.svg)
+
+![](./er_cdu02.svg)
 
 ---
 
