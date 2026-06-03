@@ -78,4 +78,4 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 ![alt text](./Actividades-seleccionar-asientos.jpg)
 
 ## Diagrama de Secuencia
-![alt text](image-1.png)
+![alt text](./Secuencia-selecionar-asientos.jpg)
