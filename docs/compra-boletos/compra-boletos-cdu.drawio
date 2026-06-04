@@ -1,0 +1,55 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.5.2 Chrome/142.0.7444.265 Electron/39.6.1 Safari/537.36" version="29.5.2">
+  <diagram name="Página-1" id="MyQh7lxkCmweAW9aPUrd">
+    <mxGraphModel dx="786" dy="516" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-1" parent="1" style="swimlane;startSize=0;labelBackgroundColor=default;" value="Gestión&#xa;Compra de Boletos" vertex="1">
+          <mxGeometry height="430" width="460" x="200" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-6" edge="1" parent="8_9ewvX1Zn-hUzWEfeU_-1" source="8_9ewvX1Zn-hUzWEfeU_-3" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;endArrow=open;endFill=0;" target="8_9ewvX1Zn-hUzWEfeU_-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-7" connectable="0" parent="8_9ewvX1Zn-hUzWEfeU_-6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0792" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-9" edge="1" parent="8_9ewvX1Zn-hUzWEfeU_-1" source="8_9ewvX1Zn-hUzWEfeU_-3" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;endArrow=open;endFill=0;" target="8_9ewvX1Zn-hUzWEfeU_-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-10" connectable="0" parent="8_9ewvX1Zn-hUzWEfeU_-9" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2171" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-3" parent="8_9ewvX1Zn-hUzWEfeU_-1" style="ellipse;whiteSpace=wrap;html=1;" value="Realizar Compra" vertex="1">
+          <mxGeometry height="70" width="140" x="60" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-4" parent="8_9ewvX1Zn-hUzWEfeU_-1" style="ellipse;whiteSpace=wrap;html=1;" value="Consultar Asientos&lt;div&gt;Seleccionados&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="140" x="310" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-8" parent="8_9ewvX1Zn-hUzWEfeU_-1" style="ellipse;whiteSpace=wrap;html=1;" value="Pago con tarjeta" vertex="1">
+          <mxGeometry height="70" width="140" x="310" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-14" parent="8_9ewvX1Zn-hUzWEfeU_-1" style="ellipse;whiteSpace=wrap;html=1;" value="Cancelar compra" vertex="1">
+          <mxGeometry height="70" width="140" x="170" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-15" edge="1" parent="8_9ewvX1Zn-hUzWEfeU_-1" source="8_9ewvX1Zn-hUzWEfeU_-14" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;endArrow=open;endFill=0;" target="8_9ewvX1Zn-hUzWEfeU_-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-16" connectable="0" parent="8_9ewvX1Zn-hUzWEfeU_-15" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0176" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-17" edge="1" parent="1" source="8_9ewvX1Zn-hUzWEfeU_-2" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="8_9ewvX1Zn-hUzWEfeU_-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8_9ewvX1Zn-hUzWEfeU_-2" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Usuario" vertex="1">
+          <mxGeometry height="60" width="30" x="120" y="255" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
