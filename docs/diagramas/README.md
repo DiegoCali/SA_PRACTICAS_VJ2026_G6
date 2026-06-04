@@ -1,6 +1,6 @@
 # Diagramas del Sistema
 
-Esta carpeta está destinada a almacenar los diagramas arquitectónicos y de procesos del sistema general.
+Esta carpeta contiene los diagramas arquitectónicos y de procesos del sistema general.
 
 ## Estructura de la carpeta
 
@@ -27,3 +27,15 @@ Vista general del modelo 4+1 basada en los diagramas de actividad y secuencia de
 - Archivo exportado: [vista_procesos.svg](./vista_procesos.svg)
 
 ![Vista de Procesos - FilmStars](./vista_procesos.svg)
+- **Vista Física:** Responsable: **Diego Cali**
+
+## Diagramas Documentados
+
+### Vista Física
+
+La vista física representa la distribución de los elementos físicos y de despliegue del sistema, permitiendo identificar cómo se organizan los nodos, servicios e infraestructura que soportan la plataforma.
+
+- Archivo fuente: `VistaFisica.drawio`
+- Archivo exportado: `VistaFisica.svg`
+
+![Vista Física](./VistaFisica.svg)
