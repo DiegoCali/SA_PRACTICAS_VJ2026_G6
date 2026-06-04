@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="kVI_mv3NDJPz_3O4tpdN">
+    <mxGraphModel dx="936" dy="518" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="481" width="790" x="23" y="29" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="2" style="shape=ext;double=1;rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=25;fillColor=#fad9d5;strokeColor=#ae4132;" value="Vista Logica" vertex="1">
+          <mxGeometry height="481" width="790" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="2" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;size=54;verticalAlign=bottom;align=center;" value="Usuario" vertex="1">
+          <mxGeometry height="350" width="25" x="28" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="4" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#FFFFFF;" value="" vertex="1">
+          <mxGeometry height="207" width="10" x="7.5" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="2" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlEntity;size=66;" value="Selecionar Ubicación" vertex="1">
+          <mxGeometry height="350" width="85" x="150" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="6" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="164" width="10" x="37" y="97" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="2" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlEntity;size=66;" value="Seleccionar Asientos" vertex="1">
+          <mxGeometry height="350" width="85" x="505" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="8" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="80" width="10" x="37.5" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="2" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlEntity;size=66;" value="Visualizar películas por categoria" vertex="1">
+          <mxGeometry height="350" width="85" x="326" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="10" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="125" width="10" x="36" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="2" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlEntity;size=66;" value="Gestionar Compra de boletos" vertex="1">
+          <mxGeometry height="350" width="84" x="684" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="12" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="52" width="10" x="38" y="169" as="geometry" />
+        </mxCell>
+        <mxCell id="14" edge="1" parent="2" source="5" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" target="7" value="IniciarCompra()">
+          <mxGeometry relative="1" x="0.0058" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="117" y="196" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" edge="1" parent="2" source="7" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" target="11" value="VisualizarPeliculas()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="292" y="217" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" edge="1" parent="2" source="11" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" target="9" value="VisualizarAsientos()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="472" y="244" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" edge="1" parent="2" source="9" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" target="13" value="RealizarPago()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="652" y="268" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" edge="1" parent="2" source="13" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" target="9" value="ConfirmarPago()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="652" y="338" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" edge="1" parent="2" source="9" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" target="11" value="ConfirmarReserva()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="472" y="314" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" edge="1" parent="2" source="11" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" target="7" value="ConfirmarReserva()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="292" y="287" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="21" edge="1" parent="2" source="7" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" target="5" value="ConfirmarReserva()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="117" y="266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
