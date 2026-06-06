@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/api-gateway/Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - src/api-gateway/.env
+    depends_on:
+      ubicacion-funciones-service:
+        condition: service_started
+
+  ubicacion-funciones-service:
+    build:
+      context: .
+      dockerfile: src/ubicacion-funciones-service/Dockerfile
+    ports:
+      - "3001:3001"
+      - "50051:50051"
+    env_file:
+      - src/ubicacion-funciones-service/.env
+    depends_on:
+      ubicacion-funciones-db:
+        condition: service_healthy
+
+  ubicacion-funciones-db:
+    image: postgres:15-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ubicacion_funciones_db
+    volumes:
+      - ./src/ubicacion-funciones-service/ddl:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
