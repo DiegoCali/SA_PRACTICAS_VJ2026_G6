@@ -1,0 +1,30 @@
+# Git
+.git
+.gitignore
+
+# Dependencies (cada servicio hace su propio npm install en el builder)
+**/node_modules
+
+# Build output
+**/dist
+
+# Test coverage
+**/coverage
+
+# Environment files (se inyectan via docker-compose environment)
+**/.env
+**/.env.*
+
+# Logs
+**/*.log
+**/npm-debug.log*
+
+# Documentation (no se necesita en la imagen)
+docs/
+**/*.md
+
+# Editor / OS
+.vscode/
+.idea/
+**/.DS_Store
+**/Thumbs.db
