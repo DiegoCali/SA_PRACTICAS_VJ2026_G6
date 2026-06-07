@@ -6,7 +6,6 @@ COPY src/api-gateway/package*.json ./
 RUN npm install
 
 COPY src/api-gateway/ .
-COPY src/protobufs/ubicacion-funciones-service.proto src/proto/ubicacion-funciones-service.proto
 
 RUN npm run build
 
@@ -18,6 +17,8 @@ COPY src/api-gateway/package*.json ./
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
+COPY src/protobufs/ubicacion-funciones-service.proto ./dist/proto/ubicacion-funciones-service.proto
+COPY src/protobufs/peliculas-categoria-service.proto ./dist/proto/peliculas-categoria-service.proto
 
 EXPOSE 3000
 
