@@ -19,6 +19,6 @@ RUN npm install --omit=dev
 COPY --from=builder /app/dist ./dist
 COPY src/protobufs/peliculas-categoria-service.proto ./dist/proto/peliculas-categoria-service.proto
 
-EXPOSE 3002 50052
+EXPOSE 3002 50053
 
 CMD ["node", "dist/main"]

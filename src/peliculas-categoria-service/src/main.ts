@@ -16,7 +16,7 @@ async function bootstrap() {
     options: {
       package: 'peliculas_categoria',
       protoPath: resolveProtoPath('peliculas-categoria-service.proto'),
-      url: `${process.env.GRPC_HOST ?? '0.0.0.0'}:${process.env.GRPC_PORT ?? 50052}`,
+      url: `${process.env.GRPC_HOST ?? '0.0.0.0'}:${process.env.GRPC_PORT ?? 50053}`,
       loader: { keepCase: true },
     },
   });

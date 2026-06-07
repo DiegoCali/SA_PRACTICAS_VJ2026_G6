@@ -52,7 +52,7 @@ services:
       dockerfile: src/peliculas-categoria-service/Dockerfile
     ports:
       - "3003:3002"
-      - "50053:50052"
+      - "50053:50053"
     env_file:
       - src/peliculas-categoria-service/.env
     depends_on:
