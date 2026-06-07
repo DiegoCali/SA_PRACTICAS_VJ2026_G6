@@ -13,7 +13,7 @@ import { resolveProtoPath } from '../utils/proto-resolver';
         options: {
           package: 'peliculas_categoria',
           protoPath: resolveProtoPath('peliculas-categoria-service.proto'),
-          url: `${process.env.PELICULAS_CATEGORIA_SERVICE_HOST ?? 'localhost'}:${process.env.PELICULAS_CATEGORIA_SERVICE_GRPC_PORT ?? 50052}`,
+          url: `${process.env.PELICULAS_CATEGORIA_SERVICE_HOST ?? 'localhost'}:${process.env.PELICULAS_CATEGORIA_SERVICE_GRPC_PORT ?? 50053}`,
           loader: { keepCase: true },
         },
       },
