@@ -13,6 +13,8 @@ services:
     depends_on:
       ubicacion-funciones-service:
         condition: service_started
+      peliculas-categoria-service:
+        condition: service_started
 
   ubicacion-funciones-service:
     build:
@@ -41,5 +43,50 @@ services:
       timeout: 5s
       retries: 10
 
+  peliculas-categoria-service:
+    build:
+      context: .
+      dockerfile: src/peliculas-categoria-service/Dockerfile
+    env_file:
+      - src/peliculas-categoria-service/.env
+    restart: unless-stopped
+    depends_on:
+      peliculas-categoria-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  peliculas-categoria-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: peliculas_categoria_db
+    volumes:
+      - ./src/peliculas-categoria-service/ddl:/docker-entrypoint-initdb.d
+      - peliculas-categoria-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
 volumes:
   ubicacion-funciones-db-data:
+  peliculas-categoria-db-data:
