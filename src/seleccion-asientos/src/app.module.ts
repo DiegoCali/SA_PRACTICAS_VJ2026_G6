@@ -4,13 +4,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ReservaController } from './controllers/reserva.controller';
 import { ReservaService } from './services/reserva.service';
 import { Reserva } from './entities/reserva.entity';
+import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: '.env',
-    }),
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -20,13 +18,14 @@ import { Reserva } from './entities/reserva.entity';
         username: configService.get('DB_USER', 'postgres'),
         password: configService.get('DB_PASSWORD', 'postgres'),
         database: configService.get('DB_NAME', 'seleccion_asientos_db'),
-        entities: [Reserva],  // Solo Reserva
+        entities: [Reserva],
         synchronize: false,
         logging: true,
       }),
       inject: [ConfigService],
     }),
     TypeOrmModule.forFeature([Reserva]),
+    RabbitMQModule,
   ],
   controllers: [ReservaController],
   providers: [ReservaService],
