@@ -1,200 +1,219 @@
 <mxfile host="65bd71144e">
     <diagram id="peliculas-categoria-secuencia" name="Diagrama de Secuencia">
-        <mxGraphModel dx="1235" dy="662" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1380" math="0" shadow="0" adaptiveColors="auto">
+        <mxGraphModel dx="1012" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1800" background="#ffffff" math="0" shadow="0" adaptiveColors="auto">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
-                <mxCell id="title" value="Diagrama de secuencia - Visualización de películas por categoría" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=18;strokeColor=none;fillColor=none;" parent="1" vertex="1">
-                    <mxGeometry x="360" y="20" width="780" height="30" as="geometry"/>
+                <mxCell id="title" value="Diagrama de secuencia - CDU02 Visualizacion de peliculas por categoria" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=20;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="20" width="1100" height="40" as="geometry"/>
                 </mxCell>
                 <mxCell id="actor" value="Usuario" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" parent="1" vertex="1">
                     <mxGeometry x="105" y="80" width="30" height="60" as="geometry"/>
                 </mxCell>
                 <mxCell id="vista" value="frmCarteleraCategoria" style="shape=umlBoundary;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="365" y="75" width="50" height="50" as="geometry"/>
+                    <mxGeometry x="345" y="75" width="50" height="50" as="geometry"/>
                 </mxCell>
                 <mxCell id="control" value="ctrlCUVisualizarCartelera" style="shape=umlControl;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="635" y="75" width="50" height="50" as="geometry"/>
+                    <mxGeometry x="615" y="75" width="50" height="50" as="geometry"/>
                 </mxCell>
                 <mxCell id="servicio" value="srvCartelera" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="905" y="75" width="50" height="50" as="geometry"/>
+                    <mxGeometry x="885" y="75" width="50" height="50" as="geometry"/>
                 </mxCell>
-                <mxCell id="bd" value="bdCartelera" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="1175" y="75" width="50" height="50" as="geometry"/>
+                <mxCell id="bd" value="DB_ConsultaCartelera&lt;br&gt;PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalLabelPosition=bottom;verticalAlign=top;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="1135" y="70" width="130" height="70" as="geometry"/>
                 </mxCell>
-                <mxCell id="life-user" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                <mxCell id="broker" value="RabbitMQ&lt;br&gt;Message Broker" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="1410" y="80" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="life-user" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="120" y="205" as="sourcePoint"/>
-                        <mxPoint x="120" y="1335" as="targetPoint"/>
+                        <mxPoint x="120" y="1740" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="life-vista" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                <mxCell id="life-vista" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
                     <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="390" y="155" as="sourcePoint"/>
-                        <mxPoint x="390" y="1335" as="targetPoint"/>
+                        <mxPoint x="370" y="155" as="sourcePoint"/>
+                        <mxPoint x="370" y="1740" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="life-control" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                <mxCell id="life-control" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
                     <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="660" y="155" as="sourcePoint"/>
-                        <mxPoint x="660" y="1335" as="targetPoint"/>
+                        <mxPoint x="640" y="155" as="sourcePoint"/>
+                        <mxPoint x="640" y="1740" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="life-servicio" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                <mxCell id="life-servicio" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
                     <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="930" y="155" as="sourcePoint"/>
-                        <mxPoint x="930" y="1335" as="targetPoint"/>
+                        <mxPoint x="910" y="155" as="sourcePoint"/>
+                        <mxPoint x="910" y="1740" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="life-bd" value="" style="endArrow=none;html=1;rounded=0;dashed=1;" parent="1" edge="1">
+                <mxCell id="life-bd" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="1200" y="155" as="sourcePoint"/>
-                        <mxPoint x="1200" y="1335" as="targetPoint"/>
+                        <mxPoint x="1200" y="1740" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-broker" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1480" y="155" as="sourcePoint"/>
+                        <mxPoint x="1480" y="1740" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="act-vista-1" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="382" y="230" width="16" height="570" as="geometry"/>
+                    <mxGeometry x="362" y="230" width="16" height="900" as="geometry"/>
                 </mxCell>
                 <mxCell id="act-control-1" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="652" y="300" width="16" height="480" as="geometry"/>
+                    <mxGeometry x="632" y="310" width="16" height="690" as="geometry"/>
                 </mxCell>
                 <mxCell id="act-servicio-1" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="922" y="375" width="16" height="215" as="geometry"/>
+                    <mxGeometry x="902" y="500" width="16" height="425" as="geometry"/>
                 </mxCell>
                 <mxCell id="act-bd-1" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="1192" y="440" width="16" height="65" as="geometry"/>
+                    <mxGeometry x="1192" y="580" width="16" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-broker" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="1472" y="850" width="16" height="70" as="geometry"/>
                 </mxCell>
                 <mxCell id="act-vista-2" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="382" y="845" width="16" height="475" as="geometry"/>
+                    <mxGeometry x="362" y="1200" width="16" height="520" as="geometry"/>
                 </mxCell>
                 <mxCell id="act-control-2" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="652" y="910" width="16" height="345" as="geometry"/>
+                    <mxGeometry x="632" y="1270" width="16" height="380" as="geometry"/>
                 </mxCell>
                 <mxCell id="act-servicio-2" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="922" y="980" width="16" height="210" as="geometry"/>
+                    <mxGeometry x="902" y="1340" width="16" height="240" as="geometry"/>
                 </mxCell>
                 <mxCell id="act-bd-2" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
-                    <mxGeometry x="1192" y="1045" width="16" height="80" as="geometry"/>
+                    <mxGeometry x="1192" y="1410" width="16" height="80" as="geometry"/>
                 </mxCell>
-                <mxCell id="m1" value="1.0 ingresarSeccionCartelera()" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
+                <mxCell id="m1" value="1.0 ingresarSeccionCartelera()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="120" y="245" as="sourcePoint"/>
-                        <mxPoint x="382" y="245" as="targetPoint"/>
+                        <mxPoint x="362" y="245" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m2" value="1.1 solicitarCartelera()" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="10" relative="1" as="geometry">
-                        <mxPoint x="398" y="310" as="sourcePoint"/>
-                        <mxPoint x="652" y="310" as="targetPoint"/>
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="m3" value="1.2 solicitarPeliculasActivas()" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="0.0394" y="15" relative="1" as="geometry">
-                        <mxPoint x="668" y="375" as="sourcePoint"/>
-                        <mxPoint x="922" y="375" as="targetPoint"/>
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="m4" value="1.2.1 peliculasActivas = consultarPeliculasActivas(): List&amp;lt;Pelicula&amp;gt;" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="10" relative="1" as="geometry">
-                        <mxPoint x="938" y="440" as="sourcePoint"/>
-                        <mxPoint x="1192" y="440" as="targetPoint"/>
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="m5" value="1.2.2 peliculasActivas: List&amp;lt;Pelicula&amp;gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="-15" relative="1" as="geometry">
-                        <mxPoint x="1192" y="505" as="sourcePoint"/>
-                        <mxPoint x="938" y="505" as="targetPoint"/>
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="m6" value="1.2.3 peliculasDisponibles: List&amp;lt;Pelicula&amp;gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
-                    <mxGeometry x="0.0394" y="-10" relative="1" as="geometry">
-                        <mxPoint x="922" y="570" as="sourcePoint"/>
-                        <mxPoint x="668" y="570" as="targetPoint"/>
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="m7" value="1.3 categorias = clasificarPorCategoria(peliculasActivas): Map&amp;lt;Categoria,List&amp;lt;Pelicula&amp;gt;&amp;gt;" style="endArrow=block;html=1;rounded=1;" parent="1" edge="1">
+                <mxCell id="m2" value="1.1 solicitarCartelera()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
                     <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="668" y="635" as="sourcePoint"/>
-                        <mxPoint x="668" y="700" as="targetPoint"/>
+                        <mxPoint x="378" y="325" as="sourcePoint"/>
+                        <mxPoint x="632" y="325" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m3" value="1.2 validarParametrosConsulta()" style="endArrow=block;html=1;rounded=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="648" y="390" as="sourcePoint"/>
+                        <mxPoint x="648" y="450" as="targetPoint"/>
                         <Array as="points">
-                            <mxPoint x="750" y="635"/>
-                            <mxPoint x="750" y="700"/>
+                            <mxPoint x="755" y="390"/>
+                            <mxPoint x="755" y="450"/>
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m8" value="1.3.1 categorias: Map&amp;lt;Categoria,List&amp;lt;Pelicula&amp;gt;&amp;gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
-                    <mxGeometry x="0.0394" y="-15" relative="1" as="geometry">
-                        <mxPoint x="652" y="735" as="sourcePoint"/>
-                        <mxPoint x="398" y="735" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m4" value="1.3 solicitarPeliculasActivas()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="648" y="515" as="sourcePoint"/>
+                        <mxPoint x="902" y="515" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m9" value="1.4 mostrarCategorias(categorias: Map&amp;lt;Categoria,List&amp;lt;Pelicula&amp;gt;&amp;gt;)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="0.0076" y="-10" relative="1" as="geometry">
-                        <mxPoint x="382" y="800" as="sourcePoint"/>
-                        <mxPoint x="120" y="800" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m5" value="1.3.1 consultarPeliculasYCategorias()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="918" y="595" as="sourcePoint"/>
+                        <mxPoint x="1192" y="595" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m10" value="1.5 categoriaSeleccionada = seleccionarCategoria(): Categoria" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="-0.0076" y="15" relative="1" as="geometry">
-                        <mxPoint x="120" y="865" as="sourcePoint"/>
-                        <mxPoint x="382" y="865" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m6" value="1.3.2 peliculasActivas + categorias" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1192" y="660" as="sourcePoint"/>
+                        <mxPoint x="918" y="660" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m11" value="1.6 filtrarPorCategoria(categoriaSeleccionada: Categoria)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="20" relative="1" as="geometry">
-                        <mxPoint x="398" y="930" as="sourcePoint"/>
-                        <mxPoint x="652" y="930" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m7" value="1.4 clasificarPorCategoria(peliculasActivas)" style="endArrow=block;html=1;rounded=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="918" y="735" as="sourcePoint"/>
+                        <mxPoint x="918" y="800" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="1045" y="735"/>
+                            <mxPoint x="1045" y="800"/>
+                        </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m12" value="1.6.1 solicitarPeliculasPorCategoria(categoriaSeleccionada)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="15" relative="1" as="geometry">
-                        <mxPoint x="668" y="995" as="sourcePoint"/>
-                        <mxPoint x="922" y="995" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m8" value="1.5 publish(cartelera.consultada)" style="endArrow=block;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="918" y="865" as="sourcePoint"/>
+                        <mxPoint x="1472" y="865" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m13" value="1.6.1.1 peliculasFiltradas = consultarPorCategoria(categoriaSeleccionada: Categoria): List&amp;lt;Pelicula&amp;gt;" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="10" relative="1" as="geometry">
-                        <mxPoint x="938" y="1060" as="sourcePoint"/>
-                        <mxPoint x="1192" y="1060" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m9" value="1.5.1 ackEventoRegistrado" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1472" y="920" as="sourcePoint"/>
+                        <mxPoint x="918" y="920" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m14" value="1.6.2 peliculasCategoria: List&amp;lt;Pelicula&amp;gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="-15" relative="1" as="geometry">
-                        <mxPoint x="1192" y="1125" as="sourcePoint"/>
-                        <mxPoint x="938" y="1125" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m10" value="1.6 categoriasClasificadas" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="902" y="1000" as="sourcePoint"/>
+                        <mxPoint x="648" y="1000" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m15" value="1.6.3 peliculasFiltradas: List&amp;lt;Pelicula&amp;gt;" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
-                    <mxGeometry x="-0.0394" y="-20" relative="1" as="geometry">
-                        <mxPoint x="922" y="1190" as="sourcePoint"/>
-                        <mxPoint x="668" y="1190" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m11" value="1.7 categoriasClasificadas" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="632" y="1070" as="sourcePoint"/>
+                        <mxPoint x="378" y="1070" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m16" value="1.6.4 resultadoCategoria" style="endArrow=open;html=1;rounded=0;dashed=1;" parent="1" edge="1">
-                    <mxGeometry x="0.0394" y="-15" relative="1" as="geometry">
-                        <mxPoint x="652" y="1255" as="sourcePoint"/>
-                        <mxPoint x="398" y="1255" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m12" value="1.8 mostrarCategorias(categoriasClasificadas)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="362" y="1130" as="sourcePoint"/>
+                        <mxPoint x="120" y="1130" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="m17" value="1.7 mostrarPeliculasFiltradas(peliculasFiltradas: List&amp;lt;Pelicula&amp;gt;)" style="endArrow=block;html=1;rounded=0;" parent="1" edge="1">
-                    <mxGeometry x="0.0076" y="-20" relative="1" as="geometry">
-                        <mxPoint x="382" y="1320" as="sourcePoint"/>
-                        <mxPoint x="120" y="1320" as="targetPoint"/>
-                        <mxPoint as="offset"/>
+                <mxCell id="m13" value="1.9 categoriaSeleccionada = seleccionarCategoria()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="1220" as="sourcePoint"/>
+                        <mxPoint x="362" y="1220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m14" value="1.10 filtrarPorCategoria(categoriaSeleccionada)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="378" y="1290" as="sourcePoint"/>
+                        <mxPoint x="632" y="1290" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m15" value="1.10.1 solicitarPeliculasPorCategoria(categoriaSeleccionada)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="648" y="1360" as="sourcePoint"/>
+                        <mxPoint x="902" y="1360" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m16" value="1.10.1.1 consultarPorCategoria(categoriaSeleccionada)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="918" y="1430" as="sourcePoint"/>
+                        <mxPoint x="1192" y="1430" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m17" value="1.10.2 peliculasCategoria" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1192" y="1490" as="sourcePoint"/>
+                        <mxPoint x="918" y="1490" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m18" value="1.10.3 peliculasFiltradas" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="902" y="1580" as="sourcePoint"/>
+                        <mxPoint x="648" y="1580" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m19" value="1.10.4 resultadoCategoria" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="632" y="1650" as="sourcePoint"/>
+                        <mxPoint x="378" y="1650" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m20" value="1.11 mostrarPeliculasFiltradas(peliculasFiltradas)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="362" y="1720" as="sourcePoint"/>
+                        <mxPoint x="120" y="1720" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
             </root>

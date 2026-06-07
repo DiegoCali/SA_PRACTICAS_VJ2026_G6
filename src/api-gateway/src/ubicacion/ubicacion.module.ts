@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { join } from 'path';
 import { UbicacionController } from './ubicacion.controller';
 import { UbicacionService } from './ubicacion.service';
+import { resolveProtoPath } from '../utils/proto-resolver';
 
 @Module({
   imports: [
@@ -12,7 +12,7 @@ import { UbicacionService } from './ubicacion.service';
         transport: Transport.GRPC,
         options: {
           package: 'ubicacion_funciones',
-          protoPath: join(__dirname, '..', 'proto', 'ubicacion-funciones-service.proto'),
+          protoPath: resolveProtoPath('ubicacion-funciones-service.proto'),
           url: `${process.env.UBICACION_FUNCIONES_SERVICE_HOST ?? 'localhost'}:${process.env.UBICACION_FUNCIONES_SERVICE_GRPC_PORT ?? 50051}`,
           loader: { keepCase: true },
         },

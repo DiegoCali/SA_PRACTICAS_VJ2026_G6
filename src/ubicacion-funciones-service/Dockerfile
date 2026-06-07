@@ -6,7 +6,6 @@ COPY src/ubicacion-funciones-service/package*.json ./
 RUN npm install
 
 COPY src/ubicacion-funciones-service/ .
-COPY src/protobufs/ubicacion-funciones-service.proto src/proto/ubicacion-funciones-service.proto
 
 RUN npm run build
 
@@ -18,6 +17,7 @@ COPY src/ubicacion-funciones-service/package*.json ./
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
+COPY src/protobufs/ubicacion-funciones-service.proto ./dist/proto/ubicacion-funciones-service.proto
 
 EXPOSE 3001 50051
 
