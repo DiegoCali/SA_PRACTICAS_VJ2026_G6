@@ -12,8 +12,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import MovieCard from "@/components/features/MovieCard"
-import { ALL_MOVIES } from "@/data/movies"
-import type { MovieCategory } from "@/types/cinema"
+import { getPeliculas, mapPeliculaToMovie } from "@/services/api"
+import type { Movie, MovieCategory } from "@/types/cinema"
 
 const CATEGORIES: { value: MovieCategory | "all"; label: string }[] = [
   { value: "all", label: "Todas" },
@@ -22,12 +22,25 @@ const CATEGORIES: { value: MovieCategory | "all"; label: string }[] = [
   { value: "reestreno", label: "Re-estrenos" },
 ]
 
-const GENRES = [...new Set(ALL_MOVIES.flatMap((m) => m.genres))].sort()
-
 export default function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = React.useState(searchParams.get("q") ?? "")
   const [sheetOpen, setSheetOpen] = React.useState(false)
+  const [movies, setMovies] = React.useState<Movie[]>([])
+  const [loading, setLoading] = React.useState(true)
+
+  React.useEffect(() => {
+    setLoading(true)
+    getPeliculas()
+      .then((data) => setMovies(data.map(mapPeliculaToMovie)))
+      .catch(console.error)
+      .finally(() => setLoading(false))
+  }, [])
+
+  const genres = React.useMemo(
+    () => [...new Set(movies.flatMap((m) => m.genres))].sort(),
+    [movies],
+  )
 
   const activeCategory = (searchParams.get("categoria") ?? "all") as
     | MovieCategory
@@ -56,7 +69,7 @@ export default function MoviesPage() {
     setSearchParams(next)
   }
 
-  const filtered = ALL_MOVIES.filter((m) => {
+  const filtered = movies.filter((m) => {
     const q = searchParams.get("q") ?? ""
     if (q && !m.title.toLowerCase().includes(q.toLowerCase())) return false
     if (activeCategory !== "all" && m.category !== activeCategory) return false
@@ -101,7 +114,7 @@ export default function MoviesPage() {
         >
           Todos
         </Button>
-        {GENRES.map((g) => (
+        {genres.map((g) => (
           <Button
             key={g}
             variant={activeGenre === g ? "default" : "ghost"}
@@ -123,7 +136,6 @@ export default function MoviesPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-foreground">Cartelera</h1>
-        {/* Mobile filter trigger */}
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" size="sm" className="gap-2 md:hidden">
@@ -140,14 +152,11 @@ export default function MoviesPage() {
       </div>
 
       <div className="flex flex-col gap-6 md:flex-row">
-        {/* Desktop sidebar */}
         <aside className="hidden w-52 shrink-0 md:block">
           <FilterPanel />
         </aside>
 
-        {/* Main content */}
         <div className="flex-1">
-          {/* Search */}
           <form onSubmit={handleSearch} className="mb-4 flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -163,7 +172,6 @@ export default function MoviesPage() {
             </Button>
           </form>
 
-          {/* Active filter chips */}
           {(activeCategory !== "all" || activeGenre) && (
             <div className="mb-4 flex flex-wrap gap-2">
               {activeCategory !== "all" && (
@@ -191,7 +199,11 @@ export default function MoviesPage() {
             </div>
           )}
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="py-16 text-center text-muted-foreground">
+              Cargando cartelera...
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="py-16 text-center text-muted-foreground">
               No se encontraron películas con esos filtros.
             </div>

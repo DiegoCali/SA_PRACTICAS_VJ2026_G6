@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { Star, Clock } from "lucide-react"
+import { Clock } from "lucide-react"
 import type { Movie } from "@/types/cinema"
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -37,10 +37,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
               {CATEGORY_LABELS[movie.category]}
             </Badge>
           </div>
-          <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white backdrop-blur-sm">
-            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-            {movie.score.toFixed(1)}
-          </div>
+
         </div>
 
         <CardContent className="p-3">

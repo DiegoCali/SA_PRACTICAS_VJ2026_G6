@@ -1,13 +1,23 @@
+import * as React from "react"
 import { Link } from "react-router-dom"
 import HeroBanner from "@/components/features/HeroBanner"
 import MovieCarousel from "@/components/features/MovieCarousel"
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
-import { ALL_MOVIES } from "@/data/movies"
+import { getPeliculas, mapPeliculaToMovie } from "@/services/api"
+import type { Movie } from "@/types/cinema"
 
 export default function HomePage() {
-  const estrenoMovies = ALL_MOVIES.filter((m) => m.category === "estreno")
-  const preventaMovies = ALL_MOVIES.filter((m) => m.category === "preventa")
+  const [movies, setMovies] = React.useState<Movie[]>([])
+
+  React.useEffect(() => {
+    getPeliculas()
+      .then((data) => setMovies(data.map(mapPeliculaToMovie)))
+      .catch(console.error)
+  }, [])
+
+  const estrenoMovies = movies.filter((m) => m.category === "estreno")
+  const preventaMovies = movies.filter((m) => m.category === "preventa")
 
   return (
     <>
@@ -54,7 +64,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Destacadas */}
+      {/* Todas */}
       <section className="mx-auto max-w-7xl px-8 py-12 md:px-10">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-foreground">Destacadas</h2>
@@ -64,7 +74,7 @@ export default function HomePage() {
             </Link>
           </Button>
         </div>
-        <MovieCarousel movies={ALL_MOVIES} />
+        <MovieCarousel movies={movies} />
       </section>
     </>
   )
