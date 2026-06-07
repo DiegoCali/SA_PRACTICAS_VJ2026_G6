@@ -12,6 +12,8 @@ services:
     depends_on:
       ubicacion-funciones-service:
         condition: service_started
+      auth-service:
+        condition: service_started
 
   ubicacion-funciones-service:
     build:
@@ -38,6 +40,48 @@ services:
       - ./src/ubicacion-funciones-service/ddl:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: src/auth/Dockerfile
+    ports:
+      - "3002:3002"
+      - "50052:50052"
+    env_file:
+      - src/auth/.env
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  auth-db:
+    image: postgres:15-alpine
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: filmstars_auth_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: filmstars-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
       interval: 5s
       timeout: 5s
       retries: 10

@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc Register (RegisterRequest) returns (RegisterResponse);
+  rpc Login (LoginRequest) returns (LoginResponse);
+  rpc ValidateToken (TokenRequest) returns (UserPayload);
+  rpc UpdateProfile (UpdateProfileRequest) returns (UpdateProfileResponse);
+}
+
+message RegisterRequest {
+  string nombre = 1;
+  string email = 2;
+  string contrasena = 3;
+}
+
+message RegisterResponse {
+  int32 id = 1;
+  string nombre = 2;
+  string email = 3;
+  string rol = 4;
+}
+
+message LoginRequest {
+  string email = 1;
+  string contrasena = 2;
+}
+
+message LoginResponse {
+  string access_token = 1;
+}
+
+message TokenRequest {
+  string access_token = 1;
+}
+
+message UserPayload {
+  int32 id = 1;
+  string nombre = 2;
+  string email = 3;
+  string rol = 4;
+}
+
+message UpdateProfileRequest {
+  int32 id = 1;
+  string nombre = 2;
+  string email = 3;
+  string contrasena = 4;
+  string contrasenaActual = 5;
+}
+
+message UpdateProfileResponse {
+  string access_token = 1;
+}

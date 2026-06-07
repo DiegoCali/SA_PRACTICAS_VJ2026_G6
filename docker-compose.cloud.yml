@@ -13,6 +13,8 @@ services:
     depends_on:
       ubicacion-funciones-service:
         condition: service_started
+      auth-service:
+        condition: service_started
 
   ubicacion-funciones-service:
     build:
@@ -41,5 +43,48 @@ services:
       timeout: 5s
       retries: 10
 
+  auth-service:
+    build:
+      context: .
+      dockerfile: src/auth/Dockerfile
+    env_file:
+      - src/auth/.env
+    restart: unless-stopped
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  auth-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: filmstars_auth_db
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: filmstars-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: unless-stopped
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 volumes:
   ubicacion-funciones-db-data:
+  auth-db-data:

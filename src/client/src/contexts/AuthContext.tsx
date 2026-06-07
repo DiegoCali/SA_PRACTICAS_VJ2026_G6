@@ -1,8 +1,8 @@
 import * as React from "react"
 import type { User } from "@/types/cinema"
 
-const USERS_KEY = "filmstars-users"
 const TOKEN_KEY = "filmstars-token"
+const API_URL = "http://localhost:3000"
 
 interface AuthContextState {
   user: Omit<User, "passwordHash"> | null
@@ -27,46 +27,20 @@ interface AuthContextState {
 
 const AuthContext = React.createContext<AuthContextState | undefined>(undefined)
 
-function hashPassword(password: string): string {
-  // Simple deterministic hash for mock purposes
-  let hash = 0
-  for (let i = 0; i < password.length; i++) {
-    hash = (hash << 5) - hash + password.charCodeAt(i)
-    hash |= 0
-  }
-  return hash.toString(36)
-}
-
-function createToken(user: Omit<User, "passwordHash">): string {
-  const payload = {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    iat: Date.now(),
-  }
-  return btoa(JSON.stringify(payload))
-}
-
-function parseToken(token: string): Omit<User, "passwordHash"> | null {
+function parseToken(token: string): any {
   try {
-    const payload = JSON.parse(atob(token))
-    return { id: payload.id, name: payload.name, email: payload.email }
+    const base64Url = token.split('.')[1]
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    )
+    return JSON.parse(jsonPayload)
   } catch {
     return null
   }
-}
-
-function loadUsers(): User[] {
-  try {
-    const stored = localStorage.getItem(USERS_KEY)
-    return stored ? JSON.parse(stored) : []
-  } catch {
-    return []
-  }
-}
-
-function saveUsers(users: User[]): void {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -74,7 +48,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => {
       const token = localStorage.getItem(TOKEN_KEY)
       if (!token) return null
-      return parseToken(token)
+      const payload = parseToken(token)
+      if (payload) {
+        // Map backend 'nombre' to frontend 'name'
+        return { id: payload.id.toString(), name: payload.nombre, email: payload.email || '' }
+      }
+      return null
     }
   )
 
@@ -83,20 +62,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: string,
       password: string
     ): Promise<{ ok: boolean; error?: string }> => {
-      const users = loadUsers()
-      const found = users.find(
-        (u) =>
-          u.email.toLowerCase() === email.toLowerCase() &&
-          u.passwordHash === hashPassword(password)
-      )
-      if (!found) {
-        return { ok: false, error: "Correo o contraseña incorrectos." }
+      try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, contrasena: password }),
+        })
+
+        if (!response.ok) {
+          const err = await response.json()
+          return { ok: false, error: err.message || "Correo o contraseña incorrectos." }
+        }
+
+        const data = await response.json()
+        const token = data.access_token
+        localStorage.setItem(TOKEN_KEY, token)
+
+        const payload = parseToken(token)
+        setUser({ id: payload.id.toString(), name: payload.nombre, email })
+        
+        return { ok: true }
+      } catch (error) {
+        return { ok: false, error: "Error de conexión con el servidor." }
       }
-      const publicUser = { id: found.id, name: found.name, email: found.email }
-      const token = createToken(publicUser)
-      localStorage.setItem(TOKEN_KEY, token)
-      setUser(publicUser)
-      return { ok: true }
     },
     []
   )
@@ -107,28 +95,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: string,
       password: string
     ): Promise<{ ok: boolean; error?: string }> => {
-      const users = loadUsers()
-      if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-        return { ok: false, error: "Este correo ya está registrado." }
+      try {
+        const response = await fetch(`${API_URL}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre: name, email, contrasena: password }),
+        })
+
+        if (!response.ok) {
+          const err = await response.json()
+          let errorMsg = "Error al registrar."
+          if (Array.isArray(err.message)) errorMsg = err.message.join(", ")
+          else if (err.message) errorMsg = err.message
+          return { ok: false, error: errorMsg }
+        }
+
+        // Automatically log in the user after successful registration
+        return await login(email, password)
+      } catch (error) {
+        return { ok: false, error: "Error de conexión con el servidor." }
       }
-      const newUser: User = {
-        id: crypto.randomUUID(),
-        name,
-        email,
-        passwordHash: hashPassword(password),
-      }
-      saveUsers([...users, newUser])
-      const publicUser = {
-        id: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-      }
-      const token = createToken(publicUser)
-      localStorage.setItem(TOKEN_KEY, token)
-      setUser(publicUser)
-      return { ok: true }
     },
-    []
+    [login]
   )
 
   const logout = React.useCallback(() => {
@@ -143,60 +131,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password?: string
       currentPassword?: string
     }): Promise<{ ok: boolean; error?: string }> => {
-      if (!user) return { ok: false, error: "No autenticado." }
-      const users = loadUsers()
-      const idx = users.findIndex((u) => u.id === user.id)
-      if (idx === -1) return { ok: false, error: "Usuario no encontrado." }
+      try {
+        const token = localStorage.getItem(TOKEN_KEY)
+        const response = await fetch(`${API_URL}/auth/profile`, {
+          method: "PUT",
+          headers: { 
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}` 
+          },
+          body: JSON.stringify({ 
+            nombre: data.name, 
+            email: data.email, 
+            contrasena: data.password,
+            contrasenaActual: data.currentPassword 
+          }),
+        })
 
-      const current = users[idx]
-
-      // Validate current password if changing password
-      if (data.password) {
-        if (!data.currentPassword) {
-          return { ok: false, error: "Debes ingresar tu contraseña actual." }
+        if (!response.ok) {
+          const err = await response.json()
+          let errorMsg = "Error al actualizar perfil."
+          if (Array.isArray(err.message)) errorMsg = err.message.join(", ")
+          else if (err.message) errorMsg = err.message
+          return { ok: false, error: errorMsg }
         }
-        if (current.passwordHash !== hashPassword(data.currentPassword)) {
-          return { ok: false, error: "La contraseña actual es incorrecta." }
+
+        const resData = await response.json()
+        if (resData.access_token) {
+           localStorage.setItem(TOKEN_KEY, resData.access_token)
+           const payload = parseToken(resData.access_token)
+           setUser({ id: payload.id.toString(), name: payload.nombre, email: payload.email || data.email || '' })
         }
+        
+        return { ok: true }
+      } catch (error) {
+        return { ok: false, error: "Error de conexión con el servidor." }
       }
-
-      // Check email uniqueness
-      if (
-        data.email &&
-        data.email.toLowerCase() !== current.email.toLowerCase()
-      ) {
-        if (
-          users.some(
-            (u, i) =>
-              i !== idx && u.email.toLowerCase() === data.email!.toLowerCase()
-          )
-        ) {
-          return { ok: false, error: "Ese correo ya está en uso." }
-        }
-      }
-
-      const updated: User = {
-        ...current,
-        name: data.name ?? current.name,
-        email: data.email ?? current.email,
-        passwordHash: data.password
-          ? hashPassword(data.password)
-          : current.passwordHash,
-      }
-      users[idx] = updated
-      saveUsers(users)
-
-      const publicUser = {
-        id: updated.id,
-        name: updated.name,
-        email: updated.email,
-      }
-      const token = createToken(publicUser)
-      localStorage.setItem(TOKEN_KEY, token)
-      setUser(publicUser)
-      return { ok: true }
     },
-    [user]
+    []
   )
 
   const value = React.useMemo(

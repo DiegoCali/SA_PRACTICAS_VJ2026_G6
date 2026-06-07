@@ -1,0 +1,92 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="CDU016 - Secuencia Actualizar Perfil" id="04iPQ_NbMpmQRGMt4Hqj">
+    <mxGraphModel dx="1414" dy="831" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-75" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;" value="Diagrama de Secuencia - Actualizar Perfil" vertex="1">
+          <mxGeometry height="30" width="540" x="180" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-76" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#000000;fillColor=#ffffff;" value="Usuario" vertex="1">
+          <mxGeometry height="70" width="40" x="20" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-77" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Vista&lt;br&gt;Perfil" vertex="1">
+          <mxGeometry height="70" width="100" x="250" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-78" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Controlador&lt;br&gt;Actualizar Perfil" vertex="1">
+          <mxGeometry height="70" width="120" x="450" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-79" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontSize=12;" value="Servicio&lt;br&gt;Usuarios" vertex="1">
+          <mxGeometry height="70" width="100" x="690" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-80" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="155" as="sourcePoint" />
+            <mxPoint x="40" y="675" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-81" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="145" as="sourcePoint" />
+            <mxPoint x="300" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-82" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="145" as="sourcePoint" />
+            <mxPoint x="510" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-83" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="740" y="145" as="sourcePoint" />
+            <mxPoint x="740" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-84" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="390" width="10" x="35" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-85" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="390" width="10" x="295" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-86" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="310" width="10" x="505" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-87" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="120" width="10" x="735" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-88" edge="1" parent="1" source="3nz9NBuDWscQ0tM-poeq-84" style="endArrow=block;html=1;rounded=0;strokeColor=#000000;fontSize=11;exitX=0.899;exitY=0.057;exitDx=0;exitDy=0;exitPerimeter=0;" value="modificarDatos(nombre, email, password)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="115" y="210" as="sourcePoint" />
+            <mxPoint x="295" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-89" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeColor=#000000;fontSize=11;" value="actualizarPerfil(id, datos)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="270" as="sourcePoint" />
+            <mxPoint x="505" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-90" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeColor=#000000;fontSize=11;" value="update(id, datos)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="515" y="350" as="sourcePoint" />
+            <mxPoint x="735" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-91" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeColor=#000000;fontSize=11;" value="confirmacion">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="735" y="430" as="sourcePoint" />
+            <mxPoint x="515" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3nz9NBuDWscQ0tM-poeq-92" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeColor=#000000;fontSize=11;" value="mostrarExito(usuario)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505" y="520" as="sourcePoint" />
+            <mxPoint x="305" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

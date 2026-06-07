@@ -1,0 +1,53 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="CDU016 - Actualizar Perfil" id="cdu016-actualizar-perfil">
+    <mxGraphModel dx="1174" dy="662" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Límite del sistema -->
+        <mxCell id="sistema" value="Autenticación y Sesión" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="210" y="80" width="520" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- Actor -->
+        <mxCell id="actor_usuario" value="Usuario" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" parent="1" vertex="1">
+          <mxGeometry x="80" y="175" width="30" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Caso de uso principal -->
+        <mxCell id="uc_actualizar_perfil" value="Actualizar Perfil" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="sistema" vertex="1">
+          <mxGeometry x="70" y="85" width="180" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Caso de uso extendido -->
+        <mxCell id="uc_cancelar_actualizacion" value="Cancelar Actualización" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="sistema" vertex="1">
+          <mxGeometry x="300" y="135" width="170" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Asociación Usuario -> Actualizar Perfil -->
+        <mxCell id="rel_usuario_actualizar" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;strokeColor=#000000;" parent="1" source="actor_usuario" target="uc_actualizar_perfil" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Extend: Cancelar Actualización extiende Actualizar Perfil -->
+        <mxCell id="rel_cancelar_extiende_actualizar" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#000000;" parent="sistema" source="uc_cancelar_actualizacion" target="uc_actualizar_perfil" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="165" />
+              <mxPoint x="250" y="115" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Etiqueta <<extend>> -->
+        <mxCell id="label_extend" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" parent="rel_cancelar_extiende_actualizar" vertex="1" connectable="0">
+          <mxGeometry x="0.45" y="-1" relative="1" as="geometry">
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
