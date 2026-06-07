@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { PeliculasService } from './peliculas.service';
 
 @Controller('peliculas')
@@ -16,7 +16,7 @@ export class PeliculasController {
   }
 
   @Get(':id')
-  getPeliculaById(@Param('id') id: number) {
+  getPeliculaById(@Param('id', ParseIntPipe) id: number) {
     return this.peliculasService.getPeliculaById(id);
   }
 }

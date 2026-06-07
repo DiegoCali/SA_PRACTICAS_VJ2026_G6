@@ -44,13 +44,13 @@ export class UbicacionFuncionesController {
       data.tipo,
     );
     return {
-      funciones: results.map(({ funcion, salaNombre }) => ({
+      funciones: results.map(({ funcion, salaNombre, tituloPelicula, tipoPelicula }) => ({
         id: funcion.id,
         pelicula_id: funcion.peliculaId,
-        titulo_pelicula: funcion.tituloPelicula,
+        titulo_pelicula: tituloPelicula,
         sala: salaNombre,
         horario: funcion.horario.toISOString(),
-        tipo: funcion.tipo,
+        tipo: tipoPelicula,
       })),
     };
   }
@@ -61,15 +61,15 @@ export class UbicacionFuncionesController {
     if (!result) {
       throw new Error(`Función ${data.funcion_id} no encontrada`);
     }
-    const { funcion, sala } = result;
+    const { funcion, sala, tituloPelicula, tipoPelicula } = result;
     return {
       id: funcion.id,
       pelicula_id: funcion.peliculaId,
-      titulo_pelicula: funcion.tituloPelicula,
+      titulo_pelicula: tituloPelicula,
       sala_id: sala.id,
       sala: sala.nombre,
       horario: funcion.horario.toISOString(),
-      tipo: funcion.tipo,
+      tipo: tipoPelicula,
       asientos_disponibles: funcion.asientosDisponibles,
       asientos_totales: sala.capacidad,
       agotada: funcion.asientosDisponibles === 0,

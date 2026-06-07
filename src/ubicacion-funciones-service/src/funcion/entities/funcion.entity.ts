@@ -12,14 +12,8 @@ export class Funcion {
   @Column({ name: 'pelicula_id' })
   peliculaId: number;
 
-  @Column({ name: 'titulo_pelicula', length: 200 })
-  tituloPelicula: string;
-
   @Column({ type: 'timestamp' })
   horario: Date;
-
-  @Column({ length: 20 })
-  tipo: string;
 
   @Column({ name: 'asientos_disponibles' })
   asientosDisponibles: number;

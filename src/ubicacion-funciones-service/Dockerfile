@@ -18,6 +18,7 @@ RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
 COPY src/protobufs/ubicacion-funciones-service.proto ./dist/proto/ubicacion-funciones-service.proto
+COPY src/protobufs/peliculas-categoria-service.proto ./dist/proto/peliculas-categoria-service.proto
 
 EXPOSE 3001 50051
 

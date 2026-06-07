@@ -24,9 +24,7 @@ CREATE TABLE IF NOT EXISTS funcion (
   id                    SERIAL PRIMARY KEY,
   sala_id               INT NOT NULL REFERENCES sala(id),
   pelicula_id           INT NOT NULL,
-  titulo_pelicula       VARCHAR(200) NOT NULL,
   horario               TIMESTAMP NOT NULL,
-  tipo                  VARCHAR(20) NOT NULL CHECK (tipo IN ('ESTRENO','PREVENTA','REESTRENO')),
   asientos_disponibles  INT NOT NULL,
   activa                BOOLEAN NOT NULL DEFAULT TRUE
 );
@@ -55,14 +53,16 @@ INSERT INTO sala (nombre, capacidad, cine_id) VALUES
   ('Sala 1', 95,  5);
 
 -- Horarios en UTC (Guatemala = UTC-6): 20:00 UTC = 14:00 GT, 23:00 UTC = 17:00 GT, 02:30 UTC = 20:30 GT
-INSERT INTO funcion (sala_id, pelicula_id, titulo_pelicula, horario, tipo, asientos_disponibles) VALUES
-  (1, 101, 'Misión Imposible: Sentencia Final',  '2026-06-07 20:00:00', 'ESTRENO',   95),
-  (1, 102, 'Deadpool & Wolverine',               '2026-06-07 23:00:00', 'PREVENTA',  120),
-  (2, 103, 'El Rey León (2024)',                 '2026-06-07 21:00:00', 'REESTRENO', 40),
-  (2, 101, 'Misión Imposible: Sentencia Final',  '2026-06-08 02:30:00', 'ESTRENO',   80),
-  (3, 104, 'Dune: Parte Tres',                   '2026-06-07 22:00:00', 'ESTRENO',   175),
-  (4, 101, 'Misión Imposible: Sentencia Final',  '2026-06-08 01:00:00', 'ESTRENO',   100),
-  (5, 105, 'Inside Out 3',                       '2026-06-07 20:00:00', 'PREVENTA',  60),
-  (6, 103, 'El Rey León (2024)',                 '2026-06-08 00:30:00', 'REESTRENO', 120),
-  (7, 104, 'Dune: Parte Tres',                   '2026-06-08 21:00:00', 'ESTRENO',   85),
-  (8, 105, 'Inside Out 3',                       '2026-06-08 20:00:00', 'PREVENTA',  70);
+-- pelicula_id referencia IDs reales del peliculas-categoria-service (SERIAL 1..N)
+-- 1=Misión Imposible, 2=Dune Parte Tres, 3=Deadpool & Wolverine, 4=Inside Out 3, 7=El Rey León
+INSERT INTO funcion (sala_id, pelicula_id, horario, asientos_disponibles) VALUES
+  (1, 1, '2026-06-07 20:00:00', 95),
+  (1, 3, '2026-06-07 23:00:00', 120),
+  (2, 7, '2026-06-07 21:00:00', 40),
+  (2, 1, '2026-06-08 02:30:00', 80),
+  (3, 2, '2026-06-07 22:00:00', 175),
+  (4, 1, '2026-06-08 01:00:00', 100),
+  (5, 4, '2026-06-07 20:00:00', 60),
+  (6, 7, '2026-06-08 00:30:00', 120),
+  (7, 2, '2026-06-08 21:00:00', 85),
+  (8, 4, '2026-06-08 20:00:00', 70);

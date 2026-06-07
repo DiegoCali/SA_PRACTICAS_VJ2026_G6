@@ -1,15 +1,19 @@
 import * as React from "react"
 import type { Showtime, Ticket } from "@/types/cinema"
 import { getRoomById } from "@/data/rooms"
-import { ALL_MOVIES } from "@/data/movies"
-import { CINEMAS } from "@/data/cinemas"
 
 const SESSION_KEY = "filmstars-booking"
+
+interface BookingMeta {
+  movieTitle: string
+  cinemaName: string
+  salaName: string
+}
 
 interface BookingContextState {
   selectedShowtime: Showtime | null
   selectedSeats: string[]
-  setShowtime: (showtime: Showtime) => void
+  setShowtime: (showtime: Showtime, meta?: BookingMeta) => void
   toggleSeat: (seatId: string) => void
   clearBooking: () => void
   totalPrice: number
@@ -18,19 +22,23 @@ interface BookingContextState {
 }
 
 const BookingContext = React.createContext<BookingContextState | undefined>(
-  undefined
+  undefined,
 )
 
 const MAX_SEATS = 8
 
-function loadSession(): { showtime: Showtime | null; seats: string[] } {
+function loadSession(): {
+  showtime: Showtime | null
+  seats: string[]
+  meta: BookingMeta | null
+} {
   try {
     const stored = sessionStorage.getItem(SESSION_KEY)
     if (stored) return JSON.parse(stored)
   } catch {
     /* empty */
   }
-  return { showtime: null, seats: [] }
+  return { showtime: null, seats: [], meta: null }
 }
 
 export function BookingProvider({ children }: { children: React.ReactNode }) {
@@ -38,20 +46,31 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [selectedShowtime, setSelectedShowtime] =
     React.useState<Showtime | null>(initial.showtime)
   const [selectedSeats, setSelectedSeats] = React.useState<string[]>(
-    initial.seats
+    initial.seats,
+  )
+  const [bookingMeta, setBookingMeta] = React.useState<BookingMeta | null>(
+    initial.meta,
   )
 
   React.useEffect(() => {
     sessionStorage.setItem(
       SESSION_KEY,
-      JSON.stringify({ showtime: selectedShowtime, seats: selectedSeats })
+      JSON.stringify({
+        showtime: selectedShowtime,
+        seats: selectedSeats,
+        meta: bookingMeta,
+      }),
     )
-  }, [selectedShowtime, selectedSeats])
+  }, [selectedShowtime, selectedSeats, bookingMeta])
 
-  const setShowtime = React.useCallback((showtime: Showtime) => {
-    setSelectedShowtime(showtime)
-    setSelectedSeats([])
-  }, [])
+  const setShowtime = React.useCallback(
+    (showtime: Showtime, meta?: BookingMeta) => {
+      setSelectedShowtime(showtime)
+      setSelectedSeats([])
+      setBookingMeta(meta ?? null)
+    },
+    [],
+  )
 
   const toggleSeat = React.useCallback((seatId: string) => {
     setSelectedSeats((prev) => {
@@ -64,28 +83,27 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const clearBooking = React.useCallback(() => {
     setSelectedShowtime(null)
     setSelectedSeats([])
+    setBookingMeta(null)
     sessionStorage.removeItem(SESSION_KEY)
   }, [])
 
   const totalPrice = React.useMemo(
     () =>
       selectedShowtime ? selectedShowtime.price * selectedSeats.length : 0,
-    [selectedShowtime, selectedSeats]
+    [selectedShowtime, selectedSeats],
   )
 
   const generateTicket = React.useCallback(
     (userId: string, userEmail: string): Ticket => {
       if (!selectedShowtime) throw new Error("No showtime selected")
-      const movie = ALL_MOVIES.find((m) => m.id === selectedShowtime.movieId)
-      const cinema = CINEMAS.find((c) => c.id === selectedShowtime.cinemaId)
       const room = getRoomById(selectedShowtime.roomId)
       return {
         id: crypto.randomUUID(),
         userId,
         userEmail,
-        movieTitle: movie?.title ?? "Película",
-        cinemaName: cinema?.name ?? "Cine",
-        roomName: room?.name ?? "Sala",
+        movieTitle: bookingMeta?.movieTitle ?? "Película",
+        cinemaName: bookingMeta?.cinemaName ?? "Cine",
+        roomName: bookingMeta?.salaName ?? room?.name ?? "Sala",
         date: selectedShowtime.date,
         time: selectedShowtime.time,
         format: selectedShowtime.format,
@@ -95,7 +113,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         code: Math.random().toString(36).substring(2, 10).toUpperCase(),
       }
     },
-    [selectedShowtime, selectedSeats, totalPrice]
+    [selectedShowtime, selectedSeats, totalPrice, bookingMeta],
   )
 
   const value = React.useMemo(
@@ -117,7 +135,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       clearBooking,
       totalPrice,
       generateTicket,
-    ]
+    ],
   )
 
   return (
