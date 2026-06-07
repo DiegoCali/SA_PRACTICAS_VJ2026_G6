@@ -1,0 +1,39 @@
+import { createBrowserRouter } from "react-router-dom"
+import App from "@/App"
+import PrivateRoute from "@/router/PrivateRoute"
+import HomePage from "@/pages/HomePage"
+import MoviesPage from "@/pages/MoviesPage"
+import MovieDetailPage from "@/pages/MovieDetailPage"
+import SeatSelectionPage from "@/pages/SeatSelectionPage"
+import CheckoutPage from "@/pages/CheckoutPage"
+import ConfirmationPage from "@/pages/ConfirmationPage"
+import LoginPage from "@/pages/LoginPage"
+import RegisterPage from "@/pages/RegisterPage"
+import ProfilePage from "@/pages/ProfilePage"
+import AccessDeniedPage from "@/pages/AccessDeniedPage"
+import ErrorPage from "@/pages/ErrorPage"
+
+export const appRouter = createBrowserRouter([
+  {
+    path: "/",
+    element: <App />,
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "peliculas", element: <MoviesPage /> },
+      { path: "pelicula/:id", element: <MovieDetailPage /> },
+      { path: "login", element: <LoginPage /> },
+      { path: "registro", element: <RegisterPage /> },
+      { path: "acceso-denegado", element: <AccessDeniedPage /> },
+      {
+        element: <PrivateRoute />,
+        children: [
+          { path: "seleccion/:showtimeId", element: <SeatSelectionPage /> },
+          { path: "checkout", element: <CheckoutPage /> },
+          { path: "confirmacion", element: <ConfirmationPage /> },
+          { path: "perfil", element: <ProfilePage /> },
+        ],
+      },
+    ],
+  },
+])
