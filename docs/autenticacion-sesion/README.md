@@ -2,14 +2,6 @@
 
 Esta carpeta corresponde al caso de uso extendido **CDU01 - Módulo de Autenticación y Sesión**.
 
-## Estructura de la carpeta
-
-En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conservar su archivo editable crudo (`.drawio`) y su versión exportada en vector (`.svg`):
-
-- **Diagramas de Casos de Uso**
-- **Diagramas de Actividades**
-- **Diagramas de Secuencias**
-- **Diagramas de Entidad-Relación** (por cada microservicio involucrado)
 
 ## Diagramas del módulo
 
@@ -28,9 +20,21 @@ En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conser
   - Archivo editable: [er_cdu01.drawio](./er_cdu01.drawio)
   - Archivo exportado: [er_cdu01.svg](./er_cdu01.svg)
 
-### Diagramas pendientes
+### Diagramas disponibles (CDU016 - Actualizar Perfil)
 
-- No hay diagramas pendientes para este módulo.
+- **Casos de Uso**
+  - Archivo editable: [cdu016-actualizar-perfil-cdu.drawio](./cdu016-actualizar-perfil-cdu.drawio)
+  - Archivo exportado: [cdu016-actualizar-perfil-cdu.svg](./cdu016-actualizar-perfil-cdu.svg)
+- **Diagrama de Actividades**
+  - Archivo editable: [cdu016-actualizar-perfil-act.drawio](./cdu016-actualizar-perfil-act.drawio)
+  - Archivo exportado: [cdu016-actualizar-perfil-act.svg](./cdu016-actualizar-perfil-act.svg)
+- **Diagrama de Secuencias**
+  - Archivo editable: [cdu016-actualizar-perfil-sec.drawio](./cdu016-actualizar-perfil-sec.drawio)
+  - Archivo exportado: [cdu016-actualizar-perfil-sec.svg](./cdu016-actualizar-perfil-sec.svg)
+- **Diagrama Entidad-Relación**
+  - Archivo editable: [cdu016-actualizar-perfil-er.drawio](./cdu016-actualizar-perfil-er.drawio)
+  - Archivo exportado: [cdu016-actualizar-perfil-er.svg](./cdu016-actualizar-perfil-er.svg)
+
 
 ## CDU01 - Módulo de Autenticación y Sesión
 
@@ -49,6 +53,24 @@ En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conser
 ### Diagrama Entidad-Relación
 
 ![](./er_cdu01.svg)
+
+## CDU016 - Actualizar Perfil
+
+### Diagrama de Casos de Uso
+
+![](./cdu016-actualizar-perfil-cdu.svg)
+
+### Diagrama de Actividades
+
+![](./cdu016-actualizar-perfil-act.svg)
+
+### Diagrama de Secuencias
+
+![](./cdu016-actualizar-perfil-sec.svg)
+
+### Diagrama Entidad-Relación
+
+![](./cdu016-actualizar-perfil-er.svg)
 
 ---
 
@@ -134,3 +156,20 @@ En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conser
 | **Flujo alterno** | *(No aplica)* |
 | **Reglas de negocio** | RN01: El cierre de sesión debe invalidar el token tanto en frontend como opcionalmente en servidor.<br>RN02: Tras cerrar sesión, el usuario debe ser redirigido a la pantalla de inicio de sesión. |
 | **Reglas de calidad** | RC01: La invalidación del token debe ocurrir de forma inmediata.<br>RC02: El sistema debe soportar una blacklist de tokens para invalidación del lado del servidor. |
+
+---
+
+## Tabla CDU01.6 - Actualizar Perfil
+
+| Campo | Detalle |
+| ----- | ------- |
+| **Nombre** | Actualizar Perfil |
+| **Codigo** | CU-006 |
+| **Actores** | Usuario |
+| **Descripcion** | Permite al usuario autenticado actualizar su información de perfil (nombre, correo electrónico y/o contraseña). Si se envía una nueva contraseña, el sistema valida primero la contraseña actual antes de aplicar los cambios. El backend emite un nuevo JWT con los datos actualizados al completar la operación. |
+| **Precondiciones** | El usuario debe haber iniciado sesión y poseer un token JWT válido.<br>El token debe enviarse en la cabecera `Authorization: Bearer <token>`. |
+| **PostCondiciones** | Se actualizan los campos del usuario en la base de datos.<br>Se genera y retorna un nuevo JWT con los datos actualizados (id, nombre, email, rol).<br>El frontend reemplaza el token antiguo por el nuevo en localStorage. |
+| **Flujo principal** | 1. El Usuario accede al formulario de actualización de perfil y modifica los campos deseados (nombre, email y/o contraseña).<br>2. El frontend envía una petición `PUT /profile` al API Gateway con los datos actualizados y el token JWT en la cabecera `Authorization`.<br>3. El API Gateway reenvía la petición al microservicio de autenticación conservando el token y el body.<br>4. El microservicio valida el token JWT y extrae los claims del usuario.<br>5. Si el usuario envió una nueva contraseña, el microservicio verifica que la contraseña actual proporcionada coincida con el hash almacenado.<br>6. El microservicio actualiza los campos permitidos en la base de datos (nombre, email y/o hash de contraseña).<br>7. El microservicio genera un nuevo JWT con los claims actualizados (id, nombre, email, rol).<br>8. El microservicio retorna el nuevo token JWT al API Gateway.<br>9. El API Gateway retorna el nuevo token al frontend.<br>10. El frontend reemplaza el token almacenado en localStorage con el nuevo JWT. |
+| **Flujo alterno** | **5a. Contraseña actual incorrecta**: Si el usuario envía una nueva contraseña pero la contraseña actual no coincide con el hash almacenado, el sistema retorna un error 401 "Contraseña actual incorrecta".<br>**6a. Email duplicado**: Si el nuevo email ya está registrado por otro usuario, el sistema retorna un error 409 "El correo electrónico ya está en uso".<br>**4a. Token inválido o expirado**: Si el token JWT no es válido o ha expirado, el sistema retorna un error 401 "No autorizado". |
+| **Reglas de negocio** | RN01: Para cambiar la contraseña, el usuario debe proporcionar la contraseña actual.<br>RN02: El correo electrónico debe ser único en el sistema.<br>RN03: El nuevo JWT debe incluir los claims actualizados: `id`, `nombre`, `email`, `rol`.<br>RN04: El nombre y el email pueden actualizarse sin necesidad de cambiar la contraseña. |
+| **Reglas de calidad** | RC01: La contraseña actual debe verificarse contra el hash almacenado antes de permitir el cambio.<br>RC02: El token JWT debe reemplazarse automáticamente en el frontend tras una actualización exitosa.<br>RC03: Los campos opcionales deben validarse individualmente; solo se actualizan los campos enviados. |

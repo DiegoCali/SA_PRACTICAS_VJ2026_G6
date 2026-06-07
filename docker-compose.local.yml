@@ -14,6 +14,8 @@ services:
         condition: service_started
       peliculas-categoria-service:
         condition: service_started
+      auth-service:
+        condition: service_started
 
   ubicacion-funciones-service:
     build:
@@ -49,8 +51,8 @@ services:
       context: .
       dockerfile: src/peliculas-categoria-service/Dockerfile
     ports:
-      - "3002:3002"
-      - "50052:50052"
+      - "3003:3002"
+      - "50053:50052"
     env_file:
       - src/peliculas-categoria-service/.env
     depends_on:
@@ -62,7 +64,7 @@ services:
   peliculas-categoria-db:
     image: postgres:15-alpine
     ports:
-      - "5434:5432"
+      - "5435:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
@@ -75,8 +77,36 @@ services:
       timeout: 5s
       retries: 10
 
+  auth-service:
+    build:
+      context: .
+      dockerfile: src/auth/Dockerfile
+    ports:
+      - "3002:3002"
+      - "50052:50052"
+    env_file:
+      - src/auth/.env
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  auth-db:
+    image: postgres:15-alpine
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: filmstars_auth_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   rabbitmq:
     image: rabbitmq:3-management-alpine
+    container_name: filmstars-rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
