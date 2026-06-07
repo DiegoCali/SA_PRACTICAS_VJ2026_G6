@@ -17,8 +17,9 @@ COPY src/api-gateway/package*.json ./
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
-COPY src/protobufs/ubicacion-funciones-service.proto ./dist/proto/ubicacion-funciones-service.proto
-COPY src/protobufs/peliculas-categoria-service.proto ./dist/proto/peliculas-categoria-service.proto
+COPY src/protobufs/ubicacion-funciones-service.proto /app/dist/proto/ubicacion-funciones-service.proto
+COPY src/protobufs/peliculas-categoria-service.proto /app/dist/proto/peliculas-categoria-service.proto
+COPY src/protobufs/auth-service.proto /app/dist/proto/auth-service.proto
 
 EXPOSE 3000
 
