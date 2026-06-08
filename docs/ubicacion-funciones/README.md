@@ -4,26 +4,26 @@
 
 En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe subir el archivo editable crudo y su respectiva versión exportada en vector (`.svg` o `.png`):
 
-- [x] **Diagramas de Casos de Uso** - `seleccion_ubicacion_funciones.drawio` / `seleccion_ubicacion_funciones.png`
+- [x] **Diagramas de Casos de Uso** - `seleccion_ubicacion_funciones.drawio` / `seleccion_ubicacion_funciones.svg`
 - [x] **Diagramas de Escenarios** (si aplica)
 - [x] **Diagramas de Actividades** - `diagrama_actividades_cdu01.drawio` / `diagrama_actividades_cdu01.svg`
 - [x] **Diagramas de Secuencias** - `diagrama_secuencia_cdu01.drawio` / `diagrama_secuencia_cdu01.svg`
-- [x] **Diagramas de Entidad-Relación** - `er_cdu01.drawio` / `er_cdu01.svg` (pendiente exportar imagen)
+- [x] **Diagramas de Entidad-Relación** - `er_cdu01.drawio` / `er_cdu01.svg`
 
-> **Herramienta utilizada:** Los diagramas de este módulo fueron elaborados con **draw.io**. El archivo editable crudo tiene extensión `.drawio` y puede abrirse en [draw.io](https://app.diagrams.net/) o en el plugin draw.io para VS Code. La imagen exportada se encuentra como `seleccion_ubicacion_funciones.png`.
+> **Herramienta utilizada:** Los diagramas de este módulo fueron elaborados con **draw.io**. El archivo editable crudo tiene extensión `.drawio` y puede abrirse en [draw.io](https://app.diagrams.net/) o en el plugin draw.io para VS Code. La imagen exportada se encuentra como `seleccion_ubicacion_funciones.svg`.
 
 ---
 
 # Diagrama de Actividades
-![diagrama_actividades](diagrama_actividades_cdu01.svg)
+![Diagrama de Actividades - CDU02 Selección de Ubicación y Funciones](diagrama_actividades_cdu01.svg)
 
 # Diagrama de Secuencia
-![diagrama_secuencia](diagrama_secuencia_cdu01.svg)
+![Diagrama de Secuencia - CDU02 Selección de Ubicación y Funciones](diagrama_secuencia_cdu01.svg)
 
 # Diagrama de Casos de Uso
 
-## CDU01 - Selección de Ubicación y Funciones
-![diagrama_CDU01](seleccion_ubicacion_funciones.svg)
+## CDU02 - Selección de Ubicación y Funciones
+![Diagrama de Casos de Uso - CDU02 Selección de Ubicación y Funciones](seleccion_ubicacion_funciones.svg)
 
 
 
@@ -99,6 +99,6 @@ Todas las referencias cruzadas entre microservicios son **lógicas** (no FKs rea
 | `Funcion.id`               | CDU01 → CDU04 | CDU04 - Compra de Boletos     | Se incluye en el ticket generado para asociar la compra a una función concreta.                                                                                                |
 | `Sala.id`                  | CDU01 → CDU03 | CDU03 - Selección de Asientos | Permite al servicio de asientos cargar el mapa de sala correspondiente.                                                                                                        |
 
-![er_cdu01](er_cdu01.svg)
+![Diagrama Entidad-Relación - CDU02 Selección de Ubicación y Funciones](er_cdu01.svg)
 
 ---

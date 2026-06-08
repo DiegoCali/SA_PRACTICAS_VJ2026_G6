@@ -34,13 +34,13 @@ En esta carpeta se incluyen los diagramas del módulo. Cada diagrama debe conser
 
 ## CDU02 - Visualización de Películas por Categoría
 
-![](./casos-uso-peliculas-categoria.svg)
+![Diagrama de Casos de Uso - CDU02 Películas por Categoría](./casos-uso-peliculas-categoria.svg)
 
-![](./actividad-peliculas-categoria.svg)
+![Diagrama de Actividades - CDU02 Películas por Categoría](./actividad-peliculas-categoria.svg)
 
-![](./secuencia-peliculas-categoria.svg)
+![Diagrama de Secuencias - CDU02 Películas por Categoría](./secuencia-peliculas-categoria.svg)
 
-![](./er_cdu02.svg)
+![Diagrama Entidad-Relación - CDU02 Películas por Categoría](./er_cdu02.svg)
 
 ---
 

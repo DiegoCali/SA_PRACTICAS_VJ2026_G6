@@ -18,7 +18,7 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
 - [Estructura de Documentación](#estructura-de-documentación)
 - [Vistas Arquitectónicas Generales](#vistas-arquitectónicas-generales)
 - [Core del Sistema](#core-del-sistema)
-- [CDU01 - Módulo de Autenticación y Sesión](#cdu01---módulo-de-autenticación-y-sesión)
+- [CDU01 - Autenticación y Sesión](#cdu01---autenticación-y-sesión)
 - [CDU02 - Selección de Ubicación y Funciones](#cdu02---selección-de-ubicación-y-funciones)
 - [CDU03 - Visualización de Películas por Categoría](#cdu03---visualización-de-películas-por-categoría)
 - [CDU04 - Selección de Asientos](#cdu04---selección-de-asientos)
@@ -42,18 +42,21 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
     - [Caso de Uso de Alto Nivel](#caso-de-uso-de-alto-nivel)
     - [Primera Descomposición del Core](#primera-descomposición-del-core)
     - [Requisitos](#requisitos)
-  - [CDU01 - Selección de Ubicación y Funciones](#cdu01---selección-de-ubicación-y-funciones)
+  - [CDU01 - Autenticación y Sesión](#cdu01---autenticación-y-sesión)
     - [Diagramas CDU01](#diagramas-cdu01)
     - [Desarrollo CDU01](#desarrollo-cdu01)
-  - [CDU02 - Visualización de Películas por Categoría](#cdu02---visualización-de-películas-por-categoría)
+  - [CDU02 - Selección de Ubicación y Funciones](#cdu02---selección-de-ubicación-y-funciones)
     - [Diagramas CDU02](#diagramas-cdu02)
     - [Desarrollo CDU02](#desarrollo-cdu02)
-  - [CDU03 - Selección de Asientos](#cdu03---selección-de-asientos)
+  - [CDU03 - Visualización de Películas por Categoría](#cdu03---visualización-de-películas-por-categoría)
     - [Diagramas CDU03](#diagramas-cdu03)
     - [Desarrollo CDU03](#desarrollo-cdu03)
-  - [CDU04 - Compra de Boletos](#cdu04---compra-de-boletos)
+  - [CDU04 - Selección de Asientos](#cdu04---selección-de-asientos)
     - [Diagramas CDU04](#diagramas-cdu04)
     - [Desarrollo CDU04](#desarrollo-cdu04)
+  - [CDU05 - Compra de Boletos](#cdu05---compra-de-boletos)
+    - [Diagramas CDU05](#diagramas-cdu05)
+    - [Desarrollo CDU05](#desarrollo-cdu05)
   - [Resumen de Diagramas](#resumen-de-diagramas)
   - [Toma y Justificación de Decisiones](#toma-y-justificación-de-decisiones)
     - [1. Lenguaje de Programación: TypeScript](#1-lenguaje-de-programación-typescript)
@@ -163,7 +166,7 @@ Los requisitos funcionales y no funcionales se encuentran consolidados en el REA
 
 En ese documento se detallan los requisitos asociados a selección de ciudad, consulta de cartelera, selección de función, carga de mapa de sala, bloqueo temporal de asientos, validación de disponibilidad, procesamiento de pago simulado y emisión de boleto final.
 
-## CDU01 - Módulo de Autenticación y Sesión
+## CDU01 - Autenticación y Sesión
 
 Este módulo gestiona el registro de usuarios, inicio de sesión, validación de tokens JWT, cierre de sesión y actualización de perfil. Es el punto de entrada para la autenticación de la plataforma FilmStars.
 
@@ -185,7 +188,7 @@ Este módulo gestiona el registro de usuarios, inicio de sesión, validación de
 
 ![CDU016 - Diagrama de Secuencia](./autenticacion-sesion/cdu016-actualizar-perfil-sec.svg)
 
-![CDU016 - Diagrama Entidad Relación](./autenticacion-sesion/cdu016-actualizar-perfil-er.svg)
+
 
 
 

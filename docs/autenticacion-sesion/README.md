@@ -31,46 +31,40 @@ Esta carpeta corresponde al caso de uso extendido **CDU01 - Módulo de Autentica
 - **Diagrama de Secuencias**
   - Archivo editable: [cdu016-actualizar-perfil-sec.drawio](./cdu016-actualizar-perfil-sec.drawio)
   - Archivo exportado: [cdu016-actualizar-perfil-sec.svg](./cdu016-actualizar-perfil-sec.svg)
-- **Diagrama Entidad-Relación**
-  - Archivo editable: [cdu016-actualizar-perfil-er.drawio](./cdu016-actualizar-perfil-er.drawio)
-  - Archivo exportado: [cdu016-actualizar-perfil-er.svg](./cdu016-actualizar-perfil-er.svg)
 
 
 ## CDU01 - Módulo de Autenticación y Sesión
 
 ### Diagrama de Casos de Uso
 
-![](./autenticacion-sesion-cdu.svg)
+![Diagrama de Casos de Uso - CDU01 Autenticación y Sesión](./autenticacion-sesion-cdu.svg)
 
 ### Diagrama de Actividades
 
-![](./autenticacion-sesion-act.svg)
+![Diagrama de Actividades - CDU01 Autenticación y Sesión](./autenticacion-sesion-act.svg)
 
 ### Diagrama de Secuencias
 
-![](./autenticacion-sesion-sec.svg)
+![Diagrama de Secuencias - CDU01 Autenticación y Sesión](./autenticacion-sesion-sec.svg)
 
 ### Diagrama Entidad-Relación
 
-![](./er_cdu01.svg)
+![Diagrama Entidad-Relación - CDU01 Autenticación y Sesión](./er_cdu01.svg)
 
 ## CDU016 - Actualizar Perfil
 
 ### Diagrama de Casos de Uso
 
-![](./cdu016-actualizar-perfil-cdu.svg)
+![Diagrama de Casos de Uso - CDU016 Actualizar Perfil](./cdu016-actualizar-perfil-cdu.svg)
 
 ### Diagrama de Actividades
 
-![](./cdu016-actualizar-perfil-act.svg)
+![Diagrama de Actividades - CDU016 Actualizar Perfil](./cdu016-actualizar-perfil-act.svg)
 
 ### Diagrama de Secuencias
 
-![](./cdu016-actualizar-perfil-sec.svg)
+![Diagrama de Secuencias - CDU016 Actualizar Perfil](./cdu016-actualizar-perfil-sec.svg)
 
-### Diagrama Entidad-Relación
-
-![](./cdu016-actualizar-perfil-er.svg)
 
 ---
 
