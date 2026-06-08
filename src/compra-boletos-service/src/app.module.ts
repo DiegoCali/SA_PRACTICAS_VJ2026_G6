@@ -7,6 +7,8 @@ import { Boleto } from './models/boleto.model';
 import { ComprasModule } from './modules/compras/compras.module';
 import { PagosModule } from './modules/pagos/pagos.module';
 import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
+import { CacheModule } from './cache/cache.module';
+import { Consumer } from './rabbitmq/consumer';
 
 @Module({
   imports: [
@@ -25,9 +27,11 @@ import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
       }),
       inject: [ConfigService],
     }),
+    CacheModule,
     RabbitMQModule,
     PagosModule,
     ComprasModule,
   ],
+  providers: [Consumer],
 })
 export class AppModule {}

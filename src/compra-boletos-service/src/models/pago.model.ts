@@ -5,13 +5,13 @@ export class Pago {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column()
+    @Column({ name: 'idcompra' })
     idCompra: number;
 
     @Column({ length: 10 })
     estado: string;
 
-    @Column({ length: 20 })
+    @Column({ name: 'tipotarjeta', length: 20 })
     tipoTarjeta: string;
 
     @Column({ type: 'decimal', precision: 10, scale: 2 })

@@ -5,18 +5,18 @@ export class Boleto {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column()
+    @Column({ name: 'idcompra' })
     idCompra: number;
 
-    @Column({ type: 'integer' })
+    @Column({ name: 'idasiento', type: 'integer' })
     idAsiento: number;
 
-    @Column({ type: 'integer' })
+    @Column({ name: 'idsala', type: 'integer' })
     idSala: number;
 
-    @Column({ type: 'integer' })
+    @Column({ name: 'idfuncion', type: 'integer' })
     idFuncion: number;
     
-    @Column({ type: 'varchar', length: 500 })
+    @Column({ name: 'codigoqr', type: 'varchar', length: 500 })
     codigoQR: string;
 }

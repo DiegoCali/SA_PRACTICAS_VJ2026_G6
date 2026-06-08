@@ -83,3 +83,33 @@ export interface Ticket {
   purchasedAt: string
   code: string
 }
+
+export interface Boleto {
+  id: number
+  idCompra: number
+  idAsiento: number
+  idSala: number
+  idFuncion: number
+  codigoQR: string
+}
+
+export interface Compra {
+  id: number
+  nitCliente: string
+  nombreCliente: string
+  direccion: string
+  estado: string
+  total: number
+  fechaCompra: string
+  boletos: Boleto[]
+}
+
+export interface Reserva {
+  id: string
+  usuarioId: string
+  funcionId: string
+  asientos: string[]
+  fechaCreacion: string
+  fechaExpiracion: string
+  estado: string
+}

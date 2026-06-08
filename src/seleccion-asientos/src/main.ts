@@ -20,7 +20,8 @@ async function bootstrap() {
   const rabbitPublisher = app.get(RabbitMQPublisher);
 
   const grpcServer = new GrpcServer(reservaService, rabbitPublisher);
-  await grpcServer.start(50051);
+  const grpcPort = Number(process.env.GRPC_PORT) || 50051;
+  await grpcServer.start(grpcPort);
   
   console.log('✅ Microservicio seleccion-asientos corriendo');
   console.log('   📡 gRPC: localhost:50051');

@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom, Observable } from 'rxjs';
 
@@ -18,12 +18,15 @@ interface CompraBoletosGrpc {
 
 @Injectable()
 export class ComprasService implements OnModuleInit {
+  private readonly logger = new Logger(ComprasService.name);
   private grpc: CompraBoletosGrpc;
 
   constructor(@Inject('COMPRA_BOLETOS_SERVICE') private client: ClientGrpc) {}
 
   onModuleInit() {
+    this.logger.log('Inicializando servicio de compras');
     this.grpc = this.client.getService<CompraBoletosGrpc>('CompraBoletosService');
+    this.logger.log('Servicio gRPC CompraBoletosService obtenido');
   }
 
   async realizarCompra(data: {
@@ -35,7 +38,16 @@ export class ComprasService implements OnModuleInit {
     salaId: string;
     asientosIds: string[];
   }) {
-    return firstValueFrom(this.grpc.RealizarCompra(data));
+    this.logger.log(`realizarCompra: enviando a gRPC: ${JSON.stringify(data)}`);
+    try {
+      const result = await firstValueFrom(this.grpc.RealizarCompra(data));
+      this.logger.log(`realizarCompra: respuesta de gRPC: ${JSON.stringify(result)}`);
+      return result;
+    } catch (error: any) {
+      this.logger.error(`realizarCompra: error de gRPC: ${error.message}`, error.stack);
+      this.logger.error(`realizarCompra: error details: ${JSON.stringify({ message: error.message, details: error.details, code: error.code })}`);
+      throw error;
+    }
   }
 
   async consultarCompra(compraId: number) {

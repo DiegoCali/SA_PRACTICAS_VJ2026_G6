@@ -6,10 +6,10 @@ export class Compra {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({ length: 20 })
+    @Column({ name: 'nitcliente', length: 20 })
     nitCliente: string;
   
-    @Column({ length: 100 })
+    @Column({ name: 'nombrecliente', length: 100 })
     nombreCliente: string;
       
     @Column({ length: 200 })
@@ -21,7 +21,7 @@ export class Compra {
     @Column({ type: 'decimal', precision: 10, scale: 2 })
     total: number;
 
-    @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+    @Column({ name: 'fecha', type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
     fechaCompra: Date;
 
     @OneToMany(() => Boleto, (boleto) => boleto.idCompra)

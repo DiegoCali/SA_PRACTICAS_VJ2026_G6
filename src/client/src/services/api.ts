@@ -1,6 +1,7 @@
 import type { Movie, MovieCategory } from "@/types/cinema"
 
-const API_URL = "http://localhost:3000"
+const API_URL =
+  import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 
 export interface ApiPelicula {
   id: number
@@ -42,6 +43,91 @@ export interface ApiFuncionDetalle extends ApiFuncion {
   agotada: boolean
 }
 
+/* ── Selección / Reservas ─────────────────────────────────── */
+export interface ApiMapaResponse {
+  salaId: string
+  funcionId: string
+  asientos_reservados: string[]
+  mensaje: string
+}
+
+export interface ApiSeleccionarRequest {
+  salaId: string
+  usuarioId: string
+  funcionId: string
+  asientosIds: string[]
+}
+
+export interface ApiSeleccionarResponse {
+  success: boolean
+  reservaId: string
+  salaId: string
+  usuarioId: string
+  funcionId: string
+  asientos: string[]
+  expiraEn: string
+  mensaje: string
+}
+
+export interface ApiReservaResponse {
+  id: string
+  usuarioId: string
+  funcionId: string
+  asientos: string[]
+  fechaCreacion: string
+  fechaExpiracion: string
+  estado: string
+}
+
+/* ── Compras ──────────────────────────────────────────────── */
+export interface ApiRealizarCompraRequest {
+  nitCliente: string
+  nombreCliente: string
+  direccion: string
+  reservaId: string
+  funcionId: string
+  salaId: string
+  asientosIds: string[]
+}
+
+export interface ApiBoletoResponse {
+  id: number
+  idCompra: number
+  idAsiento: number
+  idSala: number
+  idFuncion: number
+  codigoQR: string
+}
+
+export interface ApiRealizarCompraResponse {
+  success: boolean
+  compraId: number
+  boletos: ApiBoletoResponse[]
+  mensaje: string
+}
+
+export interface ApiConsultarCompraResponse {
+  id: number
+  nitCliente: string
+  nombreCliente: string
+  direccion: string
+  estado: string
+  total: number
+  fechaCompra: string
+  boletos: ApiBoletoResponse[]
+}
+
+/* ── Auth ─────────────────────────────────────────────────── */
+
+export interface ApiUserProfile {
+  id: number
+  nombre: string
+  email: string
+  rol: string
+}
+
+/* ── Mappers ──────────────────────────────────────────────── */
+
 export function mapPeliculaToMovie(p: ApiPelicula): Movie {
   return {
     id: p.id,
@@ -61,6 +147,8 @@ export function mapPeliculaToMovie(p: ApiPelicula): Movie {
     featured: false,
   }
 }
+
+/* ── Peliculas ────────────────────────────────────────────── */
 
 export async function getPeliculas(): Promise<ApiPelicula[]> {
   const res = await fetch(`${API_URL}/peliculas`)
@@ -86,6 +174,8 @@ export async function getPeliculaById(id: number): Promise<ApiPelicula> {
   return res.json()
 }
 
+/* ── Ubicación ────────────────────────────────────────────── */
+
 export async function getCiudades(): Promise<ApiCiudad[]> {
   const res = await fetch(`${API_URL}/ciudades`)
   if (!res.ok) throw new Error("Error al cargar ciudades")
@@ -107,4 +197,111 @@ export async function getFuncionesByCine(
   if (!res.ok) throw new Error("Error al cargar funciones")
   const data = await res.json()
   return data.funciones ?? []
+}
+
+export async function getFuncionDetalle(
+  funcionId: number,
+): Promise<ApiFuncionDetalle> {
+  const res = await fetch(`${API_URL}/funciones/${funcionId}`)
+  if (!res.ok) throw new Error(`Función ${funcionId} no encontrada`)
+  return res.json()
+}
+
+/* ── Selección / Reservas ─────────────────────────────────── */
+
+export async function getMapaAsientos(
+  salaId: string,
+  funcionId: string,
+): Promise<ApiMapaResponse> {
+  const res = await fetch(
+    `${API_URL}/seleccion/mapa?salaId=${encodeURIComponent(salaId)}&funcionId=${encodeURIComponent(funcionId)}`,
+  )
+  if (!res.ok) throw new Error("Error al cargar mapa de asientos")
+  return res.json()
+}
+
+export async function seleccionarAsientos(
+  payload: ApiSeleccionarRequest,
+  token: string,
+): Promise<ApiSeleccionarResponse> {
+  const res = await fetch(`${API_URL}/seleccion/seleccionar`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.error ?? err?.message ?? "Error al seleccionar asientos")
+  }
+  return res.json()
+}
+
+export async function getReserva(
+  reservaId: string,
+): Promise<ApiReservaResponse> {
+  const res = await fetch(`${API_URL}/seleccion/reservas/${reservaId}`)
+  if (!res.ok) throw new Error("Error al consultar reserva")
+  return res.json()
+}
+
+export async function cancelarReserva(reservaId: string): Promise<void> {
+  const res = await fetch(`${API_URL}/seleccion/reservas/${reservaId}`, {
+    method: "DELETE",
+  })
+  if (!res.ok) throw new Error("Error al cancelar reserva")
+}
+
+/* ── Compras ──────────────────────────────────────────────── */
+
+export async function realizarCompra(
+  payload: ApiRealizarCompraRequest,
+  token: string,
+): Promise<ApiRealizarCompraResponse> {
+  const res = await fetch(`${API_URL}/compras`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.error ?? err?.message ?? "Error al realizar compra")
+  }
+  return res.json()
+}
+
+export async function consultarCompra(
+  compraId: number,
+): Promise<ApiConsultarCompraResponse> {
+  const res = await fetch(`${API_URL}/compras/${compraId}`)
+  if (!res.ok) throw new Error("Error al consultar compra")
+  return res.json()
+}
+
+export async function cancelarCompra(
+  compraId: number,
+  token: string,
+): Promise<void> {
+  const res = await fetch(`${API_URL}/compras/${compraId}/cancelar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error("Error al cancelar compra")
+}
+
+/* ── Auth ─────────────────────────────────────────────────── */
+
+export async function getProfile(
+  token: string,
+): Promise<ApiUserProfile> {
+  const res = await fetch(`${API_URL}/auth/profile`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error("Error al obtener perfil")
+  return res.json()
 }

@@ -184,3 +184,13 @@ services:
       interval: 10s
       timeout: 10s
       retries: 5
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    ports:
+      - "5173:80"
+    depends_on:
+      api-gateway:
+        condition: service_started

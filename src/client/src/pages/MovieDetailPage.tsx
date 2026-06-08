@@ -20,11 +20,13 @@ import {
   getCiudades,
   getCinesByCiudad,
   getFuncionesByCine,
+  getFuncionDetalle,
   mapPeliculaToMovie,
   type ApiCiudad,
   type ApiCine,
   type ApiFuncion,
 } from "@/services/api"
+import { ROOMS } from "@/data/rooms"
 import { useBooking } from "@/contexts/BookingContext"
 import { useAuth } from "@/contexts/AuthContext"
 import type { Movie, Showtime } from "@/types/cinema"
@@ -141,14 +143,17 @@ export default function MovieDetailPage() {
     }
   }
 
-  function handleBuy() {
+  async function handleBuy() {
     if (!selectedFuncion || !selectedCinema || !movie) return
+
+    const detalle = await getFuncionDetalle(selectedFuncion.id)
+    const room = ROOMS.find((r) => r.id === detalle.sala_id)
 
     const showtime: Showtime = {
       id: selectedFuncion.id,
       movieId: selectedFuncion.pelicula_id,
       cinemaId: selectedCinema.id,
-      roomId: 0,
+      roomId: room?.id ?? 0,
       date: formatFecha(selectedFuncion.horario),
       time: formatHora(selectedFuncion.horario),
       format: "2D",

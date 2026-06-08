@@ -1,22 +1,22 @@
 import * as React from "react"
-import type { Seat, Room, Showtime } from "@/types/cinema"
+import type { Seat, Room } from "@/types/cinema"
 
 interface SeatMapProps {
   room: Room
-  showtime: Showtime
+  reservedSeats: string[]
   selectedSeats: string[]
   onToggle: (seatId: string) => void
   maxSeats?: number
 }
 
-function buildSeats(room: Room, showtime: Showtime): Record<string, Seat[]> {
+function buildSeats(room: Room, reservedSeats: string[]): Record<string, Seat[]> {
   const result: Record<string, Seat[]> = {}
   for (const row of room.rows) {
     const count = room.seatsPerRow[row] ?? 0
     result[row] = Array.from({ length: count }, (_, i) => {
       const id = `${row}${i + 1}`
       let status: Seat["status"] = "available"
-      if (showtime.reservedSeats.includes(id)) status = "reserved"
+      if (reservedSeats.includes(id)) status = "reserved"
       return { id, row, number: i + 1, status }
     })
   }
@@ -55,14 +55,14 @@ function SeatIcon({ className = "" }: { className?: string }) {
 
 export default function SeatMap({
   room,
-  showtime,
+  reservedSeats,
   selectedSeats,
   onToggle,
   maxSeats = 8,
 }: SeatMapProps) {
   const seatsByRow = React.useMemo(
-    () => buildSeats(room, showtime),
-    [room, showtime]
+    () => buildSeats(room, reservedSeats),
+    [room, reservedSeats]
   )
 
   // Width (in px) of the widest row so every row's seat area shares the same

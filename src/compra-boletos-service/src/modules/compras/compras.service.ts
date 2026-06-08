@@ -1,20 +1,22 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Compra } from '../../models/compra.model';
 import { Pago } from '../../models/pago.model';
 import { Boleto } from '../../models/boleto.model';
-import { SeleccionAsientosClient } from '../../grpc/seleccion-asientos.client';
+import { ReservaCacheService } from '../../cache/reserva-cache.service';
 import { PagosService } from '../pagos/pagos.service';
 import { Publisher } from '../../rabbitmq/publisher';
 
 @Injectable()
 export class ComprasService {
+  private readonly logger = new Logger(ComprasService.name);
+
   constructor(
     @InjectRepository(Compra) private compraRepo: Repository<Compra>,
     @InjectRepository(Pago) private pagoRepo: Repository<Pago>,
     @InjectRepository(Boleto) private boletoRepo: Repository<Boleto>,
-    private seleccionClient: SeleccionAsientosClient,
+    private cache: ReservaCacheService,
     private pagosService: PagosService,
     private publisher: Publisher,
   ) {}
@@ -28,12 +30,20 @@ export class ComprasService {
     salaId: string;
     asientosIds: string[];
   }) {
-    const reserva = await this.seleccionClient.obtenerReserva(data.reservaId);
+    this.logger.log(`realizarCompra llamado con reservaId=${data.reservaId}, funcionId=${data.funcionId}, asientos=${JSON.stringify(data.asientosIds)}`);
+    
+    const reserva = await this.cache.get(data.reservaId);
+    this.logger.log(`Cache lookup para ${data.reservaId}: ${reserva ? JSON.stringify(reserva) : 'NULL'}`);
+    
     if (!reserva || reserva.estado !== 'pending_payment') {
+      this.logger.error(`Reserva no valida: reservaId=${data.reservaId}, encontrada=${!!reserva}, estado=${reserva?.estado}`);
       throw new BadRequestException('Reserva no valida o expirada');
     }
+    
+    this.logger.log(`Reserva encontrada: ${JSON.stringify(reserva)}`);
     const PRECIO_POR_ASIENTO = 5000;
     const total = PRECIO_POR_ASIENTO * data.asientosIds.length;
+    this.logger.log(`Total calculado: ${total}`);
 
     const compra = this.compraRepo.create({
       nitCliente: data.nitCliente,
@@ -43,44 +53,61 @@ export class ComprasService {
       total,
     });
     const savedCompra = await this.compraRepo.save(compra);
+    this.logger.log(`Compra guardada con id=${savedCompra.id}`);
 
-    const pagoResult = await this.pagosService.procesarPago(total, 'credito');
+    try {
+      const pagoResult = await this.pagosService.procesarPago(total, 'credito');
+      this.logger.log(`Pago procesado: ${JSON.stringify(pagoResult)}`);
 
-    const pago = this.pagoRepo.create({
-      idCompra: savedCompra.id,
-      estado: pagoResult.aprobado ? 'COMPLETADO' : 'FALLIDO',
-      tipoTarjeta: 'credito',
-      monto: total,
-    });
-    await this.pagoRepo.save(pago);
-
-    const boletos: Boleto[] = [];
-    for (const asientoId of data.asientosIds) {
-      const boleto = this.boletoRepo.create({
+      const pago = this.pagoRepo.create({
         idCompra: savedCompra.id,
-        idAsiento: Number(asientoId),
-        idSala: Number(data.salaId),
-        idFuncion: Number(data.funcionId),
-        codigoQR: this.generarQR(savedCompra.id, asientoId),
+        estado: pagoResult.aprobado ? 'COMPLETADO' : 'FALLIDO',
+        tipoTarjeta: 'credito',
+        monto: total,
       });
-      boletos.push(await this.boletoRepo.save(boleto));
+      await this.pagoRepo.save(pago);
+      this.logger.log(`Pago guardado`);
+
+      const boletos: Boleto[] = [];
+      for (const asientoId of data.asientosIds) {
+        const match = asientoId.match(/^([A-Z])(\d+)$/);
+        const numAsiento = match
+          ? (match[1].charCodeAt(0) - 65) * 100 + parseInt(match[2])
+          : Math.abs(asientoId.split('').reduce((h, c) => ((h << 5) - h) + c.charCodeAt(0), 0));
+        const boleto = this.boletoRepo.create({
+          idCompra: savedCompra.id,
+          idAsiento: numAsiento,
+          idSala: Number(data.salaId),
+          idFuncion: Number(data.funcionId),
+          codigoQR: this.generarQR(savedCompra.id, asientoId),
+        });
+        boletos.push(await this.boletoRepo.save(boleto));
+      }
+      this.logger.log(`${boletos.length} boletos creados`);
+
+      await this.publisher.publishPagoConfirmado(data.reservaId);
+      this.logger.log(`Evento payment.confirmed publicado`);
+      
+      await this.cache.delete(data.reservaId);
+      this.logger.log(`Reserva eliminada del cache`);
+
+      return {
+        success: true,
+        compraId: savedCompra.id,
+        boletos: boletos.map((b) => ({
+          id: b.id,
+          idCompra: b.idCompra,
+          idAsiento: b.idAsiento,
+          idSala: b.idSala,
+          idFuncion: b.idFuncion,
+          codigoQR: b.codigoQR,
+        })),
+        mensaje: 'Compra realizada exitosamente',
+      };
+    } catch (error: any) {
+      this.logger.error(`Error en realizarCompra: ${error.message}`, error.stack);
+      throw error;
     }
-
-    await this.publisher.publishPagoConfirmado(data.reservaId);
-
-    return {
-      success: true,
-      compraId: savedCompra.id,
-      boletos: boletos.map((b) => ({
-        id: b.id,
-        idCompra: b.idCompra,
-        idAsiento: b.idAsiento,
-        idSala: b.idSala,
-        idFuncion: b.idFuncion,
-        codigoQR: b.codigoQR,
-      })),
-      mensaje: 'Compra realizada exitosamente',
-    };
   }
 
   async cancelarCompra(compraId: number) {

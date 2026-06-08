@@ -22,7 +22,7 @@ export class ReservaService {
     return {
       salaId,
       funcionId,
-      asientosReservados,
+      asientos_reservados: asientosReservados,
       mensaje: "Frontend gestiona disposición física",
     };
   }
