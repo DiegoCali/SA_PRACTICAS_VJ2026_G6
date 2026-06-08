@@ -6,12 +6,17 @@
 
 **Dónde se aplicó:**
 - `src/api-gateway/src/auth/auth.controller.ts` — Controlador de autenticación.
+![alt text](./img/image.png)
 - `src/api-gateway/src/ubicacion/ubicacion.controller.ts` — Controlador de ubicación y funciones.
+![alt text](./img/image-2.png)
 - `src/api-gateway/src/peliculas/peliculas.controller.ts` — Controlador de películas.
+![alt text](./img/image-1.png)
 - `src/api-gateway/src/ubicacion/ubicacion.service.ts` — Servicio de ubicación con lógica gRPC.
+![alt text](./img/image-3.png)
 - `src/api-gateway/src/peliculas/peliculas.service.ts` — Servicio de películas con lógica gRPC.
+![alt text](./img/image-4.png)
 - `src/api-gateway/src/utils/proto-resolver.ts` — Utilidad de resolución de archivos `.proto`.
-
+![alt text](./img/image-5.png)
 **Cómo se aplicó:**
 - Cada módulo de dominio (`auth/`, `ubicacion/`, `peliculas/`) es independiente y gestiona exclusivamente su área funcional.
 - Los controladores de `ubicacion` y `peliculas` manejan el enrutamiento HTTP y delegan la comunicación gRPC a sus servicios respectivos.
@@ -31,9 +36,13 @@
 
 **Dónde se aplicó:**
 - `src/api-gateway/src/app.module.ts` — Módulo raíz.
+![alt text](./img/image-6.png)
 - `src/api-gateway/src/ubicacion/ubicacion.module.ts` — Módulo de ubicación.
+![alt text](./img/image-7.png)
 - `src/api-gateway/src/peliculas/peliculas.module.ts` — Módulo de películas.
+![alt text](./img/image-8.png)
 - `src/api-gateway/src/auth/auth.module.ts` — Módulo de autenticación.
+![alt text](./img/image-9.png)
 
 **Cómo se aplicó:**
 - El `AppModule` importa módulos independientes. Si se necesita agregar un nuevo microservicio (ej. `compra-boletos-service`), se crea un nuevo módulo NestJS dentro de `src/` y se importa en `AppModule` sin modificar los módulos existentes.
@@ -49,7 +58,9 @@
 
 **Dónde se aplicó:**
 - `src/api-gateway/src/ubicacion/ubicacion.service.ts` — Implementa `OnModuleInit`.
+![alt text](./img/image-10.png)
 - `src/api-gateway/src/peliculas/peliculas.service.ts` — Implementa `OnModuleInit`.
+![alt text](./img/image-11.png)
 
 **Cómo se aplicó:**
 - Tanto `UbicacionService` como `PeliculasService` implementan la interfaz `OnModuleInit` de NestJS. Al hacerlo, el framework puede invocar `onModuleInit()` en cualquier servicio que implemente esta interfaz sin importar su tipo concreto.
@@ -65,8 +76,11 @@
 
 **Dónde se aplicó:**
 - `src/api-gateway/src/ubicacion/ubicacion.service.ts` — Interfaz `UbicacionFuncionesGrpc`.
+![alt text](./img/image-12.png)
 - `src/api-gateway/src/peliculas/peliculas.service.ts` — Interfaz `PeliculasCategoriaGrpc`.
+![alt text](./img/image-13.png)
 - `src/api-gateway/src/auth/auth.controller.ts` — Interfaz `AuthGrpcService`.
+![alt text](./img/image-14.png)
 
 **Cómo se aplicó:**
 - Se definieron tres interfaces locales y específicas, cada una con únicamente los métodos gRPC que necesita el consumidor:
@@ -86,10 +100,13 @@
 
 **Dónde se aplicó:**
 - `src/api-gateway/src/ubicacion/ubicacion.controller.ts` — Dependencia de `UbicacionService`.
+![alt text](./img/image-15.png)
 - `src/api-gateway/src/peliculas/peliculas.controller.ts` — Dependencia de `PeliculasService`.
+![alt text](./img/image-16.png)
 - `src/api-gateway/src/ubicacion/ubicacion.service.ts` — Dependencia de `ClientGrpc`.
-- `src/api-gateway/src/peliculas/peliculas.service.ts` — Dependencia de `ClientGrpc`.
-- `src/api-gateway/src/auth/auth.controller.ts` — Dependencia de `ClientGrpc`.
+![alt text](./img/image-17.png)
+
+
 
 **Cómo se aplicó:**
 - Los controladores reciben sus servicios mediante inyección de dependencias en el constructor (`private readonly ubicacionService: UbicacionService`), sin instanciarlos directamente. NestJS resuelve la dependencia en tiempo de ejecución.

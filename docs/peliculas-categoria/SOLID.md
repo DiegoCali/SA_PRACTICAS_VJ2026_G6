@@ -6,11 +6,17 @@
 
 **Dónde se aplicó:**
 - `src/peliculas-categoria-service/src/peliculas-categoria.controller.ts` — Controlador gRPC.
+![alt text](./img/image.png)
 - `src/peliculas-categoria-service/src/pelicula/pelicula.service.ts` — Servicio de películas.
+![alt text](./img/image-1.png)
 - `src/peliculas-categoria-service/src/pelicula/entities/pelicula.entity.ts` — Entidad Película.
+![alt text](./img/image-2.png)
 - `src/peliculas-categoria-service/src/rabbit/rabbit-publisher.service.ts` — Publicador RabbitMQ.
+![alt text](./img/image-3.png)
 - `src/peliculas-categoria-service/src/rabbit/rabbit-consumer.service.ts` — Consumidor RabbitMQ.
+![alt text](./img/image-4.png)
 - `src/peliculas-categoria-service/src/utils/proto-resolver.ts` — Utilidad de resolución de protos.
+![alt text](./img/image-5.png)
 
 **Cómo se aplicó:**
 - **`PeliculasCategoriaController`**: Su única responsabilidad es recibir peticiones gRPC, invocar al servicio correspondiente y publicar eventos de auditoría. No conoce cómo se consulta la base de datos ni cómo se configura RabbitMQ.
@@ -31,7 +37,9 @@
 
 **Dónde se aplicó:**
 - `src/peliculas-categoria-service/src/peliculas-categoria.controller.ts` — Métodos gRPC extensibles.
+![alt text](./img/image-6.png)
 - `src/peliculas-categoria-service/src/rabbit/rabbit-consumer.service.ts` — Manejadores de eventos extensibles.
+![alt text](./img/image-7.png)
 
 **Cómo se aplicó:**
 - El controlador expone 3 métodos gRPC (`GetPeliculas`, `GetPeliculasByCategoria`, `GetPeliculaById`). Nuevos RPC (ej. `GetPeliculasByGenero`) se agregan como nuevos métodos con `@GrpcMethod()` sin modificar los existentes.
@@ -47,6 +55,7 @@
 
 **Dónde se aplicó:**
 - `src/peliculas-categoria-service/src/rabbit/rabbit-publisher.service.ts` — Implementa `OnModuleInit`.
+![alt text](./img/image-8.png)
 
 **Cómo se aplicó:**
 - `RabbitPublisher` implementa `OnModuleInit` para inicializar el `ClientProxy` de RabbitMQ. NestJS trata a todos los servicios que implementan esta interfaz de forma polimórfica, invocando `onModuleInit()` durante el ciclo de vida sin importar el tipo concreto.
@@ -62,8 +71,11 @@
 
 **Dónde se aplicó:**
 - `src/peliculas-categoria-service/src/pelicula/pelicula.service.ts` — Métodos específicos de consulta.
+![alt text](./img/image-9.png)
 - `src/peliculas-categoria-service/src/rabbit/rabbit-publisher.service.ts` — Publicador segregado.
+![alt text](./img/image-10.png)
 - `src/peliculas-categoria-service/src/rabbit/rabbit-consumer.service.ts` — Consumidor segregado.
+![alt text](./img/image-11.png)
 
 **Cómo se aplicó:**
 - `PeliculaService` expone tres métodos de consulta pequeños y específicos:
@@ -84,8 +96,11 @@
 
 **Dónde se aplicó:**
 - `src/peliculas-categoria-service/src/pelicula/pelicula.service.ts` — Dependencia de `Repository<Pelicula>`.
+![alt text](./img/image-12.png)
 - `src/peliculas-categoria-service/src/peliculas-categoria.controller.ts` — Dependencias de `PeliculaService` y `RabbitPublisher`.
+![alt text](./img/image-13.png)
 - `src/peliculas-categoria-service/src/rabbit/rabbit-publisher.service.ts` — Dependencia de `ClientProxyFactory`.
+![alt text](./img/image-14.png)
 
 **Cómo se aplicó:**
 - `PeliculaService` (módulo de alto nivel) depende de `Repository<Pelicula>`, una abstracción provista por TypeORM, no de una conexión concreta a PostgreSQL. Se inyecta mediante `@InjectRepository(Pelicula)`.

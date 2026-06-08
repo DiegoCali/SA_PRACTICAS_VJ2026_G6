@@ -6,14 +6,23 @@
 
 **Dónde se aplicó:**
 - `src/ubicacion-funciones-service/src/ciudad/ciudad.service.ts` — Servicio de ciudades.
+![alt text](./img/image.png)
 - `src/ubicacion-funciones-service/src/cine/cine.service.ts` — Servicio de cines.
+![alt text](./img/image-1.png)
 - `src/ubicacion-funciones-service/src/funcion/funcion.service.ts` — Servicio de funciones.
+![alt text](./img/image-2.png)
 - `src/ubicacion-funciones-service/src/ciudad/entities/ciudad.entity.ts` — Entidad Ciudad.
+![alt text](./img/image-3.png)
 - `src/ubicacion-funciones-service/src/cine/entities/cine.entity.ts` — Entidad Cine.
+![alt text](./img/image-4.png)
 - `src/ubicacion-funciones-service/src/sala/entities/sala.entity.ts` — Entidad Sala.
+![alt text](./img/image-5.png)
 - `src/ubicacion-funciones-service/src/funcion/entities/funcion.entity.ts` — Entidad Función.
+![alt text](./img/image-6.png)
 - `src/ubicacion-funciones-service/src/ubicacion-funciones.controller.ts` — Controlador gRPC.
+![alt text](./img/image-7.png)
 - `src/ubicacion-funciones-service/src/utils/proto-resolver.ts` — Utilidad de resolución de protos.
+![alt text](./img/image-8.png)
 
 **Cómo se aplicó:**
 - Cada entidad de dominio tiene su propio módulo, servicio y archivo de entidad:
@@ -34,7 +43,9 @@
 
 **Dónde se aplicó:**
 - `src/ubicacion-funciones-service/src/app.module.ts` — Módulo raíz.
+![alt text](./img/image-9.png)
 - `src/ubicacion-funciones-service/src/funcion/funcion.module.ts` — Módulo de funciones con cliente gRPC.
+![alt text](./img/image-10.png)
 
 **Cómo se aplicó:**
 - El `AppModule` importa módulos independientes (`CiudadModule`, `CineModule`, `FuncionModule`). Para agregar un nuevo módulo (ej. `SalaModule` con operaciones CRUD de salas), se crea el módulo y se importa en `AppModule` sin modificar los módulos existentes.
@@ -50,6 +61,7 @@
 
 **Dónde se aplicó:**
 - `src/ubicacion-funciones-service/src/funcion/funcion.service.ts` — Implementa `OnModuleInit`.
+![alt text](./img/image-11.png)
 
 **Cómo se aplicó:**
 - `FuncionService` implementa la interfaz `OnModuleInit` de NestJS para inicializar el cliente gRPC. NestJS trata a todos los servicios que implementan `OnModuleInit` de forma polimórfica: los invoca durante el ciclo de vida de la aplicación sin importar su tipo específico.
@@ -65,10 +77,15 @@
 
 **Dónde se aplicó:**
 - `src/ubicacion-funciones-service/src/cine/dto/get-cines-by-ciudad.dto.ts` — DTO específico.
+![alt text](./img/image-12.png)
 - `src/ubicacion-funciones-service/src/funcion/dto/get-funciones-by-cine.dto.ts` — DTO específico.
+![alt text](./img/image-13.png)
 - `src/ubicacion-funciones-service/src/funcion/dto/get-funcion-detalle.dto.ts` — DTO específico.
+![alt text](./img/image-14.png)
 - `src/ubicacion-funciones-service/src/funcion/funcion.service.ts` — Interfaz gRPC `PeliculasCategoriaGrpc`.
+![alt text](./img/image-15.png)
 - `src/ubicacion-funciones-service/src/ubicacion-funciones.controller.ts` — Métodos gRPC segregados.
+![alt text](./img/image-16.png)
 
 **Cómo se aplicó:**
 - Cada operación gRPC tiene su propio DTO de entrada con exactamente los campos necesarios:
@@ -89,10 +106,13 @@
 
 **Dónde se aplicó:**
 - `src/ubicacion-funciones-service/src/ciudad/ciudad.service.ts` — Dependencia de `Repository<Ciudad>`.
+![alt text](./img/image-17.png)
 - `src/ubicacion-funciones-service/src/cine/cine.service.ts` — Dependencia de `Repository<Cine>` y `Repository<Funcion>`.
+![alt text](./img/image-18.png)
 - `src/ubicacion-funciones-service/src/funcion/funcion.service.ts` — Dependencia de `Repository<Funcion>` y `ClientGrpc`.
+![alt text](./img/image-19.png)
 - `src/ubicacion-funciones-service/src/ubicacion-funciones.controller.ts` — Dependencias de servicios inyectadas.
-
+![alt text](./img/image-20.png)
 **Cómo se aplicó:**
 - Todos los servicios reciben sus dependencias mediante inyección en el constructor, sin instanciar nada directamente:
   - `CiudadService` recibe `Repository<Ciudad>` (abstracción de TypeORM).
