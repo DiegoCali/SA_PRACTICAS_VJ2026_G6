@@ -4,26 +4,52 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
 
 ## Integrantes
 
-| Carné | Nombre |
-|---|---|
-| 202207639 | DIEGO JOSUE GUEVARA ABAJ |
-| 202202481 | JOSUÉ NABÍ HURTARTE PINTO |
+| Carné     | Nombre                       |
+| --------- | ---------------------------- |
+| 202207639 | DIEGO JOSUE GUEVARA ABAJ     |
+| 202202481 | JOSUÉ NABÍ HURTARTE PINTO    |
 | 202302549 | GABRIEL ANDRES MELGAR ARAGÓN |
-| 202201128 | DIEGO FELIPE CALI MORALES |
+| 202201128 | DIEGO FELIPE CALI MORALES    |
 | 201513656 | KIMBERLY JULISSA ESTUPE CHEN |
 
 ## Índice
 
-- [Introducción](#introducción)
-- [Estructura de Documentación](#estructura-de-documentación)
-- [Vistas Arquitectónicas Generales](#vistas-arquitectónicas-generales)
-- [Core del Sistema](#core-del-sistema)
-- [CDU01 - Selección de Ubicación y Funciones](#cdu01---selección-de-ubicación-y-funciones)
-- [CDU02 - Visualización de Películas por Categoría](#cdu02---visualización-de-películas-por-categoría)
-- [CDU03 - Selección de Asientos](#cdu03---selección-de-asientos)
-- [CDU04 - Compra de Boletos](#cdu04---compra-de-boletos)
-- [Resumen de Diagramas](#resumen-de-diagramas)
-- [Conclusiones](#conclusiones)
+- [Documentación General - Plataforma Digital FilmStars](#documentación-general---plataforma-digital-filmstars)
+  - [Integrantes](#integrantes)
+  - [Índice](#índice)
+  - [Introducción](#introducción)
+  - [Estructura de Documentación](#estructura-de-documentación)
+  - [Vistas Arquitectónicas Generales](#vistas-arquitectónicas-generales)
+    - [Vista de Procesos](#vista-de-procesos)
+    - [Vista de Casos de Uso](#vista-de-casos-de-uso)
+    - [Vista Lógica](#vista-lógica)
+    - [Vista de despliegue](#vista-de-despliegue)
+    - [Vista Física](#vista-física)
+    - [Vista 4+1](#vista-41)
+  - [Core del Sistema](#core-del-sistema)
+    - [Caso de Uso de Alto Nivel](#caso-de-uso-de-alto-nivel)
+    - [Primera Descomposición del Core](#primera-descomposición-del-core)
+    - [Requisitos](#requisitos)
+  - [CDU01 - Selección de Ubicación y Funciones](#cdu01---selección-de-ubicación-y-funciones)
+    - [Diagramas CDU01](#diagramas-cdu01)
+    - [Desarrollo CDU01](#desarrollo-cdu01)
+  - [CDU02 - Visualización de Películas por Categoría](#cdu02---visualización-de-películas-por-categoría)
+    - [Diagramas CDU02](#diagramas-cdu02)
+    - [Desarrollo CDU02](#desarrollo-cdu02)
+  - [CDU03 - Selección de Asientos](#cdu03---selección-de-asientos)
+    - [Diagramas CDU03](#diagramas-cdu03)
+    - [Desarrollo CDU03](#desarrollo-cdu03)
+  - [CDU04 - Compra de Boletos](#cdu04---compra-de-boletos)
+    - [Diagramas CDU04](#diagramas-cdu04)
+    - [Desarrollo CDU04](#desarrollo-cdu04)
+  - [Resumen de Diagramas](#resumen-de-diagramas)
+  - [Toma y Justificación de Decisiones](#toma-y-justificación-de-decisiones)
+    - [1. Lenguaje de Programación: TypeScript](#1-lenguaje-de-programación-typescript)
+    - [2. Framework Backend: NestJS 11](#2-framework-backend-nestjs-11)
+    - [3. Framework Frontend: React 19 + Vite 7](#3-framework-frontend-react-19--vite-7)
+    - [4. Sistema de Bases de Datos: PostgreSQL 15](#4-sistema-de-bases-de-datos-postgresql-15)
+    - [5. Broker de Mensajería: RabbitMQ](#5-broker-de-mensajería-rabbitmq)
+  - [Conclusiones](#conclusiones)
 
 ## Introducción
 
@@ -33,14 +59,14 @@ El objetivo de este README general es servir como punto de entrada único para c
 
 ## Estructura de Documentación
 
-| Carpeta | Contenido |
-|---|---|
-| [core](./core/README.md) | Documentación central del sistema, casos de uso de alto nivel, primera descomposición y requisitos RF/RNF. |
-| [diagramas](./diagramas/README.md) | Vistas arquitectónicas generales del sistema: lógica, procesos, componentes, física y vista 4+1. |
-| [ubicacion-funciones](./ubicacion-funciones/README.md) | CDU01: selección de ciudad, consulta de cines, funciones y detalle de función. |
-| [peliculas-categoria](./peliculas-categoria/README.md) | CDU02: visualización de películas por categoría: estrenos, preventas y reestrenos. |
-| [seleccion-asientos](./seleccion-asientos/README.md) | CDU03: ingreso de cantidad, selección y confirmación de asientos. |
-| [compra-boletos](./compra-boletos/README.md) | CDU04: compra de boletos, validación de asientos, pago y cancelación. |
+| Carpeta                                                | Contenido                                                                                                  |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| [core](./core/README.md)                               | Documentación central del sistema, casos de uso de alto nivel, primera descomposición y requisitos RF/RNF. |
+| [diagramas](./diagramas/README.md)                     | Vistas arquitectónicas generales del sistema: lógica, procesos, componentes, física y vista 4+1.           |
+| [ubicacion-funciones](./ubicacion-funciones/README.md) | CDU01: selección de ciudad, consulta de cines, funciones y detalle de función.                             |
+| [peliculas-categoria](./peliculas-categoria/README.md) | CDU02: visualización de películas por categoría: estrenos, preventas y reestrenos.                         |
+| [seleccion-asientos](./seleccion-asientos/README.md)   | CDU03: ingreso de cantidad, selección y confirmación de asientos.                                          |
+| [compra-boletos](./compra-boletos/README.md)           | CDU04: compra de boletos, validación de asientos, pago y cancelación.                                      |
 
 ## Vistas Arquitectónicas Generales
 
@@ -139,11 +165,11 @@ Este módulo permite que el usuario seleccione una ciudad, consulte cines dispon
 
 ### Desarrollo CDU01
 
-| Código | Caso de uso | Descripción |
-|---|---|---|
-| CDU01.1 | Ver cines disponibles | Permite elegir una ciudad y consultar los cines activos asociados, mostrando nombre, dirección y disponibilidad de funciones. |
-| CDU01.2 | Ver horarios y funciones | Muestra funciones programadas en el cine seleccionado, agrupadas por película, sala, horario y tipo de proyección. |
-| CDU01.3 | Ver detalle de función | Presenta información completa de una función: película, clasificación, duración, sala, horario y disponibilidad general de asientos. |
+| Código  | Caso de uso              | Descripción                                                                                                                          |
+| ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| CDU01.1 | Ver cines disponibles    | Permite elegir una ciudad y consultar los cines activos asociados, mostrando nombre, dirección y disponibilidad de funciones.        |
+| CDU01.2 | Ver horarios y funciones | Muestra funciones programadas en el cine seleccionado, agrupadas por película, sala, horario y tipo de proyección.                   |
+| CDU01.3 | Ver detalle de función   | Presenta información completa de una función: película, clasificación, duración, sala, horario y disponibilidad general de asientos. |
 
 ## CDU02 - Visualización de Películas por Categoría
 
@@ -161,12 +187,12 @@ Este módulo permite consultar la cartelera y clasificar las películas según e
 
 ### Desarrollo CDU02
 
-| Código | Caso de uso | Descripción |
-|---|---|---|
-| CDU02 | Visualizar películas por categoría | Consulta la cartelera disponible y la segmenta por categorías de proyección. |
-| CDU02.1 | Visualizar estrenos | Filtra y muestra únicamente las películas clasificadas como estrenos. |
-| CDU02.2 | Visualizar preventas | Presenta películas disponibles para compra anticipada antes de su estreno o función inicial. |
-| CDU02.3 | Visualizar reestrenos | Muestra películas que regresan a cartelera bajo la categoría de reestreno. |
+| Código  | Caso de uso                        | Descripción                                                                                  |
+| ------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| CDU02   | Visualizar películas por categoría | Consulta la cartelera disponible y la segmenta por categorías de proyección.                 |
+| CDU02.1 | Visualizar estrenos                | Filtra y muestra únicamente las películas clasificadas como estrenos.                        |
+| CDU02.2 | Visualizar preventas               | Presenta películas disponibles para compra anticipada antes de su estreno o función inicial. |
+| CDU02.3 | Visualizar reestrenos              | Muestra películas que regresan a cartelera bajo la categoría de reestreno.                   |
 
 ## CDU03 - Selección de Asientos
 
@@ -184,11 +210,11 @@ Este módulo permite definir la cantidad de boletos, seleccionar asientos espec�
 
 ### Desarrollo CDU03
 
-| Código | Caso de uso | Descripción |
-|---|---|---|
-| CDU03.1 | Ingresar cantidad de asientos | El usuario define cuántos boletos desea comprar para la función seleccionada. |
-| CDU03.2 | Seleccionar asientos deseados | El usuario elige asientos específicos dentro del mapa interactivo de la sala. |
-| CDU03.3 | Confirmar selección | Confirma los asientos elegidos y envía la solicitud a la cola de validación de reserva. |
+| Código  | Caso de uso                   | Descripción                                                                             |
+| ------- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| CDU03.1 | Ingresar cantidad de asientos | El usuario define cuántos boletos desea comprar para la función seleccionada.           |
+| CDU03.2 | Seleccionar asientos deseados | El usuario elige asientos específicos dentro del mapa interactivo de la sala.           |
+| CDU03.3 | Confirmar selección           | Confirma los asientos elegidos y envía la solicitud a la cola de validación de reserva. |
 
 ## CDU04 - Compra de Boletos
 
@@ -206,25 +232,158 @@ Este módulo gestiona la compra de boletos a partir de asientos previamente sele
 
 ### Desarrollo CDU04
 
-| Código | Caso de uso | Descripción |
-|---|---|---|
-| CU-001 | Realizar compra | Orquesta el proceso de compra, validando asientos, procesando pago y generando boletos. |
+| Código | Caso de uso                      | Descripción                                                                               |
+| ------ | -------------------------------- | ----------------------------------------------------------------------------------------- |
+| CU-001 | Realizar compra                  | Orquesta el proceso de compra, validando asientos, procesando pago y generando boletos.   |
 | CU-002 | Consultar asientos seleccionados | Verifica que los asientos seleccionados sigan disponibles antes de proceder con el cobro. |
-| CU-003 | Pago con tarjeta | Procesa el monto total de la compra mediante una pasarela de pagos simulada. |
-| CU-004 | Cancelar compra | Cancela y revierte el proceso, liberando asientos y evitando la emisión de boletos. |
+| CU-003 | Pago con tarjeta                 | Procesa el monto total de la compra mediante una pasarela de pagos simulada.              |
+| CU-004 | Cancelar compra                  | Cancela y revierte el proceso, liberando asientos y evitando la emisión de boletos.       |
 
 ## Resumen de Diagramas
 
-| Área | Diagramas incluidos |
-|---|---|
+| Área                 | Diagramas incluidos                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
 | Arquitectura general | Arquitectura de alto nivel, vista de procesos, vista lógica, componentes, vista física y vista 4+1. |
-| Core | Casos de uso de alto nivel y primera descomposición. |
-| CDU01 | Casos de uso, actividades, secuencia y entidad-relación. |
-| CDU02 | Casos de uso, actividades, secuencia y entidad-relación. |
-| CDU03 | Casos de uso, entidad-relación, actividades y secuencia. |
-| CDU04 | Actividades, secuencia, entidad-relación y casos de uso. |
+| Core                 | Casos de uso de alto nivel y primera descomposición.                                                |
+| CDU01                | Casos de uso, actividades, secuencia y entidad-relación.                                            |
+| CDU02                | Casos de uso, actividades, secuencia y entidad-relación.                                            |
+| CDU03                | Casos de uso, entidad-relación, actividades y secuencia.                                            |
+| CDU04                | Actividades, secuencia, entidad-relación y casos de uso.                                            |
 
 Cada subcarpeta conserva los archivos editables `.drawio` y sus exportaciones correspondientes para facilitar futuras modificaciones por parte del equipo.
+
+## Toma y Justificación de Decisiones
+
+Esta sección documenta las decisiones técnicas fundamentales tomadas para la implementación de FilmStars, respondiendo ¿Qué se eligió?, ¿Por qué se tomó esa decisión? y ¿Para qué sirve en el contexto de la plataforma?
+
+---
+
+### 1. Lenguaje de Programación: TypeScript
+
+**¿Qué?**
+TypeScript es un superset tipado de JavaScript que compila a JavaScript estándar. Se eligió como lenguaje único para todos los microservicios backend y el frontend de FilmStars.
+
+**¿Por qué?**
+- El tipado estático detecta errores de integración entre microservicios en tiempo de compilación, antes de ejecutar el código. Por ejemplo, si el contrato gRPC entre `ubicacion-funciones-service` y `peliculas-categoria-service` cambia, el compilador señala inmediatamente los puntos que deben actualizarse.
+- Usar el mismo lenguaje en todos los servicios reduce la carga cognitiva del equipo: no es necesario cambiar de sintaxis ni de convenciones según el servicio en que se trabaje.
+- NestJS y React tienen soporte de primera clase para TypeScript; sus decoradores, interfaces y tipos genéricos están diseñados específicamente para ese lenguaje.
+- Las respuestas REST y los contratos gRPC (generados desde archivos `.proto`) se pueden tipar end-to-end, garantizando que el frontend consuma exactamente lo que el backend expone.
+- Node.js 20+ soporta TypeScript directamente mediante `ts-node` en desarrollo y compilación con `tsc` para producción, sin herramientas adicionales.
+
+**¿Para qué?**
+- Detectar incompatibilidades entre servicios antes del despliegue, evitando errores en producción por cambios no coordinados en contratos de API.
+- Acelerar el desarrollo mediante autocompletado e inferencia de tipos en el IDE.
+- Permitir refactoring seguro cuando evoluciona la interfaz entre servicios: el compilador guía todos los puntos de cambio.
+
+---
+
+### 2. Framework Backend: NestJS 11
+
+**¿Qué?**
+NestJS es un framework para Node.js basado en módulos, decoradores e inyección de dependencias, con inspiración directa en la arquitectura de Angular. Se usa en todos los servicios backend: `api-gateway`, `auth-service`, `peliculas-categoria-service`, `ubicacion-funciones-service`, `seleccion-asientos-service` y `compra-boletos-service`.
+
+**¿Por qué NestJS sobre Express o Fastify puros?**
+- Su arquitectura modular obliga a separar controladores, servicios y repositorios desde el inicio, lo que es esencial en un sistema con seis microservicios independientes.
+- El paquete `@nestjs/microservices` permite declarar el transporte de comunicación (gRPC, RabbitMQ, TCP) directamente en la configuración del módulo, sin modificar la lógica de negocio. Esto significa que cambiar de RabbitMQ a Kafka en el futuro solo requiere ajustar `ClientsModule.register()`.
+- El decorador `@MessagePattern()` convierte cualquier método de servicio en un consumidor de mensajes con una sola línea de código, manteniendo la misma estructura y convenciones que un controlador REST.
+- La inyección de dependencias facilita reemplazar implementaciones para pruebas y desacoplar módulos entre sí.
+- TypeORM se integra mediante `@nestjs/typeorm` sin configuración manual de pools de conexión, y `@nestjs/jwt` + `@nestjs/passport` reducen el código de autenticación a decoradores reutilizables.
+
+**Decisión por microservicio:**
+
+| Servicio                      | Módulos NestJS utilizados                                                 | Razón específica de la elección                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api-gateway`                 | `@nestjs/microservices`, `ClientGrpc`, `HttpModule`                       | Enruta peticiones REST hacia los microservicios internos vía gRPC; actúa como único punto de entrada y elimina el acoplamiento directo entre el frontend y los servicios internos.                                     |
+| `auth-service`                | `@nestjs/jwt`, `@nestjs/passport`, `bcrypt`                               | Los módulos de seguridad de NestJS incluyen estrategias JWT y `local` listas para usar; `bcrypt` se integra en el servicio sin dependencias externas adicionales.                                                      |
+| `peliculas-categoria-service` | `TypeORM`, `amqplib` (RabbitMQ), `GrpcMethod`                             | Expone datos de cartelera tanto por REST como por gRPC simultáneamente, y puede consumir mensajes de RabbitMQ para actualizaciones asíncronas de cartelera.                                                            |
+| `ubicacion-funciones-service` | `TypeORM`, `ClientGrpc`                                                   | Llama al servicio de películas vía gRPC en tiempo de consulta para enriquecer las funciones con el título y la categoría de la película, eliminando datos redundantes en su propia base de datos.                      |
+| `seleccion-asientos-service`  | `TypeORM`, `@nestjs/microservices` (RabbitMQ producer), WebSockets        | Gestiona el mapa de sala interactivo; al confirmar asientos (CDU03.3), publica un mensaje a RabbitMQ sin bloquear el hilo principal — la regla de negocio RN02 exige que la confirmación no espere respuesta síncrona. |
+| `compra-boletos-service`      | `TypeORM`, `@nestjs/microservices` (RabbitMQ consumer), pasarela simulada | Consume el mensaje de reserva de asientos, valida disponibilidad (CU-002), procesa el pago simulado (CU-003), genera el boleto con código QR y libera o cancela asientos según el resultado (CU-004).                  |
+
+**¿Para qué?**
+- Escalar cada servicio de forma independiente según su carga, sin que la arquitectura del framework lo impida.
+- Permitir que `seleccion-asientos-service` y `compra-boletos-service` soporten miles de confirmaciones simultáneas sin bloqueos, ya que el procesamiento real se delega a la cola de mensajes.
+- Mantener una separación clara de responsabilidades en todos los servicios: Controller recibe la solicitud, Service ejecuta la lógica, Repository accede a los datos.
+
+---
+
+### 3. Framework Frontend: React 19 + Vite 7
+
+**¿Qué?**
+React 19 es una librería de UI declarativa basada en componentes funcionales y hooks. Vite 7 es el bundler y servidor de desarrollo. Ambos se usan junto con TypeScript en el cliente `src/client`.
+
+**¿Por qué React?**
+- El modelo de componentes permite encapsular estado y presentación en unidades reutilizables como `MovieCard`, `SeatMap` y `MovieCarousel`, reduciendo la duplicación a lo largo del flujo de reserva.
+- React Context combinado con `sessionStorage` permite persistir el estado de la reserva (película, función, asientos) entre navegaciones sin necesidad de un servidor de sesión, lo cual es adecuado para un flujo multi-paso como el de FilmStars.
+- El ecosistema de React incluye librerías maduras que el proyecto usa directamente: `react-router-dom` para rutas, `framer-motion` para animaciones, `shadcn/ui` para componentes de interfaz y `lucide-react` para iconos.
+- Es totalmente compatible con TypeScript, lo que mantiene la coherencia de tipos en todo el stack.
+
+**¿Por qué Vite sobre Create React App o Next.js?**
+- Vite ofrece HMR (Hot Module Replacement) casi instantáneo durante desarrollo, lo que acelera la iteración de UI.
+- Genera un build final optimizado con tree-shaking y code splitting automático, produciendo solo el código que se usa.
+- FilmStars es una SPA con autenticación del lado del cliente; no requiere SSR, lo que hace que Next.js sea innecesariamente complejo para este caso.
+- La configuración de Vite es mínima comparada con webpack, reduciendo el tiempo de setup y mantenimiento del proyecto.
+
+**¿Para qué?**
+- El flujo multi-paso de reserva (película → ciudad → cine → función → asientos → pago → confirmación) se implementa de forma natural con rutas de React Router y estado compartido vía Context.
+- Desplegar el frontend como archivos estáticos en un CDN o contenedor nginx es trivial con el output de `vite build`, sin depender de un servidor Node.js para servir las páginas.
+
+---
+
+### 4. Sistema de Bases de Datos: PostgreSQL 15
+
+**¿Qué?**
+PostgreSQL 15 es el motor de base de datos relacional elegido para los servicios que requieren persistencia: `auth-service`, `peliculas-categoria-service` y `ubicacion-funciones-service`. Los servicios `seleccion-asientos-service` y `compra-boletos-service` también usarán instancias independientes de PostgreSQL. Cada microservicio tiene su propia base de datos aislada, siguiendo el principio de propiedad de datos en arquitecturas SOA.
+
+**¿Por qué PostgreSQL?**
+- Las transacciones ACID son indispensables en el flujo de compra: si el pago falla, la reserva de asientos debe revertirse completamente sin dejar datos inconsistentes. PostgreSQL garantiza esta atomicidad de forma nativa.
+- Los CHECK constraints y foreign keys se validan a nivel de motor de base de datos, añadiendo una capa de integridad que no depende de que el código de la aplicación funcione correctamente. Por ejemplo: `CHECK (categoria IN ('ESTRENO','PREVENTA','REESTRENO'))` en la tabla `pelicula`.
+- Los tipos `SERIAL` y las secuencias nativas se integran directamente con el decorador `@PrimaryGeneratedColumn()` de TypeORM, sin configuración adicional.
+- El driver `pg` (node-postgres) es el más maduro y probado en producción para Node.js, con soporte directo en TypeORM mediante el proveedor `postgres`.
+- PostgreSQL soporta JSON/JSONB para datos semi-estructurados, lo que da flexibilidad para extender el esquema sin cambiar de motor si en el futuro se requiere.
+
+**¿Por qué una instancia por servicio?**
+- Independencia de esquemas: `auth-service` puede evolucionar su modelo de usuarios (agregar campos de perfil, modificar el esquema de tokens) sin requerir migraciones coordinadas con los demás servicios ni causar downtime en la cartelera.
+- Escalabilidad diferenciada: si las consultas de cartelera crecen diez veces más que las de autenticación, se pueden asignar más recursos (conexiones, réplicas de lectura) exclusivamente a la base de datos de películas, sin afectar las demás.
+- Aislamiento de fallos: una migración fallida en la base de datos de compras no deja inoperativo el servicio de autenticación ni el de cartelera.
+
+**¿Para qué?**
+- Garantizar que dos usuarios que intenten comprar el mismo asiento simultáneamente no produzcan una doble venta, gracias al aislamiento transaccional de PostgreSQL.
+- Mantener una auditoría completa de todas las transacciones de compra, pagos y cancelaciones, recuperable ante cualquier fallo del sistema.
+- Ejecutar consultas complejas de funciones por ciudad, cine y película en una sola query SQL eficiente, sin roundtrips adicionales al servidor.
+
+---
+
+### 5. Broker de Mensajería: RabbitMQ
+
+**¿Qué?**
+RabbitMQ es el message broker elegido para la comunicación asíncrona entre microservicios. Implementa el protocolo AMQP y provee colas persistentes para desacoplar productores y consumidores de mensajes.
+
+**¿Por qué RabbitMQ sobre Kafka?**
+- RabbitMQ tiene latencia más baja para mensajes individuales (sub-milisegundo), lo cual es relevante para la confirmación de asientos donde el usuario espera respuesta en menos de un segundo (RC01 de CDU03.2).
+- El protocolo AMQP tiene soporte nativo en NestJS a través de `amqplib` y `@nestjs/microservices`, reduciendo el código de infraestructura necesario.
+- RabbitMQ incluye una interfaz de administración visual (`rabbitmq_management`) que facilita inspeccionar colas, mensajes y conexiones durante el desarrollo y debugging.
+- Kafka es la elección correcta cuando se necesita procesar millones de eventos por segundo con retención histórica; la carga proyectada de FilmStars no justifica esa complejidad operacional adicional.
+- El modelo push de RabbitMQ hace que el consumidor reciba el mensaje de forma automática sin necesidad de polling activo, simplificando el código del consumidor.
+
+**¿Para qué?**
+- Desacoplar la confirmación de asientos del procesamiento de compra: el usuario recibe una respuesta inmediata de que su solicitud fue aceptada, mientras el servicio de compra procesa la validación y el pago en segundo plano sin bloquear la interfaz.
+- Evitar condiciones de carrera en la selección simultánea de asientos: los mensajes de confirmación se procesan en orden FIFO, garantizando que dos usuarios no puedan reservar el mismo asiento al mismo tiempo.
+- Absorber picos de tráfico durante estrenos populares: la cola actúa como buffer, permitiendo que `compra-boletos-service` procese a su ritmo sin que el gateway rechace peticiones por sobrecarga.
+
+**Flujo asíncrono: confirmación de asientos y compra:**
+
+| Paso | Participante                 | Acción                                                                                                                                                                                                   |
+| ---- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Frontend                     | El usuario presiona "Confirmar selección" (CDU03.3).                                                                                                                                                     |
+| 2    | API Gateway                  | Recibe la solicitud REST y la enruta a `seleccion-asientos-service`.                                                                                                                                     |
+| 3    | `seleccion-asientos-service` | Publica un mensaje en la cola `reserva_asientos` de RabbitMQ y responde inmediatamente al usuario sin esperar resultado.                                                                                 |
+| 4    | RabbitMQ                     | Encola el mensaje y lo entrega a `compra-boletos-service` en orden FIFO.                                                                                                                                 |
+| 5    | `compra-boletos-service`     | Consume el mensaje, valida disponibilidad de asientos (CU-002), procesa el pago simulado (CU-003) y genera el boleto con código QR. Si el pago falla, cancela la reserva y libera los asientos (CU-004). |
+
+La regla de negocio RN02 del CDU03.3 exige este comportamiento de forma explícita: *"La confirmación no espera respuesta síncrona; entra a cola."* NestJS implementa el productor con `ClientProxy.emit()` y el consumidor con el decorador `@MessagePattern()`, manteniendo la misma estructura de código que cualquier otro controlador del servicio.
+
+---
 
 ## Conclusiones
 
