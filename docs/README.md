@@ -119,7 +119,7 @@ La vista l처gica documenta la organizaci처n conceptual del sistema y la relaci처
 - Archivo editable: [Vista-logica.drawio](./diagramas/Vista-logica.drawio)
 - Archivo exportado: [Vista-logica.drawio.svg](./diagramas/Vista-logica.drawio.svg)
 
-![Vista L처gica](./diagramas/Vista-logica.drawio.svg)
+![Vista L처gica](./diagramas/Vista-logica.svg)
 
 ### Vista de despliegue
 
@@ -254,13 +254,13 @@ Este m처dulo permite definir la cantidad de boletos, seleccionar asientos espec�
 
 ### Diagramas CDU04
 
-![CDU04 - Diagrama de Casos de Uso](./seleccion-asientos/CDU03-Selecionar-asientos.png)
+![CDU04 - Diagrama de Casos de Uso](./seleccion-asientos/CDU03-Selecionar-asientos.svg)
 
-![CDU04 - Diagrama Entidad Relaci처n](./seleccion-asientos/ER-Selecionar-asiento.png)
+![CDU04 - Diagrama Entidad Relaci처n](./seleccion-asientos/ER-Selecionar-asiento.svg)
 
-![CDU04 - Diagrama de Actividades](./seleccion-asientos/Actividades-seleccionar-asientos.jpg)
+![CDU04 - Diagrama de Actividades](./seleccion-asientos/Actividades-seleccionar-asientos.svg)
 
-![CDU04 - Diagrama de Secuencia](./seleccion-asientos/Secuencia-selecionar-asientos.jpg)
+![CDU04 - Diagrama de Secuencia](./seleccion-asientos/Secuencia-selecionar-asientos.svg)
 
 ### Desarrollo CDU04
 
