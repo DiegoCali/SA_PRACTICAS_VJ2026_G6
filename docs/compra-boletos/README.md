@@ -2,19 +2,19 @@
 
 ## Actividades
 
-![actividades](./compra-boletos-act.svg)
+![Diagrama de Actividades - CDU05 Compra de Boletos](./compra-boletos-act.svg)
 
 ## Secuencia
 
-![secuencia](./compra-boletos-sec.svg)
+![Diagrama de Secuencia - CDU05 Compra de Boletos](./compra-boletos-sec.svg)
 
 ## Entidad relacion
 
-![entidad-relacion](./compra-boletos-er.svg)
+![Diagrama Entidad-Relación - CDU05 Compra de Boletos](./compra-boletos-er.svg)
 
 ## Caso de uso
 
-![caso-uso](./compra-boletos-cdu.svg)
+![Diagrama de Casos de Uso - CDU05 Compra de Boletos](./compra-boletos-cdu.svg)
 
 # Casos de Uso: Gestión Compra de Boletos
 
@@ -28,6 +28,7 @@
 El usuario inicia el proceso de compra de boletos seleccionando los asientos deseados y proporcionando sus datos de facturación para obtener los boletos de su función. Este es el flujo orquestador central.
 
 **Precondiciones:**  
+- El usuario debe estar autenticado en el sistema.
 - El usuario debe haber seleccionado previamente los asientos.
 - El usuario debe proporcionar los datos de facturación en un formulario (NIT, Nombre Cliente, Dirección).
 

@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package compra_boletos;
+
+service CompraBoletosService {
+  rpc RealizarCompra (RealizarCompraRequest) returns (RealizarCompraResponse);
+  rpc CancelarCompra (CancelarCompraRequest) returns (CancelarCompraResponse);
+  rpc ConsultarCompra (ConsultarCompraRequest) returns (ConsultarCompraResponse);
+}
+
+message BoletoResponse {
+  int32 id = 1;
+  int32 idCompra = 2;
+  int32 idAsiento = 3;
+  int32 idSala = 4;
+  int32 idFuncion = 5;
+  string codigoQR = 6;
+}
+
+message RealizarCompraRequest {
+  string nitCliente = 1;
+  string nombreCliente = 2;
+  string direccion = 3;
+  string reservaId = 4;
+  string funcionId = 5;
+  string salaId = 6;
+  repeated string asientosIds = 7;
+}
+
+message RealizarCompraResponse {
+  bool success = 1;
+  int32 compraId = 2;
+  repeated BoletoResponse boletos = 3;
+  string mensaje = 4;
+}
+
+message CancelarCompraRequest {
+  int32 compraId = 1;
+}
+
+message CancelarCompraResponse {
+  bool success = 1;
+  string mensaje = 2;
+}
+
+message ConsultarCompraRequest {
+  int32 compraId = 1;
+}
+
+message ConsultarCompraResponse {
+  int32 id = 1;
+  string nitCliente = 2;
+  string nombreCliente = 3;
+  string direccion = 4;
+  string estado = 5;
+  double total = 6;
+  string fechaCompra = 7;
+  repeated BoletoResponse boletos = 8;
+}

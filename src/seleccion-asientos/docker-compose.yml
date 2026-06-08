@@ -1,0 +1,65 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: seleccion-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - seleccion-network
+
+  postgres:
+    image: postgres:15
+    container_name: seleccion-postgres
+    environment:
+      POSTGRES_DB: seleccion_asientos_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./ddl/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - seleccion-network
+
+  seleccion-asientos:
+    build: .
+    container_name: seleccion-backend
+    ports:
+      - "3001:3001"      # HTTP (pruebas)
+      - "50051:50051"    # gRPC (producción)
+    environment:
+      - HTTP_PORT=3001
+      - DB_HOST=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=seleccion_asientos_db
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    volumes:
+    - ../protobufs:/protobufs 
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - seleccion-network
+    restart: on-failure
+
+volumes:
+  postgres_data:
+
+networks:
+  seleccion-network:
+    driver: bridge
