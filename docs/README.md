@@ -119,7 +119,7 @@ La vista lógica documenta la organización conceptual del sistema y la relació
 - Archivo editable: [Vista-logica.drawio](./diagramas/Vista-logica.drawio)
 - Archivo exportado: [Vista-logica.drawio.svg](./diagramas/Vista-logica.drawio.svg)
 
-![Vista Lógica](./diagramas/Vista-logica.drawio.svg)
+![Vista Lógica](./diagramas/Vista-logica.svg)
 
 ### Vista de despliegue
 
