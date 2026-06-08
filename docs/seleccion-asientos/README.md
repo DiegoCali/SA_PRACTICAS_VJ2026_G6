@@ -29,7 +29,7 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 | **Codigo** | CDU03.1 |
 | **actores** | Usuario |
 | **Descripcion** | El usuario define cuántos boletos desea comprar para la función seleccionada. |
-| **Precondiciones** | El usuario está en la pantalla de selección de asientos. |
+| **Precondiciones** | El usuario debe de haber iniciado secion. <br>El usuario está en la pantalla de selección de asientos. |
 | **PostCondiciones** | El sistema valida que la cantidad solicitada sea válida. |
 | **Flujo principal** | 1. El usuario escribe el número de asientos.<br>2. El sistema verifica que no exceda los asientos libres.<br>3. El sistema habilita el mapa para elegir esa cantidad exacta. |
 | **Flujo alterno** | **A1 - Cantidad inválida**: El usuario ingresa cero o un número negativo; el sistema muestra error y solicita un número válido.<br>**A2 - Excede disponibilidad**: La cantidad es mayor a los asientos libres; el sistema pide reducir el número. |

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net">
-  <diagram name="Página-1" id="QTRwBxXHwOj-WLBTj_Qj">
+  <diagram name="Página-1" id="cnPE9VTsoJG_wjlkf_i1">
     <mxGraphModel dx="1373" dy="760" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="2" parent="1" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedHeader=1;" value="" vertex="1">
-          <mxGeometry height="200" width="270" x="91" y="125" as="geometry" />
+          <mxGeometry height="200" width="270" x="74" y="1510" as="geometry" />
         </mxCell>
         <mxCell id="3" parent="2" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fixedHeader=1;" value="" vertex="1">
           <mxGeometry height="40" width="270" as="geometry" />
@@ -74,7 +74,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="18" parent="1" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedHeader=1;" value="" vertex="1">
-          <mxGeometry height="200" width="270" x="91" y="362" as="geometry" />
+          <mxGeometry height="200" width="270" x="74" y="1747" as="geometry" />
         </mxCell>
         <mxCell id="19" parent="18" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fixedHeader=1;" value="" vertex="1">
           <mxGeometry height="40" width="270" as="geometry" />
@@ -142,7 +142,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="34" parent="1" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedHeader=1;" value="" vertex="1">
-          <mxGeometry height="160" width="270" x="476" y="254" as="geometry" />
+          <mxGeometry height="160" width="270" x="459" y="1639" as="geometry" />
         </mxCell>
         <mxCell id="35" parent="34" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fixedHeader=1;" value="" vertex="1">
           <mxGeometry height="40" width="270" as="geometry" />
@@ -202,17 +202,14 @@
         <mxCell id="48" edge="1" parent="1" source="22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;startArrow=ERone;startFill=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="41">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="411" y="410" />
-              <mxPoint x="411" y="355" />
+              <mxPoint x="394" y="1795" />
+              <mxPoint x="394" y="1740" />
             </Array>
-            <mxPoint x="742" y="421" as="targetPoint" />
+            <mxPoint x="725" y="1806" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="49" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="FK* hace referencia a un ID externo de otro microsrvicio" vertex="1">
-          <mxGeometry height="30" width="200" x="511" y="186" as="geometry" />
-        </mxCell>
-        <mxCell id="50" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;" value="" vertex="1">
-          <mxGeometry height="485" width="688" x="74" y="102" as="geometry" />
+          <mxGeometry height="30" width="200" x="494" y="1571" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

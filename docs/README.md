@@ -24,7 +24,7 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
 - [CDU04 - Selección de Asientos](#cdu04---selección-de-asientos)
 - [CDU05 - Compra de Boletos](#cdu05---compra-de-boletos)
 - [Resumen de Diagramas](#resumen-de-diagramas)
-- [Docker Compose](./README-DOCKER.md)
+- [Docker Compose](#docker-compose)
 - [Conclusiones](#conclusiones)
 - [Documentación General - Plataforma Digital FilmStars](#documentación-general---plataforma-digital-filmstars)
   - [Integrantes](#integrantes)
@@ -83,7 +83,7 @@ El objetivo de este README general es servir como punto de entrada único para c
 | [peliculas-categoria](./peliculas-categoria/README.md) | CDU03: visualización de películas por categoría: estrenos, preventas y reestrenos. |
 | [seleccion-asientos](./seleccion-asientos/README.md) | CDU04: ingreso de cantidad, selección y confirmación de asientos. |
 | [compra-boletos](./compra-boletos/README.md) | CDU05: compra de boletos, validación de asientos, pago y cancelación. |
-| [README-DOCKER.md](./README-DOCKER.md) | Pasos para levantar el backend, frontend e infraestructura con Docker Compose. |
+| [Docker Compose](#docker-compose) | Pasos para levantar el backend, frontend e infraestructura con Docker Compose. |
 
 ## Vistas Arquitectónicas Generales
 
@@ -306,6 +306,426 @@ Este módulo gestiona la compra de boletos a partir de asientos previamente sele
 | CDU05 | Actividades, secuencia, entidad-relación y casos de uso. |
 
 Cada subcarpeta conserva los archivos editables `.drawio` y sus exportaciones correspondientes para facilitar futuras modificaciones por parte del equipo.
+
+## Docker Compose
+
+Este documento explica como levantar el entorno del proyecto FilmStars usando Docker Compose, incluyendo los servicios backend, bases de datos, RabbitMQ y el frontend.
+
+### Requisitos previos
+
+Antes de iniciar, verificar que la maquina tenga instalado:
+
+- Docker Desktop.
+- Docker Compose, incluido en Docker Desktop.
+- Node.js y npm para ejecutar el frontend (solo si se ejecuta fuera de Docker).
+- Git Bash, PowerShell o una terminal compatible.
+
+Para validar la instalacion:
+
+```bash
+docker --version
+docker compose version
+node --version
+npm --version
+```
+
+### Ubicacion del proyecto
+
+Todos los comandos deben ejecutarse desde la raiz del repositorio:
+
+```bash
+SA_PRACTICAS_VJ2026_G6
+```
+
+En PowerShell:
+
+```powershell
+cd "SA_PRACTICAS_VJ2026_G6"
+```
+
+### Diagrama de despliegue con Docker Compose
+
+```mermaid
+flowchart TB
+    subgraph User["Usuario"]
+        Browser["Navegador<br/>:5173"]
+        Curl["curl / Postman<br/>:3000"]
+    end
+
+    subgraph DC["docker-compose.local.yml"]
+        direction TB
+
+        subgraph FE["Frontend"]
+            Client["client<br/>(nginx → :80)<br/>:5173 → :80"]
+        end
+
+        subgraph GW["API Gateway"]
+            API["api-gateway<br/>HTTP :3000"]
+        end
+
+        subgraph MS["Microservicios gRPC"]
+            UB["ubicacion-funciones-service<br/>gRPC :50051 | REST :3001"]
+            PC["peliculas-categoria-service<br/>gRPC :50053 | REST :3003"]
+            AUTH["auth-service<br/>gRPC :50052 | REST :3002"]
+            CB["compra-boletos-service<br/>gRPC :50054"]
+            SA["seleccion-asientos-service<br/>gRPC :50055"]
+        end
+
+        subgraph DB["PostgreSQL"]
+            UBDB["ubicacion-funciones-db<br/>:5433"]
+            PCDB["peliculas-categoria-db<br/>:5435"]
+            AUTHDB["auth-db<br/>:5434"]
+            CBDB["compra-boletos-db<br/>:5436"]
+            SADB["seleccion-asientos-db<br/>:5437"]
+        end
+
+        RMQ["rabbitmq<br/>:5672 / :15672"]
+    end
+
+    Browser -- HTTP --> Client
+    Client -- "/api → :3000" --> API
+    Curl -- HTTP --> API
+
+    API -- gRPC --> UB
+    API -- gRPC --> PC
+    API -- gRPC --> AUTH
+    API -- gRPC --> CB
+    API -- gRPC --> SA
+
+    UB -- SQL --> UBDB
+    UB -- gRPC --> PC
+    PC -- SQL --> PCDB
+    PC -- AMQP --> RMQ
+    AUTH -- SQL --> AUTHDB
+    CB -- SQL --> CBDB
+    CB -- AMQP --> RMQ
+    SA -- SQL --> SADB
+    SA -- AMQP --> RMQ
+```
+
+#### Orden de inicio (dependencias)
+
+```mermaid
+flowchart LR
+    UBDB --> UB --> API
+    PCDB --> PC --> API
+    RMQ --> PC
+    AUTHDB --> AUTH --> API
+    CBDB --> CB --> API
+    RMQ --> CB
+    SADB --> SA --> API
+    RMQ --> SA
+    API --> Client
+```
+
+### Servicios y modulos del entorno
+
+El archivo principal para desarrollo local es `docker-compose.local.yml`.
+
+Este archivo levanta los siguientes servicios:
+
+| Servicio | Descripcion | Puertos locales | Depende de | Estado |
+|---|---|---|---|---|
+| `api-gateway` | Punto de entrada HTTP del sistema; consume los microservicios por gRPC | `3000` | servicios gRPC | Incluido en Docker Compose |
+| `ubicacion-funciones-service` | Servicio gRPC de ubicaciones, cines y funciones | `3001` (REST), `50051` (gRPC) | `ubicacion-funciones-db`, `peliculas-categoria-service` | Incluido en Docker Compose |
+| `peliculas-categoria-service` | Servicio gRPC de peliculas por categoria | `3003` (REST), `50053` (gRPC) | `peliculas-categoria-db`, `rabbitmq` | Incluido en Docker Compose |
+| `auth-service` | Servicio gRPC de autenticacion y sesion | `3002` (REST), `50052` (gRPC) | `auth-db` | Incluido en Docker Compose |
+| `compra-boletos-service` | Modulo para compra, pago, cancelacion y emision de boletos mediante gRPC | `50054` (gRPC) | `compra-boletos-db`, `rabbitmq` | Incluido en Docker Compose |
+| `seleccion-asientos-service` | Modulo para seleccion, bloqueo y confirmacion de asientos mediante gRPC | `50055` (gRPC) | `seleccion-asientos-db`, `rabbitmq` | Incluido en Docker Compose |
+| `ubicacion-funciones-db` | Base de datos PostgreSQL de ubicacion y funciones | `5433` | — | Incluido en Docker Compose |
+| `peliculas-categoria-db` | Base de datos PostgreSQL de peliculas y categorias | `5435` | — | Incluido en Docker Compose |
+| `auth-db` | Base de datos PostgreSQL de autenticacion | `5434` | — | Incluido en Docker Compose |
+| `compra-boletos-db` | Base de datos PostgreSQL de compra de boletos | `5436` | — | Incluido en Docker Compose |
+| `seleccion-asientos-db` | Base de datos PostgreSQL de seleccion de asientos | `5437` | — | Incluido en Docker Compose |
+| `rabbitmq` | Cola de mensajes usada por los servicios | `5672`, `15672` | — | Incluido en Docker Compose |
+| `client` | Frontend de la plataforma FilmStars (nginx) | `5173` | `api-gateway` | Incluido en Docker Compose |
+| `core` | Documentacion central de requisitos RF/RNF y descomposicion del sistema | No aplica | — | Documentado en `docs/core` |
+| `diagramas` | Vistas arquitectonicas generales del sistema | No aplica | — | Documentado en `docs/diagramas` |
+
+La comunicacion entre `api-gateway` y los microservicios se realiza por gRPC. El unico puerto HTTP de entrada para consumir el backend desde el cliente es `3000`, correspondiente al API Gateway.
+
+Los servicios `ubicacion-funciones-service`, `peliculas-categoria-service` y `auth-service` exponen ademas puertos REST (HTTP) para operaciones internas o depuracion. Los servicios `compra-boletos-service` y `seleccion-asientos-service` solo exponen gRPC.
+
+### Preparar variables de entorno
+
+Los servicios backend usan archivos `.env`. El repositorio incluye archivos `.env.example`, por lo que deben copiarse antes de levantar Docker Compose. Todos los comandos se ejecutan en Linux/Bash:
+
+```bash
+cp src/api-gateway/.env.example src/api-gateway/.env
+cp src/auth/.env.example src/auth/.env
+cp src/ubicacion-funciones-service/.env.example src/ubicacion-funciones-service/.env
+cp src/peliculas-categoria-service/.env.example src/peliculas-categoria-service/.env
+cp src/compra-boletos-service/.env.example src/compra-boletos-service/.env
+```
+
+El servicio `seleccion-asientos-service` ya incluye su archivo `.env` directamente (no requiere copia).
+
+Los valores por defecto de los `.env.example` ya estan preparados para ejecutarse dentro de Docker Compose, usando los nombres de servicio como hosts internos.
+
+### Levantar todo el entorno con Docker Compose
+
+Desde la raiz del repositorio ejecutar:
+
+```bash
+docker compose -f docker-compose.local.yml up --build
+```
+
+Este comando construye las imagenes de todos los servicios (backend, frontend, bases de datos y RabbitMQ) y levanta los contenedores necesarios.
+
+Para ejecutar el entorno en segundo plano:
+
+```bash
+docker compose -f docker-compose.local.yml up --build -d
+```
+
+Para revisar el estado de los contenedores:
+
+```bash
+docker compose -f docker-compose.local.yml ps
+```
+
+Para ver logs en tiempo real:
+
+```bash
+docker compose -f docker-compose.local.yml logs -f
+```
+
+Para ver logs de un servicio especifico:
+
+```bash
+docker compose -f docker-compose.local.yml logs -f api-gateway
+```
+
+#### Frontend
+
+El frontend se sirve mediante nginx dentro del contenedor `client`, construido a partir de `Dockerfile.client`. El contenedor expone el puerto `5173` y redirige las peticiones `/api` hacia `api-gateway:3000`.
+
+El frontend se comunica con el API Gateway a traves del proxy de nginx configurado en `src/client/nginx.conf`:
+
+```text
+http://localhost:5173/api  →  api-gateway:3000
+```
+
+Credenciales de RabbitMQ:
+
+```text
+usuario: guest
+password: guest
+```
+
+Panel de administracion de RabbitMQ:
+
+```text
+http://localhost:15672
+```
+
+### Detener el entorno
+
+Para detener los contenedores sin eliminar volumenes:
+
+```bash
+docker compose -f docker-compose.local.yml down
+```
+
+Para detener y eliminar volumenes de datos locales:
+
+```bash
+docker compose -f docker-compose.local.yml down -v
+```
+
+Usar `down -v` solo cuando se necesite reiniciar las bases de datos desde cero.
+
+### Reconstruir despues de cambios
+
+Si se modifican dependencias, Dockerfiles o configuracion de servicios, reconstruir con:
+
+```bash
+docker compose -f docker-compose.local.yml up --build
+```
+
+Si Docker mantiene cache y se requiere una reconstruccion limpia:
+
+```bash
+docker compose -f docker-compose.local.yml build --no-cache
+docker compose -f docker-compose.local.yml up
+```
+
+### Entorno cloud
+
+El archivo `docker-compose.cloud.yml` esta orientado a despliegue o ejecucion persistente. A diferencia del archivo local, define volumenes persistentes para las bases de datos y usa `restart: unless-stopped` en los servicios.
+
+**Nota:** El archivo cloud no incluye los servicios `compra-boletos-service`, `compra-boletos-db`, `seleccion-asientos-service` ni `seleccion-asientos-db`. Tampoco expone puertos en los servicios (excepto `api-gateway:3000` y `rabbitmq`).
+
+Para levantarlo:
+
+```bash
+docker compose -f docker-compose.cloud.yml up --build -d
+```
+
+Para detenerlo:
+
+```bash
+docker compose -f docker-compose.cloud.yml down
+```
+
+### Problemas comunes
+
+#### Docker no esta iniciado
+
+Si aparece un error de conexion con Docker, abrir Docker Desktop y esperar a que termine de iniciar.
+
+#### Puerto ocupado
+
+Si algun puerto ya esta en uso, detener el proceso que lo ocupa o cambiar el puerto expuesto en `docker-compose.local.yml`.
+
+Puertos usados por el entorno local:
+
+| Puerto | Servicio |
+|---|---|
+| `3000` | API Gateway HTTP |
+| `3001` | ubicacion-funciones-service REST |
+| `3002` | auth-service REST |
+| `3003` | peliculas-categoria-service REST |
+| `50051` | ubicacion-funciones-service gRPC |
+| `50052` | auth-service gRPC |
+| `50053` | peliculas-categoria-service gRPC |
+| `50054` | compra-boletos-service gRPC |
+| `50055` | seleccion-asientos-service gRPC |
+| `5173` | Frontend (client) |
+| `5433` | ubicacion-funciones-db PostgreSQL |
+| `5434` | auth-db PostgreSQL |
+| `5435` | peliculas-categoria-db PostgreSQL |
+| `5436` | compra-boletos-db PostgreSQL |
+| `5437` | seleccion-asientos-db PostgreSQL |
+| `5672` | RabbitMQ AMQP |
+| `15672` | RabbitMQ Management UI |
+
+#### Falta un archivo .env
+
+Si Docker muestra un error indicando que no encuentra un archivo `.env`, copiar nuevamente los archivos `.env.example` como se indica en la seccion de preparacion.
+
+#### Base de datos con datos anteriores
+
+Si se necesita reiniciar las bases de datos locales, ejecutar:
+
+```bash
+docker compose -f docker-compose.local.yml down -v
+docker compose -f docker-compose.local.yml up --build
+```
+
+### Flujo recomendado de ejecucion local
+
+A continuacion se detalla paso a paso como levantar el entorno completo por primera vez.
+
+#### Paso 1 — Abrir Docker Desktop
+
+Asegurarse de que Docker Desktop este en ejecucion antes de continuar. Buscar "Docker Desktop" en el menu de inicio y abrirlo. Esperar a que el icono de la bandeja del sistema muestre el estado "Running" (generalmente toma unos segundos).
+
+Si Docker Desktop no esta abierto, los comandos de Docker Compose fallaran con un error de conexion.
+
+#### Paso 2 — Entrar a la raiz del proyecto
+
+Abrir una terminal (Git Bash, PowerShell o WSL) y moverse a la raiz del repositorio:
+
+```bash
+cd "SA_PRACTICAS_VJ2026_G6"
+```
+
+Verificar que se esta en el lugar correcto listando el contenido:
+
+```bash
+ls
+```
+
+Deberian aparecer los archivos `docker-compose.local.yml`, `docker-compose.cloud.yml`, `Dockerfile.client` y la carpeta `src/`.
+
+#### Paso 3 — Copiar los archivos `.env.example` a `.env`
+
+Los microservicios necesitan un archivo `.env` con las variables de conexion. El repositorio incluye archivos de ejemplo listos para usar con Docker Compose.
+
+Ejecutar:
+
+```bash
+cp src/api-gateway/.env.example             src/api-gateway/.env
+cp src/auth/.env.example                    src/auth/.env
+cp src/ubicacion-funciones-service/.env.example src/ubicacion-funciones-service/.env
+cp src/peliculas-categoria-service/.env.example src/peliculas-categoria-service/.env
+cp src/compra-boletos-service/.env.example  src/compra-boletos-service/.env
+```
+
+El servicio `seleccion-asientos-service` ya tiene su `.env` incluido directamente, no requiere copia.
+
+Revisar que los archivos se hayan creado correctamente:
+
+```bash
+ls src/*/.env
+```
+
+Si algun `.env` ya existia, se sobrescribe sin problemas porque los valores por defecto ya funcionan dentro del entorno de Docker.
+
+#### Paso 4 — Levantar todo el entorno con Docker Compose
+
+Estando en la raiz del proyecto, ejecutar:
+
+```bash
+docker compose -f docker-compose.local.yml up --build
+```
+
+**Que hace este comando:**
+- `-f docker-compose.local.yml` — indica que archivo de compose usar (el de desarrollo local).
+- `--build` — reconstruye las imagenes de los servicios antes de iniciarlos, asegurando que los cambios en el codigo se reflejen.
+- Sin `-d` — la terminal queda en primer plano mostrando los logs de todos los contenedores.
+
+**Que esperar:** Docker descargara las imagenes de PostgreSQL y RabbitMQ (solo la primera vez), compilara los microservicios Node.js, compilara el frontend con nginx y los iniciara. La primera ejecucion puede tardar varios minutos dependiendo de la conexion a internet y del rendimiento del equipo.
+
+Para verificar que todo esta corriendo, abrir otra terminal y ejecutar:
+
+```bash
+docker compose -f docker-compose.local.yml ps
+```
+
+Todos los servicios deberian aparecer con estado "Up" o "running".
+
+Para salir del modo de logs sin detener los contenedores, presionar `Ctrl + C`. Para ejecutar en segundo plano desde el inicio, usar:
+
+```bash
+docker compose -f docker-compose.local.yml up --build -d
+```
+
+#### Paso 5 — Ingresar al frontend
+
+Abrir un navegador web (Chrome, Edge, Firefox) e ir a:
+
+```text
+http://localhost:5173
+```
+
+Deberia cargarse la interfaz de FilmStars. Si la pagina no carga, verificar que:
+- Docker Compose haya iniciado sin errores (revisar los logs de la terminal).
+- El contenedor `client` este en estado "Up" (`docker compose -f docker-compose.local.yml ps`).
+- El puerto `5173` no este ocupado por otro programa.
+
+#### Paso 6 — Consumir el backend mediante el API Gateway
+
+El frontend ya se comunica con el backend automaticamente a traves del proxy de nginx hacia `api-gateway:3000`. No es necesario hacer nada adicional.
+
+Si se desea probar el backend directamente (por ejemplo con `curl`, Postman o Insomnia), apuntar las peticiones a:
+
+```text
+http://localhost:3000
+```
+
+El API Gateway recibe las peticiones HTTP del cliente y las traduce a llamadas gRPC hacia los microservicios correspondientes.
+
+#### Resumen
+
+Con el cambio a Docker Compose unificado, solo se necesita **una terminal**:
+
+| Terminal | Proposito | Comando |
+|---|---|---|
+| Terminal unica | Docker Compose (backend + frontend) | `docker compose -f docker-compose.local.yml up --build` |
+
+La terminal debe mantenerse abierta mientras se trabaja en el proyecto.
 
 ## Toma y Justificación de Decisiones
 
