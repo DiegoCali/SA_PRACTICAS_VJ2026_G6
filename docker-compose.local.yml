@@ -16,6 +16,10 @@ services:
         condition: service_started
       auth-service:
         condition: service_started
+      compra-boletos-service:
+        condition: service_started
+      seleccion-asientos-service:
+        condition: service_started
 
   ubicacion-funciones-service:
     build:
@@ -100,6 +104,66 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
       POSTGRES_DB: filmstars_auth_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  compra-boletos-service:
+    build:
+      context: .
+      dockerfile: src/compra-boletos-service/Dockerfile
+    ports:
+      - "50054:50054"
+    env_file:
+      - src/compra-boletos-service/.env
+    depends_on:
+      compra-boletos-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  compra-boletos-db:
+    image: postgres:15-alpine
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: compra_boletos_db
+    volumes:
+      - ./src/compra-boletos-service/ddl:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seleccion-asientos-service:
+    build:
+      context: .
+      dockerfile: src/seleccion-asientos/Dockerfile
+    ports:
+      - "50055:50051"
+    env_file:
+      - src/seleccion-asientos/.env
+    depends_on:
+      seleccion-asientos-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  seleccion-asientos-db:
+    image: postgres:15-alpine
+    ports:
+      - "5437:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: seleccion_asientos_db
+    volumes:
+      - ./src/seleccion-asientos/ddl:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s

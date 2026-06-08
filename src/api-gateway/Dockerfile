@@ -20,6 +20,8 @@ COPY --from=builder /app/dist ./dist
 COPY src/protobufs/ubicacion-funciones-service.proto /app/dist/proto/ubicacion-funciones-service.proto
 COPY src/protobufs/peliculas-categoria-service.proto /app/dist/proto/peliculas-categoria-service.proto
 COPY src/protobufs/auth-service.proto /app/dist/proto/auth-service.proto
+COPY src/protobufs/compra-boletos-service.proto /app/dist/proto/compra-boletos-service.proto
+COPY src/protobufs/reserva.proto /app/dist/proto/reserva.proto
 
 EXPOSE 3000
 
