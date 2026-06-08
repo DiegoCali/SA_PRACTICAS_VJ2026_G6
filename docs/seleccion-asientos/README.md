@@ -15,7 +15,7 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 
 ## CDU03 - Selección de Asientos
-![alt text](./CDU03-Selecionar-asientos.png)
+![Diagrama de Casos de Uso - CDU03 Selección de Asientos](./CDU03-Selecionar-asientos.png)
 
 
 ---
@@ -71,11 +71,11 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 | **Reglas de calidad** | RC01: El servicio de confirmación no debe bloquear el hilo principal. |
 
 ## Diagrama Entidad Relacion
-![alt text](./ER-Selecionar-asiento.png)
+![Diagrama Entidad-Relación - Selección de Asientos](./ER-Selecionar-asiento.png)
 
 
 ## Diagrama de Actividades 
-![alt text](./Actividades-seleccionar-asientos.jpg)
+![Diagrama de Actividades - Selección de Asientos](./Actividades-seleccionar-asientos.jpg)
 
 ## Diagrama de Secuencia
-![alt text](./Secuencia-selecionar-asientos.jpg)
+![Diagrama de Secuencia - Selección de Asientos](./Secuencia-selecionar-asientos.jpg)
