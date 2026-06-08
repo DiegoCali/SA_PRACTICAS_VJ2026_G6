@@ -8,7 +8,7 @@ services:
     ports:
       - "3000:3000"
     env_file:
-      - src/api-gateway/.env
+      - src/api-gateway/.env.example
     depends_on:
       ubicacion-funciones-service:
         condition: service_started
@@ -29,7 +29,7 @@ services:
       - "3001:3001"
       - "50051:50051"
     env_file:
-      - src/ubicacion-funciones-service/.env
+      - src/ubicacion-funciones-service/.env.example
     depends_on:
       ubicacion-funciones-db:
         condition: service_healthy
@@ -60,7 +60,7 @@ services:
       - "3003:3002"
       - "50053:50053"
     env_file:
-      - src/peliculas-categoria-service/.env
+      - src/peliculas-categoria-service/.env.example
     depends_on:
       peliculas-categoria-db:
         condition: service_healthy
@@ -91,7 +91,7 @@ services:
       - "3002:3002"
       - "50052:50052"
     env_file:
-      - src/auth/.env
+      - src/auth/.env.example
     depends_on:
       auth-db:
         condition: service_healthy
@@ -117,7 +117,7 @@ services:
     ports:
       - "50054:50054"
     env_file:
-      - src/compra-boletos-service/.env
+      - src/compra-boletos-service/.env.example
     depends_on:
       compra-boletos-db:
         condition: service_healthy
@@ -147,7 +147,7 @@ services:
     ports:
       - "50055:50051"
     env_file:
-      - src/seleccion-asientos/.env
+      - src/seleccion-asientos/.env.example
     depends_on:
       seleccion-asientos-db:
         condition: service_healthy
