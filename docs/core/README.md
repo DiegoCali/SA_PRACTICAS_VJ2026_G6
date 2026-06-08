@@ -68,6 +68,16 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RF-31 | Rechazo por pago fallido | El sistema debe rechazar la compra cuando el pago simulado no sea aprobado. | Alta |
 | RF-32 | Notificación de error de procesamiento | El sistema debe notificar al usuario cuando ocurra un error durante el procesamiento de la compra. | Alta |
 | RF-33 | Liberación de asientos por compra fallida | El sistema debe liberar los asientos bloqueados temporalmente cuando la compra falle por disponibilidad, pago o procesamiento. | Alta |
+| RF-34 | Registro de usuario | El sistema debe permitir que un usuario cree una cuenta proporcionando nombre, correo electrónico y contraseña. | Alta |
+| RF-35 | Validación de correo único | El sistema debe validar que el correo electrónico utilizado durante el registro no se encuentre registrado previamente. | Alta |
+| RF-36 | Inicio de sesión | El sistema debe permitir que un usuario registrado inicie sesión mediante correo electrónico y contraseña. | Alta |
+| RF-37 | Validación de credenciales | El sistema debe validar que el correo electrónico y la contraseña correspondan a un usuario registrado antes de conceder acceso. | Alta |
+| RF-38 | Emisión de token JWT | El sistema debe emitir un token JWT firmado cuando el inicio de sesión sea exitoso. | Alta |
+| RF-39 | Validación de token JWT | El sistema debe validar el token JWT enviado por el usuario para permitir el acceso a rutas protegidas. | Alta |
+| RF-40 | Cierre de sesión | El sistema debe permitir que el usuario cierre sesión descartando el token activo del lado del cliente y restringiendo el acceso posterior a rutas protegidas. | Media |
+| RF-41 | Actualización de perfil | El sistema debe permitir que un usuario autenticado actualice su nombre, correo electrónico y/o contraseña. | Alta |
+| RF-42 | Validación de contraseña actual | El sistema debe solicitar y validar la contraseña actual antes de permitir el cambio de contraseña del usuario. | Alta |
+| RF-43 | Emisión de token actualizado | El sistema debe emitir un nuevo JWT cuando el perfil del usuario sea actualizado exitosamente. | Alta |
 
 ## Requisitos No Funcionales (RNF)
 
@@ -91,3 +101,9 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RNF-16 | Seguridad de información sensible | El sistema no debe exponer información sensible del usuario, del pago simulado ni del procesamiento interno en mensajes de error o respuestas visibles para el usuario. | Seguridad | Alta |
 | RNF-17 | Recuperación ante fallo de procesamiento | Si ocurre una falla durante la validación, pago o emisión del boleto, el sistema debe evitar la emisión de boletos inválidos y liberar los asientos afectados. | Confiabilidad | Alta |
 | RNF-18 | Consistencia transaccional del boleto | El sistema solo debe emitir el boleto final cuando la disponibilidad de asientos y el pago simulado hayan sido confirmados correctamente. | Confiabilidad | Alta |
+| RNF-19 | Encriptación de contraseñas | Las contraseñas de los usuarios deben almacenarse mediante hash seguro y nunca en texto plano. | Seguridad | Alta |
+| RNF-20 | Expiración de tokens | Los tokens JWT deben tener un tiempo de expiración definido para reducir el riesgo de uso indebido de sesiones antiguas. | Seguridad | Alta |
+| RNF-21 | Protección de rutas autenticadas | Las rutas protegidas deben requerir un token JWT válido antes de permitir operaciones asociadas al usuario. | Seguridad | Alta |
+| RNF-22 | Validación de datos de autenticación | Los datos de registro, inicio de sesión y actualización de perfil deben validarse antes de procesarse en el backend. | Seguridad | Alta |
+| RNF-23 | Manejo seguro de errores de autenticación | Los mensajes de error de autenticación no deben revelar información sensible que facilite enumeración de usuarios o exposición de credenciales. | Seguridad | Alta |
+| RNF-24 | Renovación de sesión tras actualización | Cuando el usuario actualice su perfil, el sistema debe emitir un nuevo token con los claims actualizados para mantener consistencia de sesión. | Consistencia | Media |

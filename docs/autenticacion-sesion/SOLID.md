@@ -6,9 +6,13 @@
 
 **Dónde se aplicó:**
 - `src/auth/src/auth/auth.controller.ts` — Controlador gRPC.
+![alt text](./img/image.png)
 - `src/auth/src/auth/auth.service.ts` — Lógica de negocio.
+![alt text](./img/image-1.png)
 - `src/auth/src/user.entity.ts` — Entidad de base de datos.
+![alt text](./img/image-2.png)
 - `src/auth/src/auth/strategies/jwt.strategy.ts` — Estrategia JWT.
+![alt text](./img/image-3.png)
 - `src/auth/src/auth/guards/jwt-auth.guard.ts` — Guardia de autenticación.
 
 **Cómo se aplicó:**
@@ -29,8 +33,11 @@
 
 **Dónde se aplicó:**
 - `src/auth/src/auth/auth.module.ts` — Registro de módulos.
+![alt text](./img/image-4.png)
 - `src/auth/src/auth/strategies/jwt.strategy.ts` — Estrategia Passport.
+![alt text](./img/image-5.png)
 - `src/auth/src/auth/guards/jwt-auth.guard.ts` — Guardia reutilizable.
+![alt text](./img/image-6.png)
 
 **Cómo se aplicó:**
 - El sistema de autenticación de NestJS está construido sobre Passport. Esto permite agregar nuevas estrategias de autenticación (ej. Google OAuth, inicio biométrico) simplemente creando una nueva clase en `strategies/` que herede de `PassportStrategy` y registrándola en `AuthModule`, **sin modificar las estrategias existentes**.
@@ -46,6 +53,7 @@
 
 **Dónde se aplicó:**
 - `src/auth/src/auth/strategies/jwt.strategy.ts` — Hereda de `PassportStrategy(Strategy)`.
+![alt text](./img/image-7.png)
 
 **Cómo se aplicó:**
 - `JwtStrategy` extiende `PassportStrategy(Strategy)` e implementa el método `validate(payload)`. NestJS/Passport trata a cualquier clase que extienda `PassportStrategy` como una estrategia válida, sin importar el tipo concreto.
@@ -61,8 +69,11 @@
 
 **Dónde se aplicó:**
 - `src/auth/src/auth/dto/register-auth.dto.ts` — DTO de registro.
+![alt text](./img/image-8.png)
 - `src/auth/src/auth/dto/login-auth.dto.ts` — DTO de inicio de sesión.
+![alt text](./img/image-9.png)
 - `src/auth/src/auth/dto/update-profile.dto.ts` — DTO de actualización de perfil.
+![alt text](./img/image-10.png)
 
 **Cómo se aplicó:**
 - En lugar de tener un único objeto `UserDto` que obligue a manejar datos innecesarios en ciertas rutas, se implementaron DTOs específicos para cada requerimiento:
@@ -82,7 +93,7 @@
 
 **Dónde se aplicó:**
 - `src/auth/src/auth/auth.service.ts` — Dependencia de `Repository<User>` y `JwtService`.
-
+![alt text](./img/image-11.png)
 **Cómo se aplicó:**
 - `AuthService` (módulo de alto nivel que maneja la lógica de negocio) **no depende de ninguna clase concreta de conexión a base de datos** (ej. un cliente nativo de PostgreSQL). En su lugar, depende de la abstracción `Repository<User>` provista por TypeORM, inyectada mediante `@InjectRepository(User)`.
 - De igual forma, `AuthService` depende de `JwtService` (abstracción de `@nestjs/jwt`), no de una implementación concreta de generación de tokens JWT.
