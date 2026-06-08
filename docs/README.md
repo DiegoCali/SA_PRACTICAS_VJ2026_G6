@@ -18,11 +18,13 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
 - [Estructura de Documentación](#estructura-de-documentación)
 - [Vistas Arquitectónicas Generales](#vistas-arquitectónicas-generales)
 - [Core del Sistema](#core-del-sistema)
-- [CDU01 - Selección de Ubicación y Funciones](#cdu01---selección-de-ubicación-y-funciones)
-- [CDU02 - Visualización de Películas por Categoría](#cdu02---visualización-de-películas-por-categoría)
-- [CDU03 - Selección de Asientos](#cdu03---selección-de-asientos)
-- [CDU04 - Compra de Boletos](#cdu04---compra-de-boletos)
+- [CDU01 - Módulo de Autenticación y Sesión](#cdu01---módulo-de-autenticación-y-sesión)
+- [CDU02 - Selección de Ubicación y Funciones](#cdu02---selección-de-ubicación-y-funciones)
+- [CDU03 - Visualización de Películas por Categoría](#cdu03---visualización-de-películas-por-categoría)
+- [CDU04 - Selección de Asientos](#cdu04---selección-de-asientos)
+- [CDU05 - Compra de Boletos](#cdu05---compra-de-boletos)
 - [Resumen de Diagramas](#resumen-de-diagramas)
+- [Docker Compose](./README-DOCKER.md)
 - [Conclusiones](#conclusiones)
 
 ## Introducción
@@ -37,10 +39,12 @@ El objetivo de este README general es servir como punto de entrada único para c
 |---|---|
 | [core](./core/README.md) | Documentación central del sistema, casos de uso de alto nivel, primera descomposición y requisitos RF/RNF. |
 | [diagramas](./diagramas/README.md) | Vistas arquitectónicas generales del sistema: lógica, procesos, componentes, física y vista 4+1. |
-| [ubicacion-funciones](./ubicacion-funciones/README.md) | CDU01: selección de ciudad, consulta de cines, funciones y detalle de función. |
-| [peliculas-categoria](./peliculas-categoria/README.md) | CDU02: visualización de películas por categoría: estrenos, preventas y reestrenos. |
-| [seleccion-asientos](./seleccion-asientos/README.md) | CDU03: ingreso de cantidad, selección y confirmación de asientos. |
-| [compra-boletos](./compra-boletos/README.md) | CDU04: compra de boletos, validación de asientos, pago y cancelación. |
+| [autenticacion-sesion](./autenticacion-sesion/README.md) | CDU01: registro, inicio de sesión, validación JWT y actualización de perfil. |
+| [ubicacion-funciones](./ubicacion-funciones/README.md) | CDU02: selección de ciudad, consulta de cines, funciones y detalle de función. |
+| [peliculas-categoria](./peliculas-categoria/README.md) | CDU03: visualización de películas por categoría: estrenos, preventas y reestrenos. |
+| [seleccion-asientos](./seleccion-asientos/README.md) | CDU04: ingreso de cantidad, selección y confirmación de asientos. |
+| [compra-boletos](./compra-boletos/README.md) | CDU05: compra de boletos, validación de asientos, pago y cancelación. |
+| [README-DOCKER.md](./README-DOCKER.md) | Pasos para levantar el backend, frontend e infraestructura con Docker Compose. |
 
 ## Vistas Arquitectónicas Generales
 
@@ -123,88 +127,125 @@ Los requisitos funcionales y no funcionales se encuentran consolidados en el REA
 
 En ese documento se detallan los requisitos asociados a selección de ciudad, consulta de cartelera, selección de función, carga de mapa de sala, bloqueo temporal de asientos, validación de disponibilidad, procesamiento de pago simulado y emisión de boleto final.
 
-## CDU01 - Selección de Ubicación y Funciones
+## CDU01 - Módulo de Autenticación y Sesión
 
-Este módulo permite que el usuario seleccione una ciudad, consulte cines disponibles, revise horarios y funciones, y visualice el detalle de una función antes de continuar hacia la selección de asientos.
+Este módulo gestiona el registro de usuarios, inicio de sesión, validación de tokens JWT, cierre de sesión y actualización de perfil. Es el punto de entrada para la autenticación de la plataforma FilmStars.
 
 ### Diagramas CDU01
 
-![CDU01 - Diagrama de Actividades](./ubicacion-funciones/diagrama_actividades_cdu01.svg)
+![CDU01 - Diagrama de Casos de Uso](./autenticacion-sesion/autenticacion-sesion-cdu.svg)
 
-![CDU01 - Diagrama de Secuencia](./ubicacion-funciones/diagrama_secuencia_cdu01.svg)
+![CDU01 - Diagrama de Actividades](./autenticacion-sesion/autenticacion-sesion-act.svg)
 
-![CDU01 - Diagrama de Casos de Uso](./ubicacion-funciones/seleccion_ubicacion_funciones.svg)
+![CDU01 - Diagrama de Secuencia](./autenticacion-sesion/autenticacion-sesion-sec.svg)
 
-![CDU01 - Diagrama Entidad Relación](./ubicacion-funciones/er_cdu01.svg)
+![CDU01 - Diagrama Entidad Relación](./autenticacion-sesion/er_cdu01.svg)
+
+#### CDU016 - Actualizar Perfil
+
+![CDU016 - Diagrama de Casos de Uso](./autenticacion-sesion/cdu016-actualizar-perfil-cdu.svg)
+
+![CDU016 - Diagrama de Actividades](./autenticacion-sesion/cdu016-actualizar-perfil-act.svg)
+
+![CDU016 - Diagrama de Secuencia](./autenticacion-sesion/cdu016-actualizar-perfil-sec.svg)
+
+![CDU016 - Diagrama Entidad Relación](./autenticacion-sesion/cdu016-actualizar-perfil-er.svg)
+
+
 
 ### Desarrollo CDU01
 
 | Código | Caso de uso | Descripción |
 |---|---|---|
-| CDU01.1 | Ver cines disponibles | Permite elegir una ciudad y consultar los cines activos asociados, mostrando nombre, dirección y disponibilidad de funciones. |
-| CDU01.2 | Ver horarios y funciones | Muestra funciones programadas en el cine seleccionado, agrupadas por película, sala, horario y tipo de proyección. |
-| CDU01.3 | Ver detalle de función | Presenta información completa de una función: película, clasificación, duración, sala, horario y disponibilidad general de asientos. |
+| CU-001 | Registrar usuario | Permite a un nuevo usuario crear una cuenta proporcionando nombre, correo electrónico y contraseña. La contraseña se almacena encriptada (bcrypt). |
+| CU-002 | Iniciar sesión | Autentica al usuario validando sus credenciales (email y contraseña). Si es exitoso, emite un token JWT firmado. |
+| CU-003 | Validar credenciales | Verifica que el par email-contraseña corresponda a un usuario registrado y activo. Incluido por CU-002. |
+| CU-004 | Emitir JWT | Genera y firma un token JWT con los claims del usuario (ID, nombre, rol). Incluido por CU-002. |
+| CU-005 | Cerrar sesión | Finaliza la sesión actual del usuario invalidando el token JWT activo. |
+| CU-006 | Actualizar perfil | Permite al usuario autenticado modificar nombre, correo electrónico y/o contraseña. Genera un nuevo JWT con los datos actualizados. |
 
-## CDU02 - Visualización de Películas por Categoría
+## CDU02 - Selección de Ubicación y Funciones
 
-Este módulo permite consultar la cartelera y clasificar las películas según el tipo de proyección: estrenos, preventas y reestrenos.
+Este módulo permite que el usuario seleccione una ciudad, consulte cines disponibles, revise horarios y funciones, y visualice el detalle de una función antes de continuar hacia la selección de asientos.
 
 ### Diagramas CDU02
 
-![CDU02 - Diagrama de Casos de Uso](./peliculas-categoria/casos-uso-peliculas-categoria.svg)
+![CDU02 - Diagrama de Actividades](./ubicacion-funciones/diagrama_actividades_cdu01.svg)
 
-![CDU02 - Diagrama de Actividades](./peliculas-categoria/actividad-peliculas-categoria.svg)
+![CDU02 - Diagrama de Secuencia](./ubicacion-funciones/diagrama_secuencia_cdu01.svg)
 
-![CDU02 - Diagrama de Secuencia](./peliculas-categoria/secuencia-peliculas-categoria.svg)
+![CDU02 - Diagrama de Casos de Uso](./ubicacion-funciones/seleccion_ubicacion_funciones.svg)
 
-![CDU02 - Diagrama Entidad Relación](./peliculas-categoria/er_cdu02.svg)
+![CDU02 - Diagrama Entidad Relación](./ubicacion-funciones/er_cdu01.svg)
 
 ### Desarrollo CDU02
 
 | Código | Caso de uso | Descripción |
 |---|---|---|
-| CDU02 | Visualizar películas por categoría | Consulta la cartelera disponible y la segmenta por categorías de proyección. |
-| CDU02.1 | Visualizar estrenos | Filtra y muestra únicamente las películas clasificadas como estrenos. |
-| CDU02.2 | Visualizar preventas | Presenta películas disponibles para compra anticipada antes de su estreno o función inicial. |
-| CDU02.3 | Visualizar reestrenos | Muestra películas que regresan a cartelera bajo la categoría de reestreno. |
+| CDU02.1 | Ver cines disponibles | Permite elegir una ciudad y consultar los cines activos asociados, mostrando nombre, dirección y disponibilidad de funciones. |
+| CDU02.2 | Ver horarios y funciones | Muestra funciones programadas en el cine seleccionado, agrupadas por película, sala, horario y tipo de proyección. |
+| CDU02.3 | Ver detalle de función | Presenta información completa de una función: película, clasificación, duración, sala, horario y disponibilidad general de asientos. |
 
-## CDU03 - Selección de Asientos
+## CDU03 - Visualización de Películas por Categoría
 
-Este módulo permite definir la cantidad de boletos, seleccionar asientos específicos en el mapa de sala y confirmar la selección para continuar con el flujo de compra.
+Este módulo permite consultar la cartelera y clasificar las películas según el tipo de proyección: estrenos, preventas y reestrenos.
 
 ### Diagramas CDU03
 
-![CDU03 - Diagrama de Casos de Uso](./seleccion-asientos/CDU03-Selecionar-asientos.png)
+![CDU03 - Diagrama de Casos de Uso](./peliculas-categoria/casos-uso-peliculas-categoria.svg)
 
-![CDU03 - Diagrama Entidad Relación](./seleccion-asientos/ER-Selecionar-asiento.png)
+![CDU03 - Diagrama de Actividades](./peliculas-categoria/actividad-peliculas-categoria.svg)
 
-![CDU03 - Diagrama de Actividades](./seleccion-asientos/Actividades-seleccionar-asientos.jpg)
+![CDU03 - Diagrama de Secuencia](./peliculas-categoria/secuencia-peliculas-categoria.svg)
 
-![CDU03 - Diagrama de Secuencia](./seleccion-asientos/Secuencia-selecionar-asientos.jpg)
+![CDU03 - Diagrama Entidad Relación](./peliculas-categoria/er_cdu02.svg)
 
 ### Desarrollo CDU03
 
 | Código | Caso de uso | Descripción |
 |---|---|---|
-| CDU03.1 | Ingresar cantidad de asientos | El usuario define cuántos boletos desea comprar para la función seleccionada. |
-| CDU03.2 | Seleccionar asientos deseados | El usuario elige asientos específicos dentro del mapa interactivo de la sala. |
-| CDU03.3 | Confirmar selección | Confirma los asientos elegidos y envía la solicitud a la cola de validación de reserva. |
+| CDU03 | Visualizar películas por categoría | Consulta la cartelera disponible y la segmenta por categorías de proyección. |
+| CDU03.1 | Visualizar estrenos | Filtra y muestra únicamente las películas clasificadas como estrenos. |
+| CDU03.2 | Visualizar preventas | Presenta películas disponibles para compra anticipada antes de su estreno o función inicial. |
+| CDU03.3 | Visualizar reestrenos | Muestra películas que regresan a cartelera bajo la categoría de reestreno. |
 
-## CDU04 - Compra de Boletos
+## CDU04 - Selección de Asientos
 
-Este módulo gestiona la compra de boletos a partir de asientos previamente seleccionados. Incluye validación de disponibilidad, procesamiento de pago simulado, emisión de boletos y cancelación de compra cuando corresponde.
+Este módulo permite definir la cantidad de boletos, seleccionar asientos específicos en el mapa de sala y confirmar la selección para continuar con el flujo de compra.
 
 ### Diagramas CDU04
 
-![CDU04 - Diagrama de Actividades](./compra-boletos/compra-boletos-act.svg)
+![CDU04 - Diagrama de Casos de Uso](./seleccion-asientos/CDU03-Selecionar-asientos.png)
 
-![CDU04 - Diagrama de Secuencia](./compra-boletos/compra-boletos-sec.svg)
+![CDU04 - Diagrama Entidad Relación](./seleccion-asientos/ER-Selecionar-asiento.png)
 
-![CDU04 - Diagrama Entidad Relación](./compra-boletos/compra-boletos-er.svg)
+![CDU04 - Diagrama de Actividades](./seleccion-asientos/Actividades-seleccionar-asientos.jpg)
 
-![CDU04 - Diagrama de Casos de Uso](./compra-boletos/compra-boletos-cdu.svg)
+![CDU04 - Diagrama de Secuencia](./seleccion-asientos/Secuencia-selecionar-asientos.jpg)
 
 ### Desarrollo CDU04
+
+| Código | Caso de uso | Descripción |
+|---|---|---|
+| CDU04.1 | Ingresar cantidad de asientos | El usuario define cuántos boletos desea comprar para la función seleccionada. |
+| CDU04.2 | Seleccionar asientos deseados | El usuario elige asientos específicos dentro del mapa interactivo de la sala. |
+| CDU04.3 | Confirmar selección | Confirma los asientos elegidos y envía la solicitud a la cola de validación de reserva. |
+
+## CDU05 - Compra de Boletos
+
+Este módulo gestiona la compra de boletos a partir de asientos previamente seleccionados. Incluye validación de disponibilidad, procesamiento de pago simulado, emisión de boletos y cancelación de compra cuando corresponde.
+
+### Diagramas CDU05
+
+![CDU05 - Diagrama de Actividades](./compra-boletos/compra-boletos-act.svg)
+
+![CDU05 - Diagrama de Secuencia](./compra-boletos/compra-boletos-sec.svg)
+
+![CDU05 - Diagrama Entidad Relación](./compra-boletos/compra-boletos-er.svg)
+
+![CDU05 - Diagrama de Casos de Uso](./compra-boletos/compra-boletos-cdu.svg)
+
+### Desarrollo CDU05
 
 | Código | Caso de uso | Descripción |
 |---|---|---|
@@ -221,8 +262,9 @@ Este módulo gestiona la compra de boletos a partir de asientos previamente sele
 | Core | Casos de uso de alto nivel y primera descomposición. |
 | CDU01 | Casos de uso, actividades, secuencia y entidad-relación. |
 | CDU02 | Casos de uso, actividades, secuencia y entidad-relación. |
-| CDU03 | Casos de uso, entidad-relación, actividades y secuencia. |
-| CDU04 | Actividades, secuencia, entidad-relación y casos de uso. |
+| CDU03 | Casos de uso, actividades, secuencia y entidad-relación. |
+| CDU04 | Casos de uso, entidad-relación, actividades y secuencia. |
+| CDU05 | Actividades, secuencia, entidad-relación y casos de uso. |
 
 Cada subcarpeta conserva los archivos editables `.drawio` y sus exportaciones correspondientes para facilitar futuras modificaciones por parte del equipo.
 
