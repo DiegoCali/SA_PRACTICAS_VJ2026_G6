@@ -254,6 +254,8 @@ Este módulo permite definir la cantidad de boletos, seleccionar asientos espec�
 
 ### Diagramas CDU04
 
+> **Nota:** Los siguientes diagramas requieren exportación a formato `.svg` desde los archivos `.drawio` correspondientes.
+
 ![CDU04 - Diagrama de Casos de Uso](./seleccion-asientos/CDU03-Selecionar-asientos.svg)
 
 ![CDU04 - Diagrama Entidad Relación](./seleccion-asientos/ER-Selecionar-asiento.svg)

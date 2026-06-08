@@ -1,35 +1,33 @@
 # Documentación de Caso de Uso Extendido
 
-Esta carpeta corresponde a un caso de uso extendido CDU03 - Seleccion de asientos
+Esta carpeta corresponde a un caso de uso extendido CDU04 - Selección de Asientos
 
 ## Estructura de la carpeta
 
 En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe subir el archivo editable crudo (`.drawio`) y su respectiva versión exportada en vector (`.svg`):
 
+- **Diagramas de Casos de Uso** - `CDU04-Seleccionar-asientos.drawio` / `CDU04-Seleccionar-asientos.svg` *(pendiente exportar)*
+- **Diagramas de Entidad-Relación** - `ER-Seleccionar-asientos.drawio` / `ER-Seleccionar-asientos.svg` *(pendiente exportar)*
+- **Diagramas de Actividades** - `Actividades-seleccionar-asientos.drawio` / `Actividades-seleccionar-asientos.svg` *(pendiente exportar)*
+- **Diagramas de Secuencias** - `Secuencia-seleccionar-asientos.drawio` / `Secuencia-seleccionar-asientos.svg` *(pendiente exportar)*
 
-**Responsable Original:**
-- **Diagramas de Casos de Uso**
-- **Diagramas de Entidad-Relación** (por cada microservicio involucrado)
-- **Diagramas de Actividades** (Flujos de selección y estado)
-- **Diagramas de Secuencias** (Comunicación asíncrona, Message Broker)
+## CDU04 - Selección de Asientos
 
+> **Nota:** Exportar los siguientes diagramas desde `.drawio` a `.svg` usando draw.io (File → Export as → SVG).
 
-## CDU03 - Selección de Asientos
-![Diagrama de Casos de Uso - CDU03 Selección de Asientos](./CDU03-Selecionar-asientos.png)
-
+![Diagrama de Casos de Uso - CDU04 Selección de Asientos](./CDU04-Selecionar-asientos.svg)
 
 ---
 
-
-## Tabla CDU03.1 - Ingresar cantidad de asientos
+## Tabla CDU04.1 - Ingresar cantidad de asientos
 
 | Campo       |       Detalle       |
 |-------------|---------------------|
 | **Nombre** | Ingresar cantidad de asientos |
-| **Codigo** | CDU03.1 |
+| **Codigo** | CDU04.1 |
 | **actores** | Usuario |
 | **Descripcion** | El usuario define cuántos boletos desea comprar para la función seleccionada. |
-| **Precondiciones** | El usuario debe de haber iniciado secion. <br>El usuario está en la pantalla de selección de asientos. |
+| **Precondiciones** | El usuario está en la pantalla de selección de asientos. |
 | **PostCondiciones** | El sistema valida que la cantidad solicitada sea válida. |
 | **Flujo principal** | 1. El usuario escribe el número de asientos.<br>2. El sistema verifica que no exceda los asientos libres.<br>3. El sistema habilita el mapa para elegir esa cantidad exacta. |
 | **Flujo alterno** | **A1 - Cantidad inválida**: El usuario ingresa cero o un número negativo; el sistema muestra error y solicita un número válido.<br>**A2 - Excede disponibilidad**: La cantidad es mayor a los asientos libres; el sistema pide reducir el número. |
@@ -38,12 +36,12 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 ---
 
-## Tabla CDU03.2 - Seleccionar asientos deseados
+## Tabla CDU04.2 - Seleccionar asientos deseados
 
 | Campo       |       Detalle       |
 |-------------|---------------------|
 | **Nombre** | Seleccionar asientos deseados |
-| **Codigo** | CDU03.2 |
+| **Codigo** | CDU04.2 |
 | **actores** | Usuario  |
 | **Descripcion** | El usuario elige los asientos específicos dentro del mapa interactivo de la sala. |
 | **Precondiciones** | El usuario ya ingresó una cantidad válida de asientos. |
@@ -55,12 +53,12 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 
 ---
 
-## Tabla CDU03.3 - Confirmar selección
+## Tabla CDU04.3 - Confirmar selección
 
 | Campo       |       Detalle       |
 |-------------|---------------------|
 | **Nombre** | Confirmar selección |
-| **Codigo** | CDU03.3 |
+| **Codigo** | CDU04.3 |
 | **actores** | Usuario |
 | **Descripcion** | El usuario confirma formalmente los asientos elegidos para continuar con el pago. |
 | **Precondiciones** | El usuario ha seleccionado exactamente la cantidad solicitada de asientos. |
@@ -71,11 +69,13 @@ En esta carpeta se deben incluir los siguientes diagramas. Para cada uno se debe
 | **Reglas de calidad** | RC01: El servicio de confirmación no debe bloquear el hilo principal. |
 
 ## Diagrama Entidad Relacion
-![Diagrama Entidad-Relación - Selección de Asientos](./ER-Selecionar-asiento.png)
 
+![Diagrama Entidad-Relación - Selección de Asientos](./ER-Selecionar-asiento.svg)
 
-## Diagrama de Actividades 
-![Diagrama de Actividades - Selección de Asientos](./Actividades-seleccionar-asientos.jpg)
+## Diagrama de Actividades
+
+![Diagrama de Actividades - Selección de Asientos](./Actividades-seleccionar-asientos.svg)
 
 ## Diagrama de Secuencia
-![Diagrama de Secuencia - Selección de Asientos](./Secuencia-selecionar-asientos.jpg)
+
+![Diagrama de Secuencia - Selección de Asientos](./Secuencia-selecionar-asientos.svg)
