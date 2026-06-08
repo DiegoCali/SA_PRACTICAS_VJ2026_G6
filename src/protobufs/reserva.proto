@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package reserva;
+
+service ReservaService {
+  rpc SeleccionarAsientos (SeleccionarRequest) returns (SeleccionarResponse);
+  rpc ObtenerReserva (ObtenerReservaRequest) returns (ReservaResponse);
+  rpc CancelarReserva (CancelarReservaRequest) returns (CancelarReservaResponse);
+  rpc ObtenerMapa (MapaRequest) returns (MapaResponse);
+}
+
+message SeleccionarRequest {
+  string salaId = 1;
+  string usuarioId = 2;
+  string funcionId = 3;
+  repeated string asientosIds = 4;
+}
+
+message SeleccionarResponse {
+  bool success = 1;
+  string reservaId = 2;
+  string salaId = 3;
+  string usuarioId = 4;
+  string funcionId = 5;
+  repeated string asientos = 6;
+  string expiraEn = 7;
+  string mensaje = 8;
+}
+
+message ObtenerReservaRequest {
+  string reservaId = 1;
+}
+
+message ReservaResponse {
+  string id = 1;
+  string usuarioId = 2;
+  string funcionId = 3;
+  repeated string asientos = 4;
+  string fechaCreacion = 5;
+  string fechaExpiracion = 6;
+  string estado = 7;
+}
+
+message CancelarReservaRequest {
+  string reservaId = 1;
+}
+
+message CancelarReservaResponse {
+  bool success = 1;
+  string reservaId = 2;
+  string mensaje = 3;
+}
+
+message MapaRequest {
+  string salaId = 1;
+  string funcionId = 2;
+}
+
+message MapaResponse {
+  string salaId = 1;
+  string funcionId = 2;
+  repeated string asientosReservados = 3;
+  string mensaje = 4;
+}

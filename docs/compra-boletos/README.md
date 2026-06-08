@@ -28,6 +28,7 @@
 El usuario inicia el proceso de compra de boletos seleccionando los asientos deseados y proporcionando sus datos de facturación para obtener los boletos de su función. Este es el flujo orquestador central.
 
 **Precondiciones:**  
+- El usuario debe estar autenticado en el sistema.
 - El usuario debe haber seleccionado previamente los asientos.
 - El usuario debe proporcionar los datos de facturación en un formulario (NIT, Nombre Cliente, Dirección).
 
