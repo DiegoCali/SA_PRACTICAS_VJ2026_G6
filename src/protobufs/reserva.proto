@@ -59,6 +59,6 @@ message MapaRequest {
 message MapaResponse {
   string salaId = 1;
   string funcionId = 2;
-  repeated string asientosReservados = 3;
+  repeated string asientos_reservados = 3;
   string mensaje = 4;
 }

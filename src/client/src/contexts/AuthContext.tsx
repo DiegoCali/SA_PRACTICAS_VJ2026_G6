@@ -1,8 +1,10 @@
 import * as React from "react"
 import type { User } from "@/types/cinema"
+import { getProfile } from "@/services/api"
 
 const TOKEN_KEY = "filmstars-token"
-const API_URL = "http://localhost:3000"
+const API_URL =
+  import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 
 interface AuthContextState {
   user: Omit<User, "passwordHash"> | null
@@ -50,12 +52,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!token) return null
       const payload = parseToken(token)
       if (payload) {
-        // Map backend 'nombre' to frontend 'name'
         return { id: payload.id.toString(), name: payload.nombre, email: payload.email || '' }
       }
       return null
     }
   )
+
+  React.useEffect(() => {
+    const token = localStorage.getItem(TOKEN_KEY)
+    if (!token) return
+    getProfile(token)
+      .then((profile) => {
+        setUser({ id: profile.id.toString(), name: profile.nombre, email: profile.email })
+      })
+      .catch(() => {
+        const payload = parseToken(token)
+        if (payload) {
+          setUser({ id: payload.id.toString(), name: payload.nombre, email: payload.email || '' })
+        }
+      })
+  }, [])
 
   const login = React.useCallback(
     async (

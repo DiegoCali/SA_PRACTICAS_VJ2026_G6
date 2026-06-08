@@ -1,6 +1,7 @@
 import * as React from "react"
-import type { Showtime, Ticket } from "@/types/cinema"
-import { getRoomById } from "@/data/rooms"
+import type { Showtime } from "@/types/cinema"
+import type { ApiRealizarCompraResponse } from "@/services/api"
+import { seleccionarAsientos } from "@/services/api"
 
 const SESSION_KEY = "filmstars-booking"
 
@@ -13,12 +14,17 @@ interface BookingMeta {
 interface BookingContextState {
   selectedShowtime: Showtime | null
   selectedSeats: string[]
+  reservaId: string | null
+  compraResult: ApiRealizarCompraResponse | null
+  bookingMeta: BookingMeta | null
   setShowtime: (showtime: Showtime, meta?: BookingMeta) => void
   toggleSeat: (seatId: string) => void
+  setSelectedSeats: (seats: string[]) => void
   clearBooking: () => void
   totalPrice: number
   maxSeats: number
-  generateTicket: (userId: string, userEmail: string) => Ticket
+  createReservation: (token: string) => Promise<string>
+  setCompraResult: (data: ApiRealizarCompraResponse) => void
 }
 
 const BookingContext = React.createContext<BookingContextState | undefined>(
@@ -26,11 +32,13 @@ const BookingContext = React.createContext<BookingContextState | undefined>(
 )
 
 const MAX_SEATS = 8
+const PRICE_PER_SEAT = 55
 
 function loadSession(): {
   showtime: Showtime | null
   seats: string[]
   meta: BookingMeta | null
+  reservaId: string | null
 } {
   try {
     const stored = sessionStorage.getItem(SESSION_KEY)
@@ -38,7 +46,7 @@ function loadSession(): {
   } catch {
     /* empty */
   }
-  return { showtime: null, seats: [], meta: null }
+  return { showtime: null, seats: [], meta: null, reservaId: null }
 }
 
 export function BookingProvider({ children }: { children: React.ReactNode }) {
@@ -51,6 +59,11 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [bookingMeta, setBookingMeta] = React.useState<BookingMeta | null>(
     initial.meta,
   )
+  const [reservaId, setReservaId] = React.useState<string | null>(
+    initial.reservaId,
+  )
+  const [compraResult, setCompraResult] =
+    React.useState<ApiRealizarCompraResponse | null>(null)
 
   React.useEffect(() => {
     sessionStorage.setItem(
@@ -59,14 +72,17 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         showtime: selectedShowtime,
         seats: selectedSeats,
         meta: bookingMeta,
+        reservaId,
       }),
     )
-  }, [selectedShowtime, selectedSeats, bookingMeta])
+  }, [selectedShowtime, selectedSeats, bookingMeta, reservaId])
 
   const setShowtime = React.useCallback(
     (showtime: Showtime, meta?: BookingMeta) => {
       setSelectedShowtime(showtime)
       setSelectedSeats([])
+      setReservaId(null)
+      setCompraResult(null)
       setBookingMeta(meta ?? null)
     },
     [],
@@ -83,58 +99,64 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const clearBooking = React.useCallback(() => {
     setSelectedShowtime(null)
     setSelectedSeats([])
+    setReservaId(null)
+    setCompraResult(null)
     setBookingMeta(null)
     sessionStorage.removeItem(SESSION_KEY)
   }, [])
 
-  const totalPrice = React.useMemo(
-    () =>
-      selectedShowtime ? selectedShowtime.price * selectedSeats.length : 0,
+  const createReservation = React.useCallback(
+    async (token: string): Promise<string> => {
+      if (!selectedShowtime || selectedSeats.length === 0) {
+        throw new Error("No hay función o asientos seleccionados")
+      }
+      const response = await seleccionarAsientos(
+        {
+          salaId: String(selectedShowtime.roomId),
+          usuarioId: "0",
+          funcionId: String(selectedShowtime.id),
+          asientosIds: selectedSeats,
+        },
+        token,
+      )
+      setReservaId(response.reservaId)
+      return response.reservaId
+    },
     [selectedShowtime, selectedSeats],
   )
 
-  const generateTicket = React.useCallback(
-    (userId: string, userEmail: string): Ticket => {
-      if (!selectedShowtime) throw new Error("No showtime selected")
-      const room = getRoomById(selectedShowtime.roomId)
-      return {
-        id: crypto.randomUUID(),
-        userId,
-        userEmail,
-        movieTitle: bookingMeta?.movieTitle ?? "Película",
-        cinemaName: bookingMeta?.cinemaName ?? "Cine",
-        roomName: bookingMeta?.salaName ?? room?.name ?? "Sala",
-        date: selectedShowtime.date,
-        time: selectedShowtime.time,
-        format: selectedShowtime.format,
-        seats: [...selectedSeats],
-        totalPrice,
-        purchasedAt: new Date().toISOString(),
-        code: Math.random().toString(36).substring(2, 10).toUpperCase(),
-      }
-    },
-    [selectedShowtime, selectedSeats, totalPrice, bookingMeta],
+  const totalPrice = React.useMemo(
+    () => PRICE_PER_SEAT * selectedSeats.length,
+    [selectedSeats],
   )
 
   const value = React.useMemo(
     () => ({
       selectedShowtime,
       selectedSeats,
+      reservaId,
+      compraResult,
+      bookingMeta,
       setShowtime,
       toggleSeat,
+      setSelectedSeats,
       clearBooking,
       totalPrice,
       maxSeats: MAX_SEATS,
-      generateTicket,
+      createReservation,
+      setCompraResult,
     }),
     [
       selectedShowtime,
       selectedSeats,
+      reservaId,
+      compraResult,
+      bookingMeta,
       setShowtime,
       toggleSeat,
       clearBooking,
       totalPrice,
-      generateTicket,
+      createReservation,
     ],
   )
 

@@ -7,11 +7,8 @@ import { Separator } from "@/components/ui/separator"
 import { Lock } from "lucide-react"
 import { useBooking } from "@/contexts/BookingContext"
 import { useAuth } from "@/contexts/AuthContext"
-import { ALL_MOVIES } from "@/data/movies"
-import { CINEMAS } from "@/data/cinemas"
-import { getRoomById } from "@/data/rooms"
-
-const TICKETS_KEY = "filmstars-tickets"
+import { ROOMS } from "@/data/rooms"
+import { realizarCompra } from "@/services/api"
 
 export default function CheckoutPage() {
   const navigate = useNavigate()
@@ -19,25 +16,22 @@ export default function CheckoutPage() {
     selectedShowtime,
     selectedSeats,
     totalPrice,
-    generateTicket,
+    reservaId,
+    bookingMeta,
     clearBooking,
+    setCompraResult,
   } = useBooking()
   const { user } = useAuth()
 
-  const [cardName, setCardName] = React.useState("")
-  const [cardNumber, setCardNumber] = React.useState("")
-  const [expiry, setExpiry] = React.useState("")
-  const [cvv, setCvv] = React.useState("")
+  const [nit, setNit] = React.useState("CF")
+  const [nombreCliente, setNombreCliente] = React.useState("")
+  const [direccion, setDireccion] = React.useState("")
   const [loading, setLoading] = React.useState(false)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
 
-  const movie = selectedShowtime
-    ? ALL_MOVIES.find((m) => m.id === selectedShowtime.movieId)
+  const room = selectedShowtime
+    ? ROOMS.find((r) => r.id === selectedShowtime.roomId)
     : null
-  const cinema = selectedShowtime
-    ? CINEMAS.find((c) => c.id === selectedShowtime.cinemaId)
-    : null
-  const room = selectedShowtime ? getRoomById(selectedShowtime.roomId) : null
 
   if (!selectedShowtime || selectedSeats.length === 0) {
     return (
@@ -50,27 +44,11 @@ export default function CheckoutPage() {
     )
   }
 
-  function formatCardNumber(value: string) {
-    return value
-      .replace(/\D/g, "")
-      .slice(0, 16)
-      .replace(/(.{4})/g, "$1 ")
-      .trim()
-  }
-
-  function formatExpiry(value: string) {
-    const clean = value.replace(/\D/g, "").slice(0, 4)
-    if (clean.length >= 3) return clean.slice(0, 2) + "/" + clean.slice(2)
-    return clean
-  }
-
   function validate() {
     const e: Record<string, string> = {}
-    if (!cardName.trim()) e.cardName = "Requerido"
-    if (cardNumber.replace(/\s/g, "").length !== 16)
-      e.cardNumber = "Número inválido (16 dígitos)"
-    if (!/^\d{2}\/\d{2}$/.test(expiry)) e.expiry = "Formato MM/AA"
-    if (!/^\d{3,4}$/.test(cvv)) e.cvv = "CVV inválido"
+    if (!nit.trim()) e.nit = "Requerido"
+    if (!nombreCliente.trim()) e.nombreCliente = "Requerido"
+    if (!direccion.trim()) e.direccion = "Requerida"
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -78,21 +56,37 @@ export default function CheckoutPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!validate()) return
+    if (!reservaId || !user || !selectedShowtime) return
     setLoading(true)
-    // Simulate payment processing
-    await new Promise((r) => setTimeout(r, 1500))
-    const ticket = generateTicket(user!.id, user!.email)
-    // Persist ticket
     try {
-      const stored = localStorage.getItem(TICKETS_KEY)
-      const tickets = stored ? JSON.parse(stored) : []
-      localStorage.setItem(TICKETS_KEY, JSON.stringify([...tickets, ticket]))
-    } catch {
-      /* empty */
+      // Simulate payment processing
+      await new Promise((r) => setTimeout(r, 1500))
+
+      const token = localStorage.getItem("filmstars-token") ?? ""
+      const result = await realizarCompra(
+        {
+          nitCliente: nit,
+          nombreCliente: nombreCliente,
+          direccion: direccion,
+          reservaId,
+          funcionId: String(selectedShowtime.id),
+          salaId: String(selectedShowtime.roomId),
+          asientosIds: selectedSeats,
+        },
+        token,
+      )
+
+      setCompraResult(result)
+      clearBooking()
+      navigate("/confirmacion", { state: { compra: result, bookingMeta } })
+    } catch (err) {
+      setErrors({
+        submit:
+          err instanceof Error ? err.message : "Error al procesar la compra",
+      })
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
-    clearBooking()
-    navigate("/confirmacion", { state: { ticket } })
   }
 
   return (
@@ -108,13 +102,18 @@ export default function CheckoutPage() {
             <h2 className="mb-3 text-sm font-semibold text-foreground">
               Resumen del pedido
             </h2>
-            <p className="font-medium text-foreground">{movie?.title}</p>
-            <p className="text-sm text-muted-foreground">{cinema?.name}</p>
+            <p className="font-medium text-foreground">
+              {bookingMeta?.movieTitle ?? `Función #${selectedShowtime.id}`}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {bookingMeta?.cinemaName ?? ""}
+            </p>
             <p className="text-sm text-muted-foreground">
               {selectedShowtime.date} · {selectedShowtime.time}
             </p>
             <p className="text-sm text-muted-foreground">
-              {room?.name} · {selectedShowtime.format}
+              {room?.name ?? bookingMeta?.salaName ?? ""} ·{" "}
+              {selectedShowtime.format}
             </p>
             <Separator className="my-3" />
             <div className="mb-1 flex flex-wrap gap-1">
@@ -149,91 +148,80 @@ export default function CheckoutPage() {
             className="space-y-4 rounded-2xl border border-border bg-card p-6"
           >
             <h2 className="text-base font-semibold text-foreground">
-              Datos de pago
+              Datos de facturación
             </h2>
 
             <div>
               <label className="mb-1.5 block text-sm font-medium text-foreground">
-                Nombre en tarjeta
+                Nombre completo
               </label>
               <Input
-                placeholder="Como aparece en la tarjeta"
-                value={cardName}
-                onChange={(e) => setCardName(e.target.value)}
+                placeholder="Tu nombre"
+                value={nombreCliente}
+                onChange={(e) => setNombreCliente(e.target.value)}
               />
-              {errors.cardName && (
+              {errors.nombreCliente && (
                 <p className="mt-1 text-xs text-destructive">
-                  {errors.cardName}
+                  {errors.nombreCliente}
                 </p>
               )}
             </div>
 
             <div>
               <label className="mb-1.5 block text-sm font-medium text-foreground">
-                Número de tarjeta
+                NIT
               </label>
               <Input
-                placeholder="0000 0000 0000 0000"
-                value={cardNumber}
-                onChange={(e) =>
-                  setCardNumber(formatCardNumber(e.target.value))
-                }
-                inputMode="numeric"
+                placeholder="CF"
+                value={nit}
+                onChange={(e) => setNit(e.target.value)}
               />
-              {errors.cardNumber && (
+              {errors.nit && (
                 <p className="mt-1 text-xs text-destructive">
-                  {errors.cardNumber}
+                  {errors.nit}
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  Vencimiento
-                </label>
-                <Input
-                  placeholder="MM/AA"
-                  value={expiry}
-                  onChange={(e) => setExpiry(formatExpiry(e.target.value))}
-                  inputMode="numeric"
-                />
-                {errors.expiry && (
-                  <p className="mt-1 text-xs text-destructive">
-                    {errors.expiry}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  CVV
-                </label>
-                <Input
-                  placeholder="123"
-                  value={cvv}
-                  onChange={(e) =>
-                    setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))
-                  }
-                  inputMode="numeric"
-                />
-                {errors.cvv && (
-                  <p className="mt-1 text-xs text-destructive">{errors.cvv}</p>
-                )}
-              </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-foreground">
+                Dirección
+              </label>
+              <Input
+                placeholder="Tu dirección"
+                value={direccion}
+                onChange={(e) => setDireccion(e.target.value)}
+              />
+              {errors.direccion && (
+                <p className="mt-1 text-xs text-destructive">
+                  {errors.direccion}
+                </p>
+              )}
             </div>
+
+            <Separator />
+
+            <p className="text-xs text-muted-foreground">
+              Pago simulado — no se realizará ningún cargo real
+            </p>
+
+            {errors.submit && (
+              <p className="text-sm text-destructive">{errors.submit}</p>
+            )}
 
             <Button
               type="submit"
               className="w-full"
               size="lg"
-              disabled={loading}
+              disabled={loading || !reservaId}
             >
-              {loading ? "Procesando pago..." : `Pagar Q${totalPrice}`}
+              {loading
+                ? "Procesando..."
+                : `Confirmar compra Q${totalPrice}`}
             </Button>
 
             <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-              <Lock className="h-3 w-3" /> Pago simulado — no se realizará
-              ningún cargo real
+              <Lock className="h-3 w-3" /> Pago simulado
             </p>
           </form>
         </motion.div>

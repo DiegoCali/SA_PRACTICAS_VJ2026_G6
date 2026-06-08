@@ -4,15 +4,26 @@ import { CheckCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/contexts/AuthContext"
-import type { Ticket } from "@/types/cinema"
+import type { ApiRealizarCompraResponse } from "@/services/api"
+
+interface ConfirmationState {
+  compra: ApiRealizarCompraResponse
+  bookingMeta?: {
+    movieTitle: string
+    cinemaName: string
+    salaName: string
+  } | null
+}
 
 export default function ConfirmationPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const ticket = location.state?.ticket as Ticket | undefined
+  const state = location.state as ConfirmationState | null
+  const compra = state?.compra
+  const bookingMeta = state?.bookingMeta
 
-  if (!ticket) {
+  if (!compra || !compra.success) {
     return (
       <div className="py-20 text-center text-muted-foreground">
         No hay boleto para mostrar.{" "}
@@ -22,6 +33,11 @@ export default function ConfirmationPage() {
       </div>
     )
   }
+
+  const codigoVerificacion = compra.boletos
+    .map((b) => b.codigoQR)
+    .join("")
+    .slice(0, 8)
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background px-4 py-8">
@@ -45,7 +61,7 @@ export default function ConfirmationPage() {
             ¡Compra Exitosa!
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tu boleto fue enviado a{" "}
+            Compra #{compra.compraId} — tu boleto fue enviado a{" "}
             <span className="font-medium text-foreground">{user?.email}</span>
           </p>
         </div>
@@ -58,7 +74,7 @@ export default function ConfirmationPage() {
               FilmStars · Boleto Digital
             </p>
             <p className="text-xl font-bold text-primary-foreground">
-              {ticket.movieTitle}
+              {bookingMeta?.movieTitle ?? `Función #${compra.compraId}`}
             </p>
           </div>
 
@@ -68,29 +84,25 @@ export default function ConfirmationPage() {
               <div>
                 <p className="text-xs text-muted-foreground">Cine</p>
                 <p className="font-medium text-foreground">
-                  {ticket.cinemaName}
+                  {bookingMeta?.cinemaName ?? "—"}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Sala</p>
-                <p className="font-medium text-foreground">{ticket.roomName}</p>
+                <p className="font-medium text-foreground">
+                  {bookingMeta?.salaName ?? "—"}
+                </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Fecha</p>
-                <p className="font-medium text-foreground">{ticket.date}</p>
+                <p className="text-xs text-muted-foreground">Compra</p>
+                <p className="font-medium text-foreground">
+                  #{compra.compraId}
+                </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Hora</p>
-                <p className="font-medium text-foreground">{ticket.time}</p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Formato</p>
-                <p className="font-medium text-foreground">{ticket.format}</p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Total</p>
-                <p className="font-bold text-foreground">
-                  Q{ticket.totalPrice}
+                <p className="text-xs text-muted-foreground">Boletos</p>
+                <p className="font-medium text-foreground">
+                  {compra.boletos.length}
                 </p>
               </div>
             </div>
@@ -100,12 +112,12 @@ export default function ConfirmationPage() {
             <div>
               <p className="mb-1 text-xs text-muted-foreground">Asientos</p>
               <div className="flex flex-wrap gap-1">
-                {ticket.seats.map((s) => (
+                {compra.boletos.map((boleto) => (
                   <span
-                    key={s}
+                    key={boleto.id}
                     className="rounded bg-orange-500/15 px-2.5 py-0.5 text-sm font-semibold text-orange-600 dark:text-orange-400"
                   >
-                    {s}
+                    Asiento #{boleto.idAsiento}
                   </span>
                 ))}
               </div>
@@ -113,24 +125,21 @@ export default function ConfirmationPage() {
 
             <Separator />
 
-            {/* QR Code (simulated) */}
+            {/* QR code from server */}
             <div className="flex flex-col items-center py-2">
-              <div className="mb-2 grid grid-cols-8 gap-0.5">
-                {Array.from({ length: 64 }, (_, i) => (
-                  <div
-                    key={i}
-                    className={`h-3 w-3 rounded-sm ${
-                      ticket.code.charCodeAt(i % ticket.code.length) % 3 ===
-                        0 ||
-                      [0, 7, 56, 63, 1, 6, 8, 14, 48, 54, 57, 62].includes(i)
-                        ? "bg-foreground"
-                        : "bg-transparent"
-                    }`}
-                  />
-                ))}
-              </div>
+              {compra.boletos.map((boleto) => (
+                <div key={boleto.id} className="mb-2 text-center">
+                  <p className="text-xs text-muted-foreground mb-1">
+                    Boleto #{boleto.id} — QR
+                  </p>
+                  <p className="font-mono text-sm tracking-widest text-foreground break-all">
+                    {boleto.codigoQR}
+                  </p>
+                </div>
+              ))}
+              <Separator className="my-2" />
               <p className="font-mono text-lg font-bold tracking-widest text-foreground">
-                {ticket.code}
+                {codigoVerificacion}
               </p>
               <p className="text-xs text-muted-foreground">
                 Código de verificación
