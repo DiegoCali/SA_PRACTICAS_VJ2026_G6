@@ -12,6 +12,10 @@ import RegisterPage from "@/pages/RegisterPage"
 import ProfilePage from "@/pages/ProfilePage"
 import AccessDeniedPage from "@/pages/AccessDeniedPage"
 import ErrorPage from "@/pages/ErrorPage"
+import AdminLayout from "@/components/admin/AdminLayout"
+import AdminOverviewPage from "@/pages/admin/AdminOverviewPage"
+import AdminCinemasPage from "@/pages/admin/AdminCinemasPage"
+import AdminShowtimesPage from "@/pages/admin/AdminShowtimesPage"
 
 export const appRouter = createBrowserRouter([
   {
@@ -34,6 +38,15 @@ export const appRouter = createBrowserRouter([
           { path: "perfil", element: <ProfilePage /> },
         ],
       },
+    ],
+  },
+  {
+    path: "/admin",
+    element: <AdminLayout />,
+    children: [
+      { index: true, element: <AdminOverviewPage /> },
+      { path: "cines", element: <AdminCinemasPage /> },
+      { path: "funciones", element: <AdminShowtimesPage /> },
     ],
   },
 ])
