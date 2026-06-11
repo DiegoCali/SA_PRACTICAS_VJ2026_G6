@@ -30,8 +30,7 @@ import {
 } from "@/components/ui/dialog"
 import ConfirmDialog from "@/components/ui/confirm-dialog"
 import SeatMapPreview from "@/components/admin/SeatMapPreview"
-import { CITIES } from "@/data/cinemas"
-import type { Cinema, Room } from "@/types/cinema"
+import type { Cinema, Room, City } from "@/types/cinema"
 import {
   getAllCinesAdmin,
   createCineAdmin,
@@ -41,6 +40,7 @@ import {
   createSalaAdmin,
   updateSalaAdmin,
   deleteSalaAdmin,
+  getCiudades,
 } from "@/services/api"
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
@@ -73,6 +73,7 @@ function mapApiSalaToRoom(apiSala: any): Room {
 }
 
 export default function AdminCinemasPage() {
+  const [cities, setCities] = React.useState<City[]>([])
   const [cinemas, setCinemas] = React.useState<Cinema[]>([])
   const [rooms, setRooms] = React.useState<Room[]>([])
   const [selectedCinemaId, setSelectedCinemaId] = React.useState<number>(0)
@@ -87,14 +88,17 @@ export default function AdminCinemasPage() {
     async function loadData() {
       try {
         const token = localStorage.getItem("filmstars-token") ?? ""
-        const [cinesRes, salasRes] = await Promise.all([
+        const [ciudadesRes, cinesRes, salasRes] = await Promise.all([
+          getCiudades(),
           getAllCinesAdmin(token),
           getAllSalasAdmin(token),
         ])
         
+        const mappedCities = ciudadesRes.map(c => ({ id: c.id, name: c.nombre }))
         const mappedCines = (cinesRes.cines || []).map(mapApiCineToCinema)
         const mappedSalas = (salasRes.salas || []).map(mapApiSalaToRoom)
         
+        setCities(mappedCities)
         setCinemas(mappedCines)
         setRooms(mappedSalas)
         if (mappedCines.length > 0) {
@@ -114,7 +118,7 @@ export default function AdminCinemasPage() {
   )
   const [cinemaForm, setCinemaForm] = React.useState({
     name: "",
-    cityId: CITIES[0]?.id ?? 1,
+cityId: cities[0]?.id ?? 1,
     address: "",
   })
 
@@ -131,12 +135,12 @@ export default function AdminCinemasPage() {
   const cinemaRooms = rooms.filter((r) => r.cinemaId === selectedCinemaId)
 
   function cityName(cityId: number) {
-    return CITIES.find((c) => c.id === cityId)?.name ?? "—"
+    return cities.find((c) => c.id === cityId)?.name ?? "—"
   }
 
   function openNewCinema() {
     setEditingCinemaId(null)
-    setCinemaForm({ name: "", cityId: CITIES[0]?.id ?? 1, address: "" })
+    setCinemaForm({ name: "", cityId: cities[0]?.id ?? 1, address: "" })
     setShowCinemaForm(true)
   }
 
@@ -204,8 +208,8 @@ export default function AdminCinemasPage() {
   async function handleSubmitRoom(e: React.FormEvent) {
     e.preventDefault()
     if (!roomForm.name.trim() || !selectedCinema) return
-    const rowCount = Math.min(Math.max(1, roomForm.rowCount), 26)
-    const perRow = Math.min(Math.max(1, roomForm.seatsPerRow), 30)
+    const rowCount = Math.min(Math.max(1, roomForm.rowCount), 15)
+    const perRow = Math.min(Math.max(1, roomForm.seatsPerRow), 15)
     const capacidad = rowCount * perRow
 
     const data = {
@@ -326,7 +330,7 @@ export default function AdminCinemasPage() {
                     }
                     className="h-9 w-full appearance-none rounded-2xl border border-transparent bg-input/50 pr-9 pl-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 [&>option]:bg-popover [&>option]:text-popover-foreground"
                   >
-                    {CITIES.map((c) => (
+                    {cities.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>

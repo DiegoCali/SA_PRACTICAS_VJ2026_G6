@@ -1,4 +1,4 @@
-import { AdminService } from '../../../src/admin/admin.service';
+import { AdminService } from '../../../src/admin/services/admin.service';
 
 describe('AdminService', () => {
   let service: AdminService;

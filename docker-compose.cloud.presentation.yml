@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG:-latest}
+    container_name: api-gateway
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      PORT: 3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      UBICACION_FUNCIONES_SERVICE_HOST: ${BUSINESS_VM_HOST}
+      UBICACION_FUNCIONES_SERVICE_GRPC_PORT: 50051
+      PELICULAS_CATEGORIA_SERVICE_HOST: ${BUSINESS_VM_HOST}
+      PELICULAS_CATEGORIA_SERVICE_GRPC_PORT: 50053
+      AUTH_SERVICE_HOST: ${BUSINESS_VM_HOST}
+      AUTH_SERVICE_GRPC_PORT: 50052
+      COMPRA_BOLETOS_SERVICE_HOST: ${BUSINESS_VM_HOST}
+      COMPRA_BOLETOS_SERVICE_GRPC_PORT: 50054
+      SELECCION_ASIENTOS_HOST: ${BUSINESS_VM_HOST}
+      SELECCION_ASIENTOS_GRPC_PORT: 50055
+      ADMIN_SERVICE_URL: ${BUSINESS_VM_HOST}:50056
+    restart: unless-stopped
+
+  client:
+    image: ${DOCKER_USERNAME}/filmstars-client:${IMAGE_TAG:-latest}
+    container_name: filmstars-client
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
