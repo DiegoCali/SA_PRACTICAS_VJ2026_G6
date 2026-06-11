@@ -5,3 +5,7 @@ node_modules/
 src/seleccion-asientos/frontend
 .agents/
 skills-lock.json
+.env
+test-reports/
+
+*.bkp

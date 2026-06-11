@@ -1,0 +1,137 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: filmstars-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  auth-service:
+    image: ${DOCKER_USERNAME}/filmstars-auth-service:${IMAGE_TAG:-latest}
+    container_name: auth-service
+    ports:
+      - "50052:50052"
+    env_file:
+      - .env
+    environment:
+      HTTP_PORT: 3002
+      DB_HOST: ${DATA_VM_HOST}
+      DB_PORT: 5434
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: filmstars_auth_db
+      JWT_SECRET: ${JWT_SECRET}
+    restart: unless-stopped
+
+  peliculas-categoria-service:
+    image: ${DOCKER_USERNAME}/filmstars-peliculas-categoria-service:${IMAGE_TAG:-latest}
+    container_name: peliculas-categoria-service
+    ports:
+      - "50053:50053"
+    env_file:
+      - .env
+    environment:
+      HTTP_PORT: 3002
+      GRPC_HOST: 0.0.0.0
+      GRPC_PORT: 50053
+      DB_HOST: ${DATA_VM_HOST}
+      DB_PORT: 5433
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: peliculas_categoria_db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ubicacion-funciones-service:
+    image: ${DOCKER_USERNAME}/filmstars-ubicacion-funciones-service:${IMAGE_TAG:-latest}
+    container_name: ubicacion-funciones-service
+    ports:
+      - "50051:50051"
+    env_file:
+      - .env
+    environment:
+      HTTP_PORT: 3001
+      GRPC_HOST: 0.0.0.0
+      GRPC_PORT: 50051
+      PELICULAS_CATEGORIA_SERVICE_HOST: peliculas-categoria-service
+      PELICULAS_CATEGORIA_SERVICE_GRPC_PORT: 50053
+      DB_HOST: ${DATA_VM_HOST}
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ubicacion_funciones_db
+    depends_on:
+      - peliculas-categoria-service
+    restart: unless-stopped
+
+  compra-boletos-service:
+    image: ${DOCKER_USERNAME}/filmstars-compra-boletos-service:${IMAGE_TAG:-latest}
+    container_name: compra-boletos-service
+    ports:
+      - "50054:50054"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: ${DATA_VM_HOST}
+      DB_PORT: 5435
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: compra_boletos_db
+      GRPC_PORT: 50054
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  seleccion-asientos-service:
+    image: ${DOCKER_USERNAME}/filmstars-seleccion-asientos-service:${IMAGE_TAG:-latest}
+    container_name: seleccion-asientos-service
+    ports:
+      - "50055:50055"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: ${DATA_VM_HOST}
+      DB_PORT: 5436
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: seleccion_asientos_db
+      HTTP_PORT: 3001
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      GRPC_PORT: 50055
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  admin-service:
+    image: ${DOCKER_USERNAME}/filmstars-admin-service:${IMAGE_TAG:-latest}
+    container_name: admin-service
+    ports:
+      - "50056:50056"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: ${DATA_VM_HOST}
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ubicacion_funciones_db
+      GRPC_HOST: 0.0.0.0
+      GRPC_PORT: 50056
+    restart: unless-stopped
