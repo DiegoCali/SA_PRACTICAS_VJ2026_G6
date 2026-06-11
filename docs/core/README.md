@@ -23,7 +23,8 @@ Este diagrama presenta la visión general de los casos de uso principales del co
 
 ### Diagrama de Casos de Uso de Primera Descomposición
 
-Este diagrama detalla la primera descomposición de los casos de uso del core, mostrando con mayor granularidad los flujos relacionados con selección de ciudad, consulta de cartelera, selección de función, selección de asientos y compra de boletos.
+Este diagrama detalla la primera descomposición de los casos de uso del core, mostrando con mayor granularidad los flujos relacionados con selección de ciudad, consulta de cartelera, selección de función, selección de asientos, compra de boletos.
+Ademas tambien se incluyen los modulos de administración como la gestion de cines y salas; y la gestion de horarios y funciones.
 
 ![Diagrama de Casos de Uso de Primera Descomposición](./CDU_PrimeraDescomposicion.svg)
 

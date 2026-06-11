@@ -40,40 +40,35 @@ Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administr
 
 ### Tabla CDU06.1 - Gestión de Cines
 
+
 | Campo | Detalle |
 |-------|---------|
 | **Nombre** | Gestión de Cines |
-| **Código** | CDU03.1 |
+| **Código** | CDU06.1 |
 | **Actores** | Administrador |
-| **Descripción** | El administrador puede realizar operaciones CRUD (Crear, Leer, Actualizar, Eliminar) sobre los cines del sistema. La eliminación de un cine elimina en cascada sus salas y funciones. |
-| **Precondiciones** | El usuario está autenticado con rol 'admin'. El token JWT es válido. |
-| **PostCondiciones** | Dependiendo de la operación:<br>- **Listar**: Muestra todos los cines existentes.<br>- **Crear**: Nuevo cine registrado en la BD.<br>- **Actualizar**: Cine modificado.<br>- **Eliminar**: Cine eliminado junto con sus salas y funciones. |
-| **Flujo principal - Listar** | 1. El administrador accede a "Gestión de Cines".<br>2. El frontend llama a `GetAllCines` vía gRPC.<br>3. El AdminService ejecuta `cineRepository.find()`.<br>4. Se muestra la lista de cines. |
-| **Flujo principal - Crear** | 1. El administrador ingresa nombre, dirección y ciudad_id.<br>2. El frontend llama a `CreateCine` vía gRPC.<br>3. El AdminService ejecuta `cineRepository.create()` y `save()`.<br>4. Se retorna el cine creado. |
-| **Flujo principal - Actualizar** | 1. El administrador selecciona un cine y modifica campos.<br>2. El frontend llama a `UpdateCine` vía gRPC.<br>3. El AdminService ejecuta `cineRepository.update()` y `findOneBy()`.<br>4. Se retorna el cine actualizado. |
-| **Flujo principal - Eliminar** | 1. El administrador confirma eliminación.<br>2. El frontend llama a `DeleteCine` vía gRPC.<br>3. El AdminService busca salas del cine.<br>4. Elimina funciones de esas salas.<br>5. Elimina las salas.<br>6. Elimina el cine.<br>7. Retorna mensaje de éxito. |
-| **Flujo alterno** | **A1 - Cine no encontrado**: En actualizar/eliminar, si `result.affected` es 0, retorna error "Cine no encontrado". |
-| **Reglas de negocio** | RN01: El nombre, dirección y ciudad_id se guardan tal como se reciben.<br>RN02: Al eliminar un cine, se eliminan sus salas y funciones asociadas.<br>RN03: El campo `activo` tiene valor por defecto `true`. |
-| **Reglas de calidad** | RC01: Todas las operaciones requieren token JWT con rol 'admin'.<br>RC02: La eliminación en cascada se maneja en el servicio, no en la BD. |
+| **Descripción** | El administrador visualiza la lista de cines registrados, puede crear nuevos cines, modificar los datos de un cine existente o eliminar un cine (lo que también elimina todas sus salas y funciones asociadas). |
+| **Precondiciones** | El administrador está autenticado en el sistema con rol 'admin'. |
+| **PostCondiciones** | Dependiendo de la acción realizada, la lista de cines se actualiza reflejando los cambios en la base de datos. |
+| **Flujo principal** | 1. El administrador accede al apartado "Gestión de Cines y Salas".<br>2. El sistema muestra la lista de cines existentes.<br>3. El administrador selecciona una de las siguientes opciones:<br>&nbsp;&nbsp;&nbsp;&nbsp;**A. Crear un nuevo cine**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Completa el formulario con nombre, dirección y ciudad.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Confirma la creación.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema agrega el nuevo cine a la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;**B. Modificar un cine existente**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Selecciona un cine de la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema carga sus datos en el formulario.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El administrador edita los campos deseados.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Confirma los cambios.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema actualiza la información del cine.<br>&nbsp;&nbsp;&nbsp;&nbsp;**C. Eliminar un cine**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Selecciona un cine de la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema solicita confirmación (advirtiendo que se eliminarán también sus salas y funciones).<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El administrador confirma la eliminación.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema elimina el cine y todo su contenido asociado. |
+| **Flujo alterno** | **A1 - Cancelar eliminación**: El administrador cancela el diálogo de confirmación y el cine no se elimina.<br>**A2 - Cancelar creación/modificación**: El administrador cierra el formulario sin guardar los cambios. |
+| **Reglas de negocio** | RN01: El nombre del cine es obligatorio.<br>RN02: La dirección es obligatoria.<br>RN03: La ciudad es obligatoria.<br>RN04: Al eliminar un cine, se eliminan automáticamente todas sus salas y funciones. |
+| **Reglas de calidad** | RC01: La eliminación debe mostrar un mensaje de advertencia claro sobre la eliminación en cascada.<br>RC02: Los formularios deben validar que los campos obligatorios no estén vacíos antes de enviar. |
 
 ---
-### Tabla CDU06.2 - Gestión de Salas
+## Tabla CDU06.2 - Gestión de Salas
 
 | Campo | Detalle |
 |-------|---------|
 | **Nombre** | Gestión de Salas |
-| **Código** | CDU03.2 |
+| **Código** | CDU06.2 |
 | **Actores** | Administrador |
-| **Descripción** | El administrador puede realizar operaciones CRUD sobre las salas. Cada sala pertenece a un cine específico. La eliminación de una sala elimina sus funciones asociadas. |
-| **Precondiciones** | El usuario está autenticado con rol 'admin'. El token JWT es válido. |
-| **PostCondiciones** | Dependiendo de la operación:<br>- **Listar**: Muestra todas las salas existentes.<br>- **Crear**: Nueva sala asociada a un cine.<br>- **Actualizar**: Sala modificada.<br>- **Eliminar**: Sala eliminada junto con sus funciones. |
-| **Flujo principal - Listar** | 1. El administrador accede a "Gestión de Salas".<br>2. El frontend llama a `GetAllSalas` vía gRPC.<br>3. El AdminService ejecuta `salaRepository.find()`.<br>4. Se muestra la lista de salas. |
-| **Flujo principal - Crear** | 1. El administrador ingresa nombre, capacidad y cine_id.<br>2. El frontend llama a `CreateSala` vía gRPC.<br>3. El AdminService ejecuta `salaRepository.create()` y `save()`.<br>4. Se retorna la sala creada. |
-| **Flujo principal - Actualizar** | 1. El administrador selecciona una sala y modifica campos.<br>2. El frontend llama a `UpdateSala` vía gRPC.<br>3. El AdminService ejecuta `salaRepository.update()` y `findOneBy()`.<br>4. Se retorna la sala actualizada. |
-| **Flujo principal - Eliminar** | 1. El administrador confirma eliminación.<br>2. El frontend llama a `DeleteSala` vía gRPC.<br>3. El AdminService elimina funciones de esa sala.<br>4. Elimina la sala.<br>5. Retorna mensaje de éxito. |
-| **Flujo alterno** | **A1 - Sala no encontrada**: En actualizar/eliminar, si `result.affected` es 0, retorna error "Sala no encontrada". |
-| **Reglas de negocio** | RN01: El nombre, capacidad y cine_id se guardan tal como se reciben.<br>RN02: Al eliminar una sala, se eliminan sus funciones asociadas.<br>RN03: No hay validación de que el cine_id exista en la BD. |
-| **Reglas de calidad** | RC01: Todas las operaciones requieren token JWT con rol 'admin'.<br>RC02: La eliminación de funciones se hace antes de eliminar la sala. |
+| **Descripción** | El administrador visualiza las salas del cine seleccionado, puede crear nuevas salas asociadas a ese cine, modificar los datos de una sala existente o eliminar una sala (lo que también elimina todas sus funciones asociadas). |
+| **Precondiciones** | El administrador está autenticado con rol 'admin'. Debe haber al menos un cine seleccionado en la lista de cines. |
+| **PostCondiciones** | Dependiendo de la acción realizada, la lista de salas del cine seleccionado se actualiza reflejando los cambios en la base de datos. |
+| **Flujo principal** | 1. El administrador accede al apartado "Gestión de Cines y Salas".<br>2. El sistema muestra la lista de cines y las salas del primer cine.<br>3. El administrador puede seleccionar un cine diferente para ver sus salas.<br>4. El administrador selecciona una de las siguientes opciones:<br>&nbsp;&nbsp;&nbsp;&nbsp;**A. Crear una nueva sala**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Completa el formulario con nombre y capacidad.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Confirma la creación.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema agrega la nueva sala a la lista del cine seleccionado.<br>&nbsp;&nbsp;&nbsp;&nbsp;**B. Modificar una sala existente**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Selecciona una sala de la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema carga sus datos en el formulario.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El administrador edita nombre o capacidad.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Confirma los cambios.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema actualiza la información de la sala.<br>&nbsp;&nbsp;&nbsp;&nbsp;**C. Eliminar una sala**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Selecciona una sala de la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema solicita confirmación (advirtiendo que se eliminarán también sus funciones).<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El administrador confirma la eliminación.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema elimina la sala y todas sus funciones asociadas. |
+| **Flujo alterno** | **A1 - Cancelar eliminación**: El administrador cancela el diálogo de confirmación y la sala no se elimina.<br>**A2 - Cancelar creación/modificación**: El administrador cierra el formulario sin guardar los cambios.<br>**A3 - Capacidad inválida**: El administrador ingresa una capacidad menor o igual a 0; el sistema muestra un error y no guarda. |
+| **Reglas de negocio** | RN01: El nombre de la sala es obligatorio.<br>RN02: La capacidad debe ser un número entero mayor a 0.<br>RN03: Una sala pertenece al cine que está seleccionado en el momento de su creación.<br>RN04: Al eliminar una sala, se eliminan automáticamente todas sus funciones. |
+| **Reglas de calidad** | RC01: La eliminación debe mostrar un mensaje de advertencia claro sobre la eliminación de funciones.<br>RC02: El formulario debe validar que la capacidad sea un número positivo antes de enviar.<br>RC03: Al seleccionar un cine diferente, la lista de salas debe actualizarse automáticamente. |
 
 ## CDU07 - Gestion de Funciones y Horarios
 ![Diagrama de Casos de Uso - CDU07 - Gestion de Funciones y Horarios](./7-Funciones_CDU.svg)
@@ -83,15 +78,12 @@ Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administr
 | Campo | Detalle |
 |-------|---------|
 | **Nombre** | Gestión de Horarios y Funciones |
-| **Código** | CDU04 |
+| **Código** | CDU07.1 |
 | **Actores** | Administrador |
-| **Descripción** | El administrador puede realizar operaciones CRUD sobre las funciones. Se guardan valores por defecto para precio, formato e idioma si no se proporcionan. |
-| **Precondiciones** | El usuario está autenticado con rol 'admin'. El token JWT es válido. |
-| **PostCondiciones** | Dependiendo de la operación:<br>- **Listar**: Muestra todas las funciones con horario en formato ISO.<br>- **Crear**: Nueva función con valores por defecto.<br>- **Actualizar**: Función modificada.<br>- **Eliminar**: Función eliminada. |
-| **Flujo principal - Listar** | 1. El administrador accede a "Gestión de Funciones".<br>2. El frontend llama a `GetAllFunciones` vía gRPC.<br>3. El AdminService ejecuta `funcionRepository.find()`.<br>4. Convierte cada horario a ISO string.<br>5. Se muestra la lista de funciones. |
-| **Flujo principal - Crear** | 1. El administrador ingresa sala_id, pelicula_id, horario.<br>2. Opcionalmente ingresa precio, formato, idioma.<br>3. El frontend llama a `CreateFuncion` vía gRPC.<br>4. El AdminService convierte horario a Date.<br>5. Aplica defaults: precio=55, formato='2D', idioma='ESP'.<br>6. Ejecuta `funcionRepository.create()` y `save()`.<br>7. Convierte horario a ISO y retorna. |
-| **Flujo principal - Actualizar** | 1. El administrador selecciona una función y modifica campos.<br>2. El frontend llama a `UpdateFuncion` vía gRPC.<br>3. El AdminService convierte horario a Date.<br>4. Ejecuta `funcionRepository.update()` y `findOneBy()`.<br>5. Convierte horario a ISO y retorna. |
-| **Flujo principal - Eliminar** | 1. El administrador confirma eliminación.<br>2. El frontend llama a `DeleteFuncion` vía gRPC.<br>3. El AdminService ejecuta `funcionRepository.delete()`.<br>4. Retorna mensaje de éxito. |
-| **Flujo alterno** | **A1 - Función no encontrada**: En actualizar/eliminar, si `result.affected` es 0, retorna error "Función no encontrada". |
-| **Reglas de negocio** | RN01: El precio por defecto es 55 si no se proporciona.<br>RN02: El formato por defecto es '2D' si no se proporciona.<br>RN03: El idioma por defecto es 'ESP' si no se proporciona.<br>RN04: El horario se convierte de string a Date antes de guardar.<br>RN05: Al listar, el horario se convierte a ISO string. |
-| **Reglas de calidad** | RC01: Todas las operaciones requieren token JWT con rol 'admin'.<br>RC02: No se valida que sala_id o pelicula_id existan en la BD. |
+| **Descripción** | El administrador visualiza la lista de funciones registradas, puede crear nuevas funciones asignando sala, película, horario, precio, formato e idioma; modificar los datos de una función existente o eliminar una función. |
+| **Precondiciones** | El administrador está autenticado en el sistema con rol 'admin'. Existen salas y películas registradas previamente. |
+| **PostCondiciones** | Dependiendo de la acción realizada, la lista de funciones se actualiza reflejando los cambios en la base de datos. |
+| **Flujo principal** | 1. El administrador accede al apartado "Gestión de Horarios y Funciones".<br>2. El sistema muestra la lista de funciones existentes.<br>3. El administrador selecciona una de las siguientes opciones:<br>&nbsp;&nbsp;&nbsp;&nbsp;**A. Crear una nueva función**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Completa el formulario con sala, película, fecha y hora.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Opcionalmente ingresa precio, formato e idioma (si no se ingresan, se aplican valores por defecto: precio=55, formato='2D', idioma='ESP').<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Confirma la creación.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema agrega la nueva función a la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;**B. Modificar una función existente**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Selecciona una función de la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema carga sus datos en el formulario.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El administrador edita los campos deseados (sala, película, horario, precio, formato, idioma).<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Confirma los cambios.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema actualiza la información de la función.<br>&nbsp;&nbsp;&nbsp;&nbsp;**C. Eliminar una función**<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Selecciona una función de la lista.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema solicita confirmación.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El administrador confirma la eliminación.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- El sistema elimina la función de la lista. |
+| **Flujo alterno** | **A1 - Cancelar eliminación**: El administrador cancela el diálogo de confirmación y la función no se elimina.<br>**A2 - Cancelar creación/modificación**: El administrador cierra el formulario sin guardar los cambios.<br>**A3 - Función no encontrada**: Si al intentar modificar o eliminar la función ya no existe, el sistema muestra un mensaje de error. |
+| **Reglas de negocio** | RN01: La sala es obligatoria para crear una función.<br>RN02: La película es obligatoria para crear una función.<br>RN03: El horario es obligatorio para crear una función.<br>RN04: Si no se ingresa precio, se asigna 55 por defecto.<br>RN05: Si no se ingresa formato, se asigna '2D' por defecto.<br>RN06: Si no se ingresa idioma, se asigna 'ESP' por defecto. |
+| **Reglas de calidad** | RC01: El horario debe mostrarse en un formato legible en la lista de funciones.<br>RC02: El formulario debe permitir seleccionar sala y película desde listas desplegables.<br>RC03: El campo de horario debe usar un selector de fecha y hora. |
