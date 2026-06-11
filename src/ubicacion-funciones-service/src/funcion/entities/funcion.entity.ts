@@ -18,6 +18,15 @@ export class Funcion {
   @Column({ name: 'asientos_disponibles' })
   asientosDisponibles: number;
 
+  @Column({ default: 55 })
+  precio: number;
+
+  @Column({ default: '2D' })
+  formato: string;
+
+  @Column({ default: 'ESP' })
+  idioma: string;
+
   @Column({ default: true })
   activa: boolean;
 

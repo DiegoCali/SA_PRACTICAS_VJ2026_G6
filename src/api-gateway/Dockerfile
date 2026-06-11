@@ -22,6 +22,7 @@ COPY src/protobufs/peliculas-categoria-service.proto /app/dist/proto/peliculas-c
 COPY src/protobufs/auth-service.proto /app/dist/proto/auth-service.proto
 COPY src/protobufs/compra-boletos-service.proto /app/dist/proto/compra-boletos-service.proto
 COPY src/protobufs/reserva.proto /app/dist/proto/reserva.proto
+COPY src/protobufs/admin-service.proto /app/dist/proto/admin-service.proto
 
 EXPOSE 3000
 

@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Link } from "react-router-dom"
 import {
   Building2,
@@ -8,6 +9,7 @@ import {
   Sparkles,
   Ticket,
   Armchair,
+  Loader2,
 } from "lucide-react"
 import {
   Card,
@@ -18,39 +20,96 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { CINEMAS, CITIES } from "@/data/cinemas"
-import { ROOMS } from "@/data/rooms"
-import { SHOWTIMES } from "@/data/showtimes"
-import { ALL_MOVIES } from "@/data/movies"
+import { getPeliculas } from "@/services/api"
 
-const STATS = [
-  {
-    label: "Cines",
-    value: CINEMAS.length,
-    icon: Building2,
-    hint: `${CITIES.length} ciudades`,
-  },
-  {
-    label: "Salas",
-    value: ROOMS.length,
-    icon: Armchair,
-    hint: "configuradas",
-  },
-  {
-    label: "Funciones",
-    value: SHOWTIMES.length,
-    icon: Ticket,
-    hint: "programadas",
-  },
-  {
-    label: "Películas",
-    value: ALL_MOVIES.length,
-    icon: Clapperboard,
-    hint: "en catálogo",
-  },
-]
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
+const TOKEN_KEY = "filmstars-token"
+
+interface StatsData {
+  cines: number
+  salas: number
+  funciones: number
+  peliculas: number
+  ciudades: number
+}
 
 export default function AdminOverviewPage() {
+  const [stats, setStats] = React.useState<StatsData | null>(null)
+  const [loading, setLoading] = React.useState(true)
+  const [error, setError] = React.useState("")
+
+  React.useEffect(() => {
+    async function fetchStats() {
+      try {
+        const token = localStorage.getItem(TOKEN_KEY)
+        const headers: Record<string, string> = token
+          ? { Authorization: `Bearer ${token}` }
+          : {}
+
+        const [cinesRes, salasRes, funcionesRes, peliculasRes] = await Promise.all([
+          fetch(`${API_URL}/admin/cines`, { headers }),
+          fetch(`${API_URL}/admin/salas`, { headers }),
+          fetch(`${API_URL}/admin/funciones`, { headers }),
+          getPeliculas(),
+        ])
+
+        if (!cinesRes.ok || !salasRes.ok || !funcionesRes.ok) {
+          throw new Error("Error al cargar estadísticas")
+        }
+
+        const cinesData = await cinesRes.json()
+        const salasData = await salasRes.json()
+        const funcionesData = await funcionesRes.json()
+
+        const cines = Array.isArray(cinesData.cines) ? cinesData.cines : []
+        const salas = Array.isArray(salasData.salas) ? salasData.salas : []
+        const funciones = Array.isArray(funcionesData.funciones) ? funcionesData.funciones : []
+        const peliculas = Array.isArray(peliculasRes) ? peliculasRes : []
+
+        const distinctCiudades = new Set(
+          cines.map((c: any) => c.ciudad_id ?? c.ciudadId)
+        )
+
+        setStats({
+          cines: cines.length,
+          salas: salas.length,
+          funciones: funciones.length,
+          peliculas: peliculas.length,
+          ciudades: distinctCiudades.size || 1,
+        })
+      } catch (err: any) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchStats()
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
+
+  if (error || !stats) {
+    return (
+      <div className="py-20 text-center text-sm text-destructive">
+        {error || "Error al cargar estadísticas"}
+      </div>
+    )
+  }
+
+  const STATS = [
+    { label: "Cines", value: stats.cines, icon: Building2, hint: `${stats.ciudades} ciudades` },
+    { label: "Salas", value: stats.salas, icon: Armchair, hint: "configuradas" },
+    { label: "Funciones", value: stats.funciones, icon: Ticket, hint: "programadas" },
+    { label: "Películas", value: stats.peliculas, icon: Clapperboard, hint: "en catálogo" },
+  ]
+
   return (
     <div className="space-y-6">
       <div>
@@ -101,7 +160,7 @@ export default function AdminOverviewPage() {
           <CardContent>
             <div className="mb-4 flex items-center gap-2 text-xs text-muted-foreground">
               <MapPin className="h-3.5 w-3.5" />
-              {CINEMAS.length} sedes · {ROOMS.length} salas
+              {stats.cines} sedes · {stats.salas} salas
             </div>
             <Button asChild className="w-full">
               <Link to="/admin/cines">
