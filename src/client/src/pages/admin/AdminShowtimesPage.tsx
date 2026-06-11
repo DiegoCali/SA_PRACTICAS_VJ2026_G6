@@ -110,8 +110,18 @@ function mapApiFuncionToShowtime(
   rooms: Room[],
 ): Showtime {
   const dateObj = new Date(apiFuncion.horario)
-  const date = dateObj.toISOString().split("T")[0]
-  const time = dateObj.toISOString().split("T")[1].substring(0, 5)
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Guatemala",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dateObj)
+  const time = dateObj.toLocaleTimeString("es-GT", {
+    timeZone: "America/Guatemala",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  })
   const room = rooms.find((r) => r.id === apiFuncion.sala_id)
 
   return {
@@ -176,14 +186,20 @@ export default function AdminShowtimesPage() {
           address: apiCine.direccion,
         }))
         
-        const mappedSalas = (salasRes.salas || []).map((apiSala: any) => ({
-          id: apiSala.id,
-          cinemaId: apiSala.cine_id,
-          name: apiSala.nombre,
-          rows: [],
-          seatsPerRow: {},
-          accessibleSeats: [],
-        }))
+        const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        const mappedSalas = (salasRes.salas || []).map((apiSala: any) => {
+          const filas = apiSala.filas ?? 8
+          const perRow = apiSala.asientos_por_fila ?? 12
+          const rows = Array.from({ length: filas }, (_, i) => ALPHA[i])
+          return {
+            id: apiSala.id,
+            cinemaId: apiSala.cine_id,
+            name: apiSala.nombre,
+            rows,
+            seatsPerRow: Object.fromEntries(rows.map((r) => [r, perRow])),
+            accessibleSeats: [],
+          }
+        })
 
         const mappedFunciones = (funcionesRes.funciones || []).map((apiFuncion: any) =>
           mapApiFuncionToShowtime(apiFuncion, mappedSalas)
@@ -275,7 +291,7 @@ export default function AdminShowtimesPage() {
     const data = {
       sala_id: Number(form.roomId),
       pelicula_id: Number(form.movieId),
-      horario: `${form.date}T${form.time}:00Z`,
+      horario: `${form.date}T${form.time}:00-06:00`,
       asientos_disponibles: roomCapacity(selectedRoom),
       precio: Number(form.price),
       formato: form.format,

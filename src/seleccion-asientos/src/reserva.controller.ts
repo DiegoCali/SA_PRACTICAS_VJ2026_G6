@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Delete, Body, Param, Query } from '@nestjs/common';
-import { ReservaService } from '../services/reserva.service';
-import { SelectSeatsDto } from '../dto/select-seats.dto';
+import { ReservaService } from './reserva/reserva.service';
+import { SelectSeatsDto } from './reserva/dto/select-seats.dto';
 
 @Controller('api/v1')
 export class ReservaController {

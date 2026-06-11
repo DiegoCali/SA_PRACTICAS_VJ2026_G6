@@ -32,7 +32,6 @@ const BookingContext = React.createContext<BookingContextState | undefined>(
 )
 
 const MAX_SEATS = 8
-const PRICE_PER_SEAT = 55
 
 function loadSession(): {
   showtime: Showtime | null
@@ -126,8 +125,8 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   )
 
   const totalPrice = React.useMemo(
-    () => PRICE_PER_SEAT * selectedSeats.length,
-    [selectedSeats],
+    () => (selectedShowtime?.price ?? 0) * selectedSeats.length,
+    [selectedShowtime, selectedSeats],
   )
 
   const value = React.useMemo(

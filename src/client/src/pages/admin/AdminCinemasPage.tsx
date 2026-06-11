@@ -59,24 +59,15 @@ function mapApiCineToCinema(apiCine: any): Cinema {
 }
 
 function mapApiSalaToRoom(apiSala: any): Room {
-  // Approximate rows and seats per row based on capacity
-  let seatsPerRow = 12
-  let numRows = Math.ceil(apiSala.capacidad / seatsPerRow)
-  if (numRows > 26) {
-    seatsPerRow = Math.ceil(apiSala.capacidad / 26)
-    numRows = 26
-  }
-  
+  const numRows = apiSala.filas ?? Math.min(Math.ceil(apiSala.capacidad / 12), 26)
+  const perRow = apiSala.asientos_por_fila ?? 12
   const rows = ALPHABET.slice(0, numRows)
-  const seatsPerRowMap: Record<string, number> = {}
-  rows.forEach((r) => (seatsPerRowMap[r] = seatsPerRow))
-
   return {
     id: apiSala.id,
     cinemaId: apiSala.cine_id,
     name: apiSala.nombre,
     rows,
-    seatsPerRow: seatsPerRowMap,
+    seatsPerRow: Object.fromEntries(rows.map((r) => [r, perRow])),
     accessibleSeats: [],
   }
 }
@@ -220,6 +211,8 @@ export default function AdminCinemasPage() {
     const data = {
       nombre: roomForm.name.trim(),
       capacidad,
+      filas: rowCount,
+      asientos_por_fila: perRow,
       cine_id: selectedCinema.id,
     }
 

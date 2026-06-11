@@ -13,6 +13,12 @@ export class Sala {
   @Column()
   capacidad: number;
 
+  @Column({ default: 8 })
+  filas: number;
+
+  @Column({ name: 'asientos_por_fila', default: 12 })
+  asientosPorFila: number;
+
   @Column({ name: 'cine_id' })
   cineId: number;
 

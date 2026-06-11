@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router-dom"
 import App from "@/App"
 import PrivateRoute from "@/router/PrivateRoute"
+import AdminRoute from "@/router/AdminRoute"
 import HomePage from "@/pages/HomePage"
 import MoviesPage from "@/pages/MoviesPage"
 import MovieDetailPage from "@/pages/MovieDetailPage"
@@ -40,11 +41,16 @@ export const appRouter = createBrowserRouter([
       },
       {
         path: "admin",
-        element: <AdminLayout />,
+        element: <AdminRoute />,
         children: [
-          { index: true, element: <AdminOverviewPage /> },
-          { path: "cines", element: <AdminCinemasPage /> },
-          { path: "funciones", element: <AdminShowtimesPage /> },
+          {
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <AdminOverviewPage /> },
+              { path: "cines", element: <AdminCinemasPage /> },
+              { path: "funciones", element: <AdminShowtimesPage /> },
+            ],
+          },
         ],
       },
     ],

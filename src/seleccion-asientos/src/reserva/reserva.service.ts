@@ -1,8 +1,8 @@
 import { Injectable, ConflictException, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Reserva } from '../entities/reserva.entity';
-import { SelectSeatsDto } from '../dto/select-seats.dto';
+import { In, Repository } from 'typeorm';
+import { Reserva } from './entities/reserva.entity';
+import { SelectSeatsDto } from './dto/select-seats.dto';
 
 @Injectable()
 export class ReservaService {
@@ -13,12 +13,12 @@ export class ReservaService {
 
   async obtenerMapa(salaId: string, funcionId: string) {
     const reservasActivas = await this.reservaRepo.find({
-      where: { funcionId, estado: 'pending_payment' },
+      where: { funcionId, estado: In(['pending_payment', 'confirmed']) },
       select: ['asientos'],
     });
 
     const asientosReservados = reservasActivas.flatMap(r => r.asientos);
-    
+
     return {
       salaId,
       funcionId,
@@ -31,7 +31,7 @@ export class ReservaService {
     const { salaId, usuarioId, funcionId, asientosIds } = dto;
 
     const reservasExistentes = await this.reservaRepo.find({
-      where: { funcionId, estado: 'pending_payment' }
+      where: { funcionId, estado: In(['pending_payment', 'confirmed']) }
     });
 
     const asientosYaReservados = reservasExistentes.flatMap(r => r.asientos);

@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Compra } from '../../models/compra.model';
-import { Pago } from '../../models/pago.model';
-import { Boleto } from '../../models/boleto.model';
-import { ReservaCacheService } from '../../cache/reserva-cache.service';
+import { Compra } from './entities/compra.entity';
+import { Pago } from '../pagos/entities/pago.entity';
+import { Boleto } from './entities/boleto.entity';
+import { ReservaCacheService } from '../cache/reserva-cache.service';
 import { PagosService } from '../pagos/pagos.service';
-import { Publisher } from '../../rabbitmq/publisher';
+import { Publisher } from '../rabbitmq/publisher';
 
 @Injectable()
 export class ComprasService {
@@ -29,20 +29,20 @@ export class ComprasService {
     funcionId: string;
     salaId: string;
     asientosIds: string[];
+    precioUnitario: number;
   }) {
     this.logger.log(`realizarCompra llamado con reservaId=${data.reservaId}, funcionId=${data.funcionId}, asientos=${JSON.stringify(data.asientosIds)}`);
-    
+
     const reserva = await this.cache.get(data.reservaId);
     this.logger.log(`Cache lookup para ${data.reservaId}: ${reserva ? JSON.stringify(reserva) : 'NULL'}`);
-    
+
     if (!reserva || reserva.estado !== 'pending_payment') {
       this.logger.error(`Reserva no valida: reservaId=${data.reservaId}, encontrada=${!!reserva}, estado=${reserva?.estado}`);
       throw new BadRequestException('Reserva no valida o expirada');
     }
-    
+
     this.logger.log(`Reserva encontrada: ${JSON.stringify(reserva)}`);
-    const PRECIO_POR_ASIENTO = 5000;
-    const total = PRECIO_POR_ASIENTO * data.asientosIds.length;
+    const total = data.precioUnitario * data.asientosIds.length;
     this.logger.log(`Total calculado: ${total}`);
 
     const compra = this.compraRepo.create({
@@ -87,7 +87,7 @@ export class ComprasService {
 
       await this.publisher.publishPagoConfirmado(data.reservaId);
       this.logger.log(`Evento payment.confirmed publicado`);
-      
+
       await this.cache.delete(data.reservaId);
       this.logger.log(`Reserva eliminada del cache`);
 

@@ -26,7 +26,6 @@ import {
   type ApiCine,
   type ApiFuncion,
 } from "@/services/api"
-import { ROOMS } from "@/data/rooms"
 import { useBooking } from "@/contexts/BookingContext"
 import { useAuth } from "@/contexts/AuthContext"
 import type { Movie, Showtime } from "@/types/cinema"
@@ -147,19 +146,20 @@ export default function MovieDetailPage() {
     if (!selectedFuncion || !selectedCinema || !movie) return
 
     const detalle = await getFuncionDetalle(selectedFuncion.id)
-    const room = ROOMS.find((r) => r.id === detalle.sala_id)
 
     const showtime: Showtime = {
       id: selectedFuncion.id,
       movieId: selectedFuncion.pelicula_id,
       cinemaId: selectedCinema.id,
-      roomId: room?.id ?? 0,
+      roomId: detalle.sala_id,
       date: formatFecha(selectedFuncion.horario),
       time: formatHora(selectedFuncion.horario),
       format: (detalle.formato ?? selectedFuncion.formato ?? "2D") as Showtime["format"],
       language: (detalle.idioma ?? selectedFuncion.idioma ?? "ESP") as Showtime["language"],
       price: detalle.precio ?? selectedFuncion.precio ?? 55,
       reservedSeats: [],
+      filas: detalle.sala_filas,
+      asientosPorFila: detalle.sala_asientos_por_fila,
     }
 
     setShowtime(showtime, {
@@ -438,7 +438,7 @@ export default function MovieDetailPage() {
                   onClick={handleBuy}
                 >
                   {selectedFuncion
-                    ? "Comprar boletos — Q55 c/u"
+                    ? `Comprar boletos — Q${selectedFuncion.precio ?? 55} c/u`
                     : "Selecciona ciudad, cine y horario"}
                 </Button>
               </div>

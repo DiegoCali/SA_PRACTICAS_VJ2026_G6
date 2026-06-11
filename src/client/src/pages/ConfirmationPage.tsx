@@ -61,7 +61,7 @@ export default function ConfirmationPage() {
             ¡Compra Exitosa!
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Compra #{compra.compraId} — tu boleto fue enviado a{" "}
+            Compra #{compra.compraId} — boleto generado correctamente
             <span className="font-medium text-foreground">{user?.email}</span>
           </p>
         </div>

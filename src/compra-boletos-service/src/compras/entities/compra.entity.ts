@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { Boleto } from './boleto.model';
+import { Boleto } from './boleto.entity';
 
 @Entity('compra')
 export class Compra {
@@ -8,13 +8,13 @@ export class Compra {
 
     @Column({ name: 'nitcliente', length: 20 })
     nitCliente: string;
-  
+
     @Column({ name: 'nombrecliente', length: 100 })
     nombreCliente: string;
-      
+
     @Column({ length: 200 })
     direccion: string;
-    
+
     @Column({ length: 10 })
     estado: string;
 
@@ -27,4 +27,3 @@ export class Compra {
     @OneToMany(() => Boleto, (boleto) => boleto.idCompra)
     boletos: Boleto[];
 }
-

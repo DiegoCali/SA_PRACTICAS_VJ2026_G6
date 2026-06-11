@@ -25,6 +25,7 @@ message RealizarCompraRequest {
   string funcionId = 5;
   string salaId = 6;
   repeated string asientosIds = 7;
+  int32 precioUnitario = 8;
 }
 
 message RealizarCompraResponse {

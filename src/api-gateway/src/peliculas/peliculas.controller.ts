@@ -1,6 +1,8 @@
 import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { PeliculasService } from './peliculas.service';
+import { Public } from '../common/decorators/public.decorator';
 
+@Public()
 @Controller('peliculas')
 export class PeliculasController {
   constructor(private readonly peliculasService: PeliculasService) {}

@@ -16,7 +16,7 @@ export class Boleto {
 
     @Column({ name: 'idfuncion', type: 'integer' })
     idFuncion: number;
-    
+
     @Column({ name: 'codigoqr', type: 'varchar', length: 500 })
     codigoQR: string;
 }

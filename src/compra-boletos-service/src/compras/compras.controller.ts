@@ -15,6 +15,7 @@ export class ComprasController {
     funcionId: string;
     salaId: string;
     asientosIds: string[];
+    precioUnitario: number;
   }) {
     return this.comprasService.realizarCompra(data);
   }

@@ -7,7 +7,6 @@ import { Separator } from "@/components/ui/separator"
 import { Lock } from "lucide-react"
 import { useBooking } from "@/contexts/BookingContext"
 import { useAuth } from "@/contexts/AuthContext"
-import { ROOMS } from "@/data/rooms"
 import { realizarCompra } from "@/services/api"
 
 export default function CheckoutPage() {
@@ -28,10 +27,6 @@ export default function CheckoutPage() {
   const [direccion, setDireccion] = React.useState("")
   const [loading, setLoading] = React.useState(false)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
-
-  const room = selectedShowtime
-    ? ROOMS.find((r) => r.id === selectedShowtime.roomId)
-    : null
 
   if (!selectedShowtime || selectedSeats.length === 0) {
     return (
@@ -72,6 +67,7 @@ export default function CheckoutPage() {
           funcionId: String(selectedShowtime.id),
           salaId: String(selectedShowtime.roomId),
           asientosIds: selectedSeats,
+          precioUnitario: selectedShowtime.price,
         },
         token,
       )
@@ -112,7 +108,7 @@ export default function CheckoutPage() {
               {selectedShowtime.date} · {selectedShowtime.time}
             </p>
             <p className="text-sm text-muted-foreground">
-              {room?.name ?? bookingMeta?.salaName ?? ""} ·{" "}
+              {bookingMeta?.salaName ?? ""} ·{" "}
               {selectedShowtime.format}
             </p>
             <Separator className="my-3" />

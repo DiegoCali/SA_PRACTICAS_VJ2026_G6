@@ -1,6 +1,8 @@
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { UbicacionService } from './ubicacion.service';
+import { Public } from '../common/decorators/public.decorator';
 
+@Public()
 @Controller()
 export class UbicacionController {
   constructor(private readonly ubicacionService: UbicacionService) {}
