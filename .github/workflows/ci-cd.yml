@@ -27,7 +27,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'pnpm'
       
       - name: Run service tests
         run: chmod +x ./scripts/test-services.sh && ./scripts/test-services.sh
