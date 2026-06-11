@@ -14,18 +14,6 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
 
 ## Índice
 
-- [Introducción](#introducción)
-- [Estructura de Documentación](#estructura-de-documentación)
-- [Vistas Arquitectónicas Generales](#vistas-arquitectónicas-generales)
-- [Core del Sistema](#core-del-sistema)
-- [CDU01 - Autenticación y Sesión](#cdu01---autenticación-y-sesión)
-- [CDU02 - Selección de Ubicación y Funciones](#cdu02---selección-de-ubicación-y-funciones)
-- [CDU03 - Visualización de Películas por Categoría](#cdu03---visualización-de-películas-por-categoría)
-- [CDU04 - Selección de Asientos](#cdu04---selección-de-asientos)
-- [CDU05 - Compra de Boletos](#cdu05---compra-de-boletos)
-- [Resumen de Diagramas](#resumen-de-diagramas)
-- [Docker Compose](#docker-compose)
-- [Conclusiones](#conclusiones)
 - [Documentación General - Plataforma Digital FilmStars](#documentación-general---plataforma-digital-filmstars)
   - [Integrantes](#integrantes)
   - [Índice](#índice)
@@ -44,6 +32,7 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
     - [Requisitos](#requisitos)
   - [CDU01 - Autenticación y Sesión](#cdu01---autenticación-y-sesión)
     - [Diagramas CDU01](#diagramas-cdu01)
+      - [CDU016 - Actualizar Perfil](#cdu016---actualizar-perfil)
     - [Desarrollo CDU01](#desarrollo-cdu01)
   - [CDU02 - Selección de Ubicación y Funciones](#cdu02---selección-de-ubicación-y-funciones)
     - [Diagramas CDU02](#diagramas-cdu02)
@@ -58,12 +47,39 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
     - [Diagramas CDU05](#diagramas-cdu05)
     - [Desarrollo CDU05](#desarrollo-cdu05)
   - [Resumen de Diagramas](#resumen-de-diagramas)
+  - [Docker Compose](#docker-compose)
+    - [Requisitos previos](#requisitos-previos)
+    - [Ubicacion del proyecto](#ubicacion-del-proyecto)
+    - [Diagrama de despliegue con Docker Compose](#diagrama-de-despliegue-con-docker-compose)
+      - [Orden de inicio (dependencias)](#orden-de-inicio-dependencias)
+    - [Servicios y modulos del entorno](#servicios-y-modulos-del-entorno)
+    - [Preparar variables de entorno](#preparar-variables-de-entorno)
+    - [Levantar todo el entorno con Docker Compose](#levantar-todo-el-entorno-con-docker-compose)
+      - [Frontend](#frontend)
+    - [Detener el entorno](#detener-el-entorno)
+    - [Reconstruir despues de cambios](#reconstruir-despues-de-cambios)
+    - [Entorno cloud](#entorno-cloud)
+    - [Problemas comunes](#problemas-comunes)
+      - [Docker no esta iniciado](#docker-no-esta-iniciado)
+      - [Puerto ocupado](#puerto-ocupado)
+      - [Falta un archivo .env](#falta-un-archivo-env)
+      - [Base de datos con datos anteriores](#base-de-datos-con-datos-anteriores)
+    - [Flujo recomendado de ejecucion local](#flujo-recomendado-de-ejecucion-local)
+      - [Paso 1: Abrir Docker Desktop](#paso-1-abrir-docker-desktop)
+      - [Paso 2: Entrar a la raiz del proyecto](#paso-2-entrar-a-la-raiz-del-proyecto)
+      - [Paso 3: Copiar los archivos `.env.example` a `.env`](#paso-3-copiar-los-archivos-envexample-a-env)
+      - [Paso 4: Levantar todo el entorno con Docker Compose](#paso-4-levantar-todo-el-entorno-con-docker-compose)
+      - [Paso 5: Ingresar al frontend](#paso-5-ingresar-al-frontend)
+      - [Paso 6: Consumir el backend mediante el API Gateway](#paso-6-consumir-el-backend-mediante-el-api-gateway)
+      - [Resumen](#resumen)
   - [Toma y Justificación de Decisiones](#toma-y-justificación-de-decisiones)
     - [1. Lenguaje de Programación: TypeScript](#1-lenguaje-de-programación-typescript)
     - [2. Framework Backend: NestJS 11](#2-framework-backend-nestjs-11)
     - [3. Framework Frontend: React 19 + Vite 7](#3-framework-frontend-react-19--vite-7)
     - [4. Sistema de Bases de Datos: PostgreSQL 15](#4-sistema-de-bases-de-datos-postgresql-15)
     - [5. Broker de Mensajería: RabbitMQ](#5-broker-de-mensajería-rabbitmq)
+    - [6. Herramienta CI/CD: GitHub Actions](#6-herramienta-cicd-github-actions)
+    - [7. Herramienta de Pruebas Unitarias: Jest](#7-herramienta-de-pruebas-unitarias-jest)
   - [Conclusiones](#conclusiones)
 
 ## Introducción
@@ -619,13 +635,13 @@ docker compose -f docker-compose.local.yml up --build
 
 A continuacion se detalla paso a paso como levantar el entorno completo por primera vez.
 
-#### Paso 1 — Abrir Docker Desktop
+#### Paso 1: Abrir Docker Desktop
 
 Asegurarse de que Docker Desktop este en ejecucion antes de continuar. Buscar "Docker Desktop" en el menu de inicio y abrirlo. Esperar a que el icono de la bandeja del sistema muestre el estado "Running" (generalmente toma unos segundos).
 
 Si Docker Desktop no esta abierto, los comandos de Docker Compose fallaran con un error de conexion.
 
-#### Paso 2 — Entrar a la raiz del proyecto
+#### Paso 2: Entrar a la raiz del proyecto
 
 Abrir una terminal (Git Bash, PowerShell o WSL) y moverse a la raiz del repositorio:
 
@@ -641,7 +657,7 @@ ls
 
 Deberian aparecer los archivos `docker-compose.local.yml`, `docker-compose.cloud.yml`, `Dockerfile.client` y la carpeta `src/`.
 
-#### Paso 3 — Copiar los archivos `.env.example` a `.env`
+#### Paso 3: Copiar los archivos `.env.example` a `.env`
 
 Los microservicios necesitan un archivo `.env` con las variables de conexion. El repositorio incluye archivos de ejemplo listos para usar con Docker Compose.
 
@@ -665,7 +681,7 @@ ls src/*/.env
 
 Si algun `.env` ya existia, se sobrescribe sin problemas porque los valores por defecto ya funcionan dentro del entorno de Docker.
 
-#### Paso 4 — Levantar todo el entorno con Docker Compose
+#### Paso 4: Levantar todo el entorno con Docker Compose
 
 Estando en la raiz del proyecto, ejecutar:
 
@@ -694,7 +710,7 @@ Para salir del modo de logs sin detener los contenedores, presionar `Ctrl + C`. 
 docker compose -f docker-compose.local.yml up --build -d
 ```
 
-#### Paso 5 — Ingresar al frontend
+#### Paso 5: Ingresar al frontend
 
 Abrir un navegador web (Chrome, Edge, Firefox) e ir a:
 
@@ -707,7 +723,7 @@ Deberia cargarse la interfaz de FilmStars. Si la pagina no carga, verificar que:
 - El contenedor `client` este en estado "Up" (`docker compose -f docker-compose.local.yml ps`).
 - El puerto `5173` no este ocupado por otro programa.
 
-#### Paso 6 — Consumir el backend mediante el API Gateway
+#### Paso 6: Consumir el backend mediante el API Gateway
 
 El frontend ya se comunica con el backend automaticamente a traves del proxy de nginx hacia `api-gateway:3000`. No es necesario hacer nada adicional.
 
@@ -738,6 +754,7 @@ Esta sección documenta las decisiones técnicas fundamentales tomadas para la i
 ### 1. Lenguaje de Programación: TypeScript
 
 **¿Qué?**
+
 TypeScript es un superset tipado de JavaScript que compila a JavaScript estándar. Se eligió como lenguaje único para todos los microservicios backend y el frontend de FilmStars.
 
 **¿Por qué?**
@@ -757,6 +774,7 @@ TypeScript es un superset tipado de JavaScript que compila a JavaScript estánda
 ### 2. Framework Backend: NestJS 11
 
 **¿Qué?**
+
 NestJS es un framework para Node.js basado en módulos, decoradores e inyección de dependencias, con inspiración directa en la arquitectura de Angular. Se usa en todos los servicios backend: `api-gateway`, `auth-service`, `peliculas-categoria-service`, `ubicacion-funciones-service`, `seleccion-asientos-service` y `compra-boletos-service`.
 
 **¿Por qué NestJS sobre Express o Fastify puros?**
@@ -787,6 +805,7 @@ NestJS es un framework para Node.js basado en módulos, decoradores e inyección
 ### 3. Framework Frontend: React 19 + Vite 7
 
 **¿Qué?**
+
 React 19 es una librería de UI declarativa basada en componentes funcionales y hooks. Vite 7 es el bundler y servidor de desarrollo. Ambos se usan junto con TypeScript en el cliente `src/client`.
 
 **¿Por qué React?**
@@ -810,6 +829,7 @@ React 19 es una librería de UI declarativa basada en componentes funcionales y 
 ### 4. Sistema de Bases de Datos: PostgreSQL 15
 
 **¿Qué?**
+
 PostgreSQL 15 es el motor de base de datos relacional elegido para los servicios que requieren persistencia: `auth-service`, `peliculas-categoria-service` y `ubicacion-funciones-service`. Los servicios `seleccion-asientos-service` y `compra-boletos-service` también usarán instancias independientes de PostgreSQL. Cada microservicio tiene su propia base de datos aislada, siguiendo el principio de propiedad de datos en arquitecturas SOA.
 
 **¿Por qué PostgreSQL?**
@@ -834,6 +854,7 @@ PostgreSQL 15 es el motor de base de datos relacional elegido para los servicios
 ### 5. Broker de Mensajería: RabbitMQ
 
 **¿Qué?**
+
 RabbitMQ es el message broker elegido para la comunicación asíncrona entre microservicios. Implementa el protocolo AMQP y provee colas persistentes para desacoplar productores y consumidores de mensajes.
 
 **¿Por qué RabbitMQ sobre Kafka?**
@@ -859,6 +880,67 @@ RabbitMQ es el message broker elegido para la comunicación asíncrona entre mic
 | 5    | `compra-boletos-service`     | Consume el mensaje, valida disponibilidad de asientos (CU-002), procesa el pago simulado (CU-003) y genera el boleto con código QR. Si el pago falla, cancela la reserva y libera los asientos (CU-004). |
 
 La regla de negocio RN02 del CDU03.3 exige este comportamiento de forma explícita: *"La confirmación no espera respuesta síncrona; entra a cola."* NestJS implementa el productor con `ClientProxy.emit()` y el consumidor con el decorador `@MessagePattern()`, manteniendo la misma estructura de código que cualquier otro controlador del servicio.
+
+---
+
+### 6. Herramienta CI/CD: GitHub Actions
+
+**¿Qué?**
+
+GitHub Actions es la plataforma de integración y despliegue continuo integrada de forma nativa en GitHub. El pipeline de FilmStars está definido en `.github/workflows/ci-cd.yml` y automatiza tres etapas: ejecución de pruebas, construcción y publicación de imágenes Docker, y despliegue en producción sobre tres VMs separadas.
+
+El pipeline se compone de los siguientes jobs encadenados:
+
+| Job                   | Condición de ejecución                                | Responsabilidad                                                                                                    |
+| --------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `test`                | `push` a `main`/`develop` o PR contra `main`          | Instala pnpm 8 + Node 20, ejecuta `./scripts/test-services.sh` y sube el reporte HTML como artefacto de 30 días.   |
+| `build`               | `push` a `main` o `develop` (requiere `test` exitoso) | Hace login a Docker Hub y ejecuta `./scripts/build-containers.sh`; todas las imágenes se taguean con `github.sha`. |
+| `deploy-presentation` | Solo `push` a `main` (requiere `build` exitoso)       | Copia `docker-compose.cloud.presentation.yml` a VM1 por SCP y ejecuta `docker compose pull && up` por SSH.         |
+| `deploy-business`     | Solo `push` a `main` (requiere `build` exitoso)       | Ídem para VM2 con `docker-compose.cloud.business.yml`.                                                             |
+| `deploy-data`         | Solo `push` a `main` (requiere `build` exitoso)       | Ídem para VM3 con `docker-compose.cloud.data.yml`.                                                                 |
+
+**¿Por qué GitHub Actions sobre Jenkins, GitLab CI u otras alternativas?**
+- **Nativo en GitHub:** no requiere servidor CI externo ni credenciales adicionales para acceder al repositorio; el token `GITHUB_TOKEN` ya está disponible en cada ejecución.
+- **YAML declarativo versionado:** el pipeline vive en el mismo repositorio que el código, por lo que cualquier cambio en la automatización pasa por el mismo proceso de revisión (PR + code review) que el código fuente.
+- **Ecosistema de `actions/` reutilizables:** `actions/checkout@v4`, `actions/setup-node@v4`, `docker/login-action@v3`, `appleboy/ssh-action@v1` y `appleboy/scp-action@v0.1.7` están mantenidos por la comunidad y reducen el código de infraestructura necesario a cero.
+- **Ejecución condicional por rama:** el gate `if: github.ref == 'refs/heads/main'` garantiza que el despliegue a producción solo ocurra desde la rama principal, evitando despliegues accidentales desde ramas de desarrollo.
+- **Paralelismo gratuito:** los tres jobs de despliegue (`deploy-presentation`, `deploy-business`, `deploy-data`) corren en paralelo una vez que `build` termina, reduciendo el tiempo total del pipeline.
+
+**¿Para qué?**
+- Garantizar que ningún commit llegue a `main` con pruebas rotas: el job `test` actúa como gate obligatorio antes de construir o desplegar.
+- Mantener trazabilidad completa entre el código fuente y las imágenes en producción: cada imagen lleva el `github.sha` del commit que la originó, lo que permite identificar exactamente qué versión está corriendo en cada VM.
+- Automatizar el despliegue en tres VMs con responsabilidades separadas (capa de presentación, capa de negocio y capa de datos), sin intervención manual, cada vez que se fusiona un PR a `main`.
+- Conservar los reportes de pruebas como artefactos descargables durante 30 días para auditoría y diagnóstico de fallos.
+
+---
+
+### 7. Herramienta de Pruebas Unitarias: Jest
+
+**¿Qué?**
+
+Jest es el framework de pruebas unitarias usado en todos los microservicios NestJS de FilmStars. Se ejecuta con la combinación `jest ^30.0.0` + `ts-jest ^29.2.5` (transpila TypeScript sin paso de compilación previo) + `@nestjs/testing` (crea módulos NestJS aislados para pruebas). Los archivos de prueba siguen el patrón `test/unit/**/*.spec.ts` dentro de cada microservicio y el umbral mínimo de cobertura configurado es del 75 % en branches, functions, lines y statements.
+
+**¿Por qué Jest sobre Vitest, Mocha u otras alternativas?**
+- **Integración de primera clase con NestJS:** `@nestjs/testing` expone `Test.createTestingModule()`, que replica el sistema de inyección de dependencias de NestJS en el entorno de pruebas sin levantar ningún servidor ni base de datos. Esto permite probar servicios con sus dependencias reales o mockeadas con la misma API que usa el módulo en producción.
+- **Mocking integrado sin librerías externas:** `jest.fn()`, `jest.spyOn()` y los timers falsos (`jest.useFakeTimers()`) están disponibles sin instalar Sinon, Nock ni ninguna otra dependencia adicional. Todos los repositorios TypeORM y clientes gRPC se mockean directamente con `jest.fn()`.
+- **`ts-jest` elimina el paso de compilación:** otros frameworks requieren compilar el proyecto con `tsc` antes de correr las pruebas; `ts-jest` transpila al vuelo, lo que reduce el tiempo de setup local y en el pipeline CI.
+- **Coverage integrado con umbral configurable:** Jest genera reportes en formato `text`, `lcov` y `html` sin dependencias adicionales. El umbral del 75 % está configurado en `package.json` de cada servicio y falla el job `test` del pipeline si no se alcanza, convirtiendo la cobertura en un requisito real y no solo una métrica.
+- **`testMatch` aislado del código fuente:** la configuración `testMatch: ["<rootDir>/test/unit/**/*.spec.ts"]` asegura que los archivos de prueba nunca se incluyan en el build de producción generado por `tsc`.
+
+**Estructura de pruebas por servicio:**
+
+| Servicio           | Ubicación de pruebas                 | Ejemplos de qué se prueba                                                                            |
+| ------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `auth-service`     | `src/auth/test/unit/auth/`           | Registro con contraseña hasheada, login con JWT, actualización de perfil, validación de errores RPC. |
+| `admin-service`    | `src/admin-service/test/unit/admin/` | CRUD de cines, salas y funciones; manejo de duplicados y registros inexistentes.                     |
+| `api-gateway`      | `src/api-gateway/test/unit/common/`  | Guard de autenticación: rutas públicas vs. protegidas, validación de token JWT.                      |
+| Resto de servicios | `<servicio>/test/unit/`              | Lógica de negocio de cada módulo con repositorios y clientes gRPC mockeados.                         |
+
+**¿Para qué?**
+- Verificar la lógica de negocio de cada servicio en aislamiento total: sin base de datos real, sin red y sin otros microservicios activos, lo que hace que las pruebas sean deterministas y rápidas.
+- Actuar como gate del pipeline CI: el job `test` corre `./scripts/test-services.sh` que ejecuta Jest en cada microservicio; si alguna prueba falla o la cobertura cae por debajo del 75 %, el pipeline completo se detiene y no se construye ni despliega ninguna imagen.
+- Documentar el comportamiento esperado de cada servicio mediante casos ejecutables: un `.spec.ts` describe qué debe ocurrir cuando se registra un usuario con email duplicado, cuando se intenta comprar un asiento ya ocupado o cuando el token JWT está expirado.
+- Facilitar el refactoring seguro: al tener cobertura sobre la lógica de negocio, cualquier cambio interno en un servicio que rompa el contrato esperado será detectado por Jest antes de llegar al PR.
 
 ---
 
