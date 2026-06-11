@@ -1,7 +1,7 @@
 import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
 import { join } from 'path';
-import { ReservaService } from '../services/reserva.service';
+import { ReservaService } from '../reserva/reserva.service';
 import { RabbitMQPublisher } from '../rabbitmq/publisher';
 
 const PROTO_PATH = join(__dirname, '../../../protobufs/reserva.proto');

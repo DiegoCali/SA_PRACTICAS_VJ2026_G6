@@ -44,6 +44,8 @@ export interface ApiFuncionDetalle extends ApiFuncion {
   asientos_disponibles: number
   asientos_totales: number
   agotada: boolean
+  sala_filas?: number
+  sala_asientos_por_fila?: number
 }
 
 /* ── Selección / Reservas ─────────────────────────────────── */
@@ -91,6 +93,7 @@ export interface ApiRealizarCompraRequest {
   funcionId: string
   salaId: string
   asientosIds: string[]
+  precioUnitario: number
 }
 
 export interface ApiBoletoResponse {

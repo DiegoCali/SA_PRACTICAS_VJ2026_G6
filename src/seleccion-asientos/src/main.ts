@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { GrpcServer } from './grpc/server';
-import { ReservaService } from './services/reserva.service';
+import { ReservaService } from './reserva/reserva.service';
 import { RabbitMQPublisher } from './rabbitmq/publisher';
 
 async function bootstrap() {

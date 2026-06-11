@@ -79,6 +79,8 @@ export class UbicacionFuncionesController {
       precio: funcion.precio,
       formato: funcion.formato,
       idioma: funcion.idioma,
+      sala_filas: sala.filas,
+      sala_asientos_por_fila: sala.asientosPorFila,
     };
   }
 }

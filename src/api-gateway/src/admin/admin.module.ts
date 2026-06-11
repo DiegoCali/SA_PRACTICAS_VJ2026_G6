@@ -3,7 +3,6 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { resolveProtoPath } from '../utils/proto-resolver';
-import { AuthModule } from '../auth/auth.module'; // Import AuthModule for JwtAuthGuard
 
 @Module({
   imports: [
@@ -19,7 +18,6 @@ import { AuthModule } from '../auth/auth.module'; // Import AuthModule for JwtAu
         },
       },
     ]),
-    AuthModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],

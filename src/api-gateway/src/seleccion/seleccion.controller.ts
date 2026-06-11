@@ -1,10 +1,13 @@
 import { Controller, Post, Get, Delete, Body, Param, Query, HttpStatus, Res } from '@nestjs/common';
 import { SeleccionService } from './seleccion.service';
+import { Public } from '../common/decorators/public.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
 
 @Controller('seleccion')
 export class SeleccionController {
   constructor(private readonly seleccionService: SeleccionService) {}
 
+  @Roles('user')
   @Post('seleccionar')
   async seleccionar(
     @Body() body: { salaId: string; usuarioId: string; funcionId: string; asientosIds: string[] },
@@ -21,6 +24,7 @@ export class SeleccionController {
     }
   }
 
+  @Roles('user')
   @Get('reservas/:id')
   async obtenerReserva(@Param('id') id: string, @Res() res: any) {
     try {
@@ -34,6 +38,7 @@ export class SeleccionController {
     }
   }
 
+  @Roles('user')
   @Delete('reservas/:id')
   async cancelarReserva(@Param('id') id: string, @Res() res: any) {
     try {
@@ -47,6 +52,7 @@ export class SeleccionController {
     }
   }
 
+  @Public()
   @Get('mapa')
   async obtenerMapa(
     @Query('salaId') salaId: string,

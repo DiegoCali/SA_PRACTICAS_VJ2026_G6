@@ -5,12 +5,12 @@ import { Separator } from "@/components/ui/separator"
 import { Card, CardContent } from "@/components/ui/card"
 import SeatMap from "@/components/features/SeatMap"
 import { useBooking } from "@/contexts/BookingContext"
-import { ROOMS } from "@/data/rooms"
 import { getMapaAsientos } from "@/services/api"
+import type { Room } from "@/types/cinema"
 
 export default function SeatSelectionPage() {
   const navigate = useNavigate()
-  const { selectedShowtime, selectedSeats, toggleSeat, totalPrice, maxSeats, createReservation } =
+  const { selectedShowtime, selectedSeats, toggleSeat, totalPrice, maxSeats, createReservation, bookingMeta } =
     useBooking()
 
   const [reservedSeats, setReservedSeats] = React.useState<string[]>([])
@@ -18,9 +18,20 @@ export default function SeatSelectionPage() {
   const [submitting, setSubmitting] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
 
-  const room = selectedShowtime
-    ? ROOMS.find((r) => r.id === selectedShowtime.roomId)
-    : undefined
+  const room: Room | undefined = React.useMemo(() => {
+    if (!selectedShowtime?.filas || !selectedShowtime?.asientosPorFila) return undefined
+    const rows = Array.from({ length: selectedShowtime.filas }, (_, i) =>
+      String.fromCharCode(65 + i),
+    )
+    return {
+      id: selectedShowtime.roomId,
+      cinemaId: selectedShowtime.cinemaId,
+      name: "",
+      rows,
+      seatsPerRow: Object.fromEntries(rows.map((r) => [r, selectedShowtime.asientosPorFila!])),
+      accessibleSeats: [],
+    }
+  }, [selectedShowtime])
 
   React.useEffect(() => {
     if (!selectedShowtime) return
@@ -93,13 +104,16 @@ export default function SeatSelectionPage() {
               </h2>
 
               <p className="font-semibold text-foreground">
-                {selectedShowtime.id}
+                {bookingMeta?.movieTitle ?? "—"}
               </p>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                Sala {room.name}
+                {bookingMeta?.cinemaName ?? ""}
               </p>
               <p className="text-sm text-muted-foreground">
-                Función #{selectedShowtime.id}
+                {bookingMeta?.salaName ?? ""} · {selectedShowtime.format}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {selectedShowtime.date} · {selectedShowtime.time}
               </p>
 
               <Separator className="my-3" />

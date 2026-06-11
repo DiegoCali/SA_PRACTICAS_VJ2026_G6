@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ReservaController } from './controllers/reserva.controller';
-import { ReservaService } from './services/reserva.service';
-import { Reserva } from './entities/reserva.entity';
+import { ReservaController } from './reserva.controller';
+import { ReservaModule } from './reserva/reserva.module';
+import { Reserva } from './reserva/entities/reserva.entity';
 import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
 
 @Module({
@@ -24,10 +24,10 @@ import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
       }),
       inject: [ConfigService],
     }),
-    TypeOrmModule.forFeature([Reserva]),
+    ReservaModule,
     RabbitMQModule,
   ],
   controllers: [ReservaController],
-  providers: [ReservaService],
+  providers: [],
 })
 export class AppModule {}

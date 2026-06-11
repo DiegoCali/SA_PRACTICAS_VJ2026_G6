@@ -52,6 +52,8 @@ export interface Showtime {
   language: ShowtimeLanguage
   price: number
   reservedSeats: string[]
+  filas?: number
+  asientosPorFila?: number
 }
 
 export interface Seat {

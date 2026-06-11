@@ -7,7 +7,7 @@ import { Clapperboard } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function LoginPage() {
-  const { login, isAuthenticated } = useAuth()
+  const { login, isAuthenticated, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: Location })?.from?.pathname ?? "/"
@@ -18,8 +18,13 @@ export default function LoginPage() {
   const [loading, setLoading] = React.useState(false)
 
   React.useEffect(() => {
-    if (isAuthenticated) navigate(from, { replace: true })
-  }, [isAuthenticated, navigate, from])
+    if (!isAuthenticated) return
+    if (user?.rol === "admin") {
+      navigate("/admin", { replace: true })
+    } else {
+      navigate(from, { replace: true })
+    }
+  }, [isAuthenticated, user, navigate, from])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

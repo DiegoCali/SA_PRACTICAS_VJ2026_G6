@@ -79,4 +79,6 @@ message FuncionDetalle {
   int32 precio = 11;
   string formato = 12;
   string idioma = 13;
+  int32 sala_filas = 14;
+  int32 sala_asientos_por_fila = 15;
 }

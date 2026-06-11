@@ -11,6 +11,7 @@ interface CompraBoletosGrpc {
     funcionId: string;
     salaId: string;
     asientosIds: string[];
+    precioUnitario: number;
   }): Observable<any>;
   ConsultarCompra(data: { compraId: number }): Observable<any>;
   CancelarCompra(data: { compraId: number }): Observable<any>;
@@ -37,6 +38,7 @@ export class ComprasService implements OnModuleInit {
     funcionId: string;
     salaId: string;
     asientosIds: string[];
+    precioUnitario: number;
   }) {
     this.logger.log(`realizarCompra: enviando a gRPC: ${JSON.stringify(data)}`);
     try {

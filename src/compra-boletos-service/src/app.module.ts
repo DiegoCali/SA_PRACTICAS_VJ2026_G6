@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Compra } from './models/compra.model';
-import { Pago } from './models/pago.model';
-import { Boleto } from './models/boleto.model';
-import { ComprasModule } from './modules/compras/compras.module';
-import { PagosModule } from './modules/pagos/pagos.module';
+import { Compra } from './compras/entities/compra.entity';
+import { Pago } from './pagos/entities/pago.entity';
+import { Boleto } from './compras/entities/boleto.entity';
+import { ComprasModule } from './compras/compras.module';
+import { PagosModule } from './pagos/pagos.module';
 import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
 import { CacheModule } from './cache/cache.module';
 import { Consumer } from './rabbitmq/consumer';
