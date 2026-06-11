@@ -17,7 +17,7 @@ Esta carpeta contiene los siguientes diagramas correspondientes al core, tanto e
 
 ### Diagrama de Casos de Uso de Alto Nivel
 
-Este diagrama presenta la visión general de los casos de uso principales del core, identificando las interacciones de alto nivel entre el usuario y las funcionalidades centrales de la plataforma.
+Este diagrama presenta la visión general de los casos de uso principales del core, identificando las interacciones de alto nivel entre el cliente, el administrador y las funcionalidades centrales de la plataforma.
 
 ![Diagrama de Casos de Uso de Alto Nivel](./CDU_AltoNivel.svg)
 
