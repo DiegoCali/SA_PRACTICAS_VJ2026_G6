@@ -8,6 +8,7 @@ import {
   Eye,
   Pencil,
   ChevronDown,
+  CircleX,
 } from "lucide-react"
 import {
   Card,
@@ -27,10 +28,20 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
+import ConfirmDialog from "@/components/ui/confirm-dialog"
 import SeatMapPreview from "@/components/admin/SeatMapPreview"
-import { CITIES, CINEMAS } from "@/data/cinemas"
-import { ROOMS } from "@/data/rooms"
+import { CITIES } from "@/data/cinemas"
 import type { Cinema, Room } from "@/types/cinema"
+import {
+  getAllCinesAdmin,
+  createCineAdmin,
+  updateCineAdmin,
+  deleteCineAdmin,
+  getAllSalasAdmin,
+  createSalaAdmin,
+  updateSalaAdmin,
+  deleteSalaAdmin,
+} from "@/services/api"
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
 
@@ -38,13 +49,72 @@ function totalSeats(room: Room): number {
   return room.rows.reduce((sum, r) => sum + (room.seatsPerRow[r] ?? 0), 0)
 }
 
+function mapApiCineToCinema(apiCine: any): Cinema {
+  return {
+    id: apiCine.id,
+    name: apiCine.nombre,
+    cityId: apiCine.ciudad_id,
+    address: apiCine.direccion,
+  }
+}
+
+function mapApiSalaToRoom(apiSala: any): Room {
+  // Approximate rows and seats per row based on capacity
+  let seatsPerRow = 12
+  let numRows = Math.ceil(apiSala.capacidad / seatsPerRow)
+  if (numRows > 26) {
+    seatsPerRow = Math.ceil(apiSala.capacidad / 26)
+    numRows = 26
+  }
+  
+  const rows = ALPHABET.slice(0, numRows)
+  const seatsPerRowMap: Record<string, number> = {}
+  rows.forEach((r) => (seatsPerRowMap[r] = seatsPerRow))
+
+  return {
+    id: apiSala.id,
+    cinemaId: apiSala.cine_id,
+    name: apiSala.nombre,
+    rows,
+    seatsPerRow: seatsPerRowMap,
+    accessibleSeats: [],
+  }
+}
+
 export default function AdminCinemasPage() {
-  const [cinemas, setCinemas] = React.useState<Cinema[]>(CINEMAS)
-  const [rooms, setRooms] = React.useState<Room[]>(ROOMS)
-  const [selectedCinemaId, setSelectedCinemaId] = React.useState<number>(
-    CINEMAS[0]?.id ?? 0
-  )
+  const [cinemas, setCinemas] = React.useState<Cinema[]>([])
+  const [rooms, setRooms] = React.useState<Room[]>([])
+  const [selectedCinemaId, setSelectedCinemaId] = React.useState<number>(0)
   const [previewRoom, setPreviewRoom] = React.useState<Room | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = React.useState<{
+    type: "cinema" | "room"
+    id: number
+  } | null>(null)
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    async function loadData() {
+      try {
+        const token = localStorage.getItem("filmstars-token") ?? ""
+        const [cinesRes, salasRes] = await Promise.all([
+          getAllCinesAdmin(token),
+          getAllSalasAdmin(token),
+        ])
+        
+        const mappedCines = (cinesRes.cines || []).map(mapApiCineToCinema)
+        const mappedSalas = (salasRes.salas || []).map(mapApiSalaToRoom)
+        
+        setCinemas(mappedCines)
+        setRooms(mappedSalas)
+        if (mappedCines.length > 0) {
+          setSelectedCinemaId(mappedCines[0].id)
+        }
+      } catch (err) {
+        console.error("Error loading admin data:", err)
+      }
+    }
+    loadData()
+  }, [])
 
   // Cinema form (create + edit)
   const [showCinemaForm, setShowCinemaForm] = React.useState(false)
@@ -89,46 +159,39 @@ export default function AdminCinemasPage() {
     setShowCinemaForm(true)
   }
 
-  function handleSubmitCinema(e: React.FormEvent) {
+  async function handleSubmitCinema(e: React.FormEvent) {
     e.preventDefault()
     if (!cinemaForm.name.trim()) return
-    if (editingCinemaId !== null) {
-      setCinemas((prev) =>
-        prev.map((c) =>
-          c.id === editingCinemaId
-            ? {
-                ...c,
-                name: cinemaForm.name.trim(),
-                cityId: Number(cinemaForm.cityId),
-                address: cinemaForm.address.trim(),
-              }
-            : c
-        )
-      )
-    } else {
-      const id = Math.max(0, ...cinemas.map((c) => c.id)) + 1
-      setCinemas((prev) => [
-        ...prev,
-        {
-          id,
-          name: cinemaForm.name.trim(),
-          cityId: Number(cinemaForm.cityId),
-          address: cinemaForm.address.trim(),
-        },
-      ])
-      setSelectedCinemaId(id)
+    const token = localStorage.getItem("filmstars-token") ?? ""
+
+    const data = {
+      nombre: cinemaForm.name.trim(),
+      ciudad_id: Number(cinemaForm.cityId),
+      direccion: cinemaForm.address.trim(),
     }
-    setShowCinemaForm(false)
-    setEditingCinemaId(null)
+
+    try {
+      if (editingCinemaId !== null) {
+        const res = await updateCineAdmin(editingCinemaId, data, token)
+        setCinemas((prev) =>
+          prev.map((c) => (c.id === editingCinemaId ? mapApiCineToCinema(res) : c))
+        )
+      } else {
+        const res = await createCineAdmin(data, token)
+        const newCinema = mapApiCineToCinema(res)
+        setCinemas((prev) => [...prev, newCinema])
+        setSelectedCinemaId(newCinema.id)
+      }
+      setShowCinemaForm(false)
+      setEditingCinemaId(null)
+    } catch (err) {
+      setErrorMsg("Error al guardar cine")
+      console.error(err)
+    }
   }
 
   function handleDeleteCinema(id: number) {
-    setCinemas((prev) => prev.filter((c) => c.id !== id))
-    setRooms((prev) => prev.filter((r) => r.cinemaId !== id))
-    if (selectedCinemaId === id) {
-      const next = cinemas.find((c) => c.id !== id)
-      setSelectedCinemaId(next?.id ?? 0)
-    }
+    setDeleteConfirm({ type: "cinema", id })
   }
 
   function openNewRoom() {
@@ -147,44 +210,66 @@ export default function AdminCinemasPage() {
     setShowRoomForm(true)
   }
 
-  function handleSubmitRoom(e: React.FormEvent) {
+  async function handleSubmitRoom(e: React.FormEvent) {
     e.preventDefault()
     if (!roomForm.name.trim() || !selectedCinema) return
     const rowCount = Math.min(Math.max(1, roomForm.rowCount), 26)
     const perRow = Math.min(Math.max(1, roomForm.seatsPerRow), 30)
-    const rows = ALPHABET.slice(0, rowCount)
-    const seatsPerRow: Record<string, number> = {}
-    rows.forEach((r) => (seatsPerRow[r] = perRow))
+    const capacidad = rowCount * perRow
 
-    if (editingRoomId !== null) {
-      setRooms((prev) =>
-        prev.map((r) =>
-          r.id === editingRoomId
-            ? { ...r, name: roomForm.name.trim(), rows, seatsPerRow }
-            : r
-        )
-      )
-    } else {
-      const id = Math.max(0, ...rooms.map((r) => r.id)) + 1
-      setRooms((prev) => [
-        ...prev,
-        {
-          id,
-          cinemaId: selectedCinema.id,
-          name: roomForm.name.trim(),
-          rows,
-          seatsPerRow,
-          accessibleSeats: [],
-        },
-      ])
+    const data = {
+      nombre: roomForm.name.trim(),
+      capacidad,
+      cine_id: selectedCinema.id,
     }
-    setRoomForm({ name: "", rowCount: 8, seatsPerRow: 12 })
-    setShowRoomForm(false)
-    setEditingRoomId(null)
+
+    const token = localStorage.getItem("filmstars-token") ?? ""
+
+    try {
+      if (editingRoomId !== null) {
+        const res = await updateSalaAdmin(editingRoomId, data, token)
+        setRooms((prev) =>
+          prev.map((r) => (r.id === editingRoomId ? mapApiSalaToRoom(res) : r))
+        )
+      } else {
+        const res = await createSalaAdmin(data, token)
+        setRooms((prev) => [...prev, mapApiSalaToRoom(res)])
+      }
+      setRoomForm({ name: "", rowCount: 8, seatsPerRow: 12 })
+      setShowRoomForm(false)
+      setEditingRoomId(null)
+    } catch (err) {
+      setErrorMsg("Error al guardar sala")
+      console.error(err)
+    }
   }
 
   function handleDeleteRoom(id: number) {
-    setRooms((prev) => prev.filter((r) => r.id !== id))
+    setDeleteConfirm({ type: "room", id })
+  }
+
+  function executeDelete() {
+    if (!deleteConfirm) return
+    const token = localStorage.getItem("filmstars-token") ?? ""
+    const { type, id } = deleteConfirm
+    setDeleteConfirm(null)
+
+    if (type === "cinema") {
+      deleteCineAdmin(id, token)
+        .then(() => {
+          setCinemas((prev) => prev.filter((c) => c.id !== id))
+          setRooms((prev) => prev.filter((r) => r.cinemaId !== id))
+          if (selectedCinemaId === id) {
+            const next = cinemas.find((c) => c.id !== id)
+            setSelectedCinemaId(next?.id ?? 0)
+          }
+        })
+        .catch((err: any) => setErrorMsg(err.message || "Error al eliminar cine"))
+    } else {
+      deleteSalaAdmin(id, token)
+        .then(() => setRooms((prev) => prev.filter((r) => r.id !== id)))
+        .catch((err: any) => setErrorMsg(err.message || "Error al eliminar sala"))
+    }
   }
 
   return (
@@ -564,6 +649,37 @@ export default function AdminCinemasPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {errorMsg && (
+        <div className="fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-lg">
+          <CircleX className="h-4 w-4 shrink-0" />
+          <span>{errorMsg}</span>
+          <button
+            onClick={() => setErrorMsg(null)}
+            className="ml-2 rounded-full p-1 hover:bg-destructive/20"
+          >
+            <CircleX className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={deleteConfirm?.type === "cinema"}
+        onOpenChange={(open) => !open && setDeleteConfirm(null)}
+        title="Eliminar cine"
+        description="¿Seguro que deseas eliminar este cine? También se eliminarán todas sus salas y funciones asociadas."
+        confirmLabel="Eliminar"
+        onConfirm={executeDelete}
+      />
+
+      <ConfirmDialog
+        open={deleteConfirm?.type === "room"}
+        onOpenChange={(open) => !open && setDeleteConfirm(null)}
+        title="Eliminar sala"
+        description="¿Seguro que deseas eliminar esta sala? También se eliminarán sus funciones programadas."
+        confirmLabel="Eliminar"
+        onConfirm={executeDelete}
+      />
     </div>
   )
 }

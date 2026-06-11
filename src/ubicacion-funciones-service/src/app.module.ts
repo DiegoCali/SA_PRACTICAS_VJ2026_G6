@@ -8,6 +8,7 @@ import { Sala } from './sala/entities/sala.entity';
 import { Funcion } from './funcion/entities/funcion.entity';
 import { FuncionModule } from './funcion/funcion.module';
 import { UbicacionFuncionesController } from './ubicacion-funciones.controller';
+import { SchemaInitService } from './schema-init.service';
 
 @Module({
   imports: [
@@ -26,5 +27,6 @@ import { UbicacionFuncionesController } from './ubicacion-funciones.controller';
     FuncionModule,
   ],
   controllers: [UbicacionFuncionesController],
+  providers: [SchemaInitService],
 })
 export class AppModule {}

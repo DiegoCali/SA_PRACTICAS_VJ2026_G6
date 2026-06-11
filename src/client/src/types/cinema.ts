@@ -66,6 +66,7 @@ export interface User {
   name: string
   email: string
   passwordHash: string
+  rol?: string
 }
 
 export interface Ticket {

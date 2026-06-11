@@ -38,15 +38,15 @@ export const appRouter = createBrowserRouter([
           { path: "perfil", element: <ProfilePage /> },
         ],
       },
-    ],
-  },
-  {
-    path: "/admin",
-    element: <AdminLayout />,
-    children: [
-      { index: true, element: <AdminOverviewPage /> },
-      { path: "cines", element: <AdminCinemasPage /> },
-      { path: "funciones", element: <AdminShowtimesPage /> },
+      {
+        path: "admin",
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <AdminOverviewPage /> },
+          { path: "cines", element: <AdminCinemasPage /> },
+          { path: "funciones", element: <AdminShowtimesPage /> },
+        ],
+      },
     ],
   },
 ])

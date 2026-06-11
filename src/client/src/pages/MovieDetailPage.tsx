@@ -156,9 +156,9 @@ export default function MovieDetailPage() {
       roomId: room?.id ?? 0,
       date: formatFecha(selectedFuncion.horario),
       time: formatHora(selectedFuncion.horario),
-      format: "2D",
-      language: "ESP",
-      price: 55,
+      format: (detalle.formato ?? selectedFuncion.formato ?? "2D") as Showtime["format"],
+      language: (detalle.idioma ?? selectedFuncion.idioma ?? "ESP") as Showtime["language"],
+      price: detalle.precio ?? selectedFuncion.precio ?? 55,
       reservedSeats: [],
     }
 
@@ -418,7 +418,7 @@ export default function MovieDetailPage() {
                               <span
                                 className={`mt-2 text-sm font-bold ${isSelected ? "text-primary-foreground" : "text-foreground"}`}
                               >
-                                Q55
+                                Q{fn.precio ?? 55}
                               </span>
                             </button>
                           )

@@ -11,6 +11,7 @@ import {
   LogOut,
   Settings,
   Clapperboard,
+  Shield,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -96,6 +97,14 @@ export default function Navbar() {
             >
               Cartelera
             </Link>
+            {user?.rol === "admin" && (
+              <Link
+                to="/admin"
+                className="rounded-lg px-5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                Panel Admin
+              </Link>
+            )}
           </div>
         </div>
 
@@ -164,6 +173,15 @@ export default function Navbar() {
                         {user.email}
                       </p>
                     </div>
+                    {user.rol === "admin" && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
+                      >
+                        <Shield className="h-4 w-4" /> Panel Admin
+                      </Link>
+                    )}
                     <Link
                       to="/perfil"
                       onClick={() => setUserMenuOpen(false)}
@@ -221,7 +239,10 @@ export default function Navbar() {
               </form>
 
               {/* Nav links */}
-              {[{ label: "Cartelera", to: "/peliculas" }].map((link) => (
+              {[
+                { label: "Cartelera", to: "/peliculas" },
+                ...(user?.rol === "admin" ? [{ label: "Panel Admin", to: "/admin" }] : []),
+              ].map((link) => (
                 <Link
                   key={link.label}
                   to={link.to}

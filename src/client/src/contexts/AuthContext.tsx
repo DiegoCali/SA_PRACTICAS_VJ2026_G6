@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!token) return null
       const payload = parseToken(token)
       if (payload) {
-        return { id: payload.id.toString(), name: payload.nombre, email: payload.email || '' }
+        return { id: payload.id.toString(), name: payload.nombre, email: payload.email || '', rol: payload.rol }
       }
       return null
     }
@@ -63,12 +63,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!token) return
     getProfile(token)
       .then((profile) => {
-        setUser({ id: profile.id.toString(), name: profile.nombre, email: profile.email })
+        setUser({ id: profile.id.toString(), name: profile.nombre, email: profile.email, rol: profile.rol })
       })
       .catch(() => {
         const payload = parseToken(token)
         if (payload) {
-          setUser({ id: payload.id.toString(), name: payload.nombre, email: payload.email || '' })
+          setUser({ id: payload.id.toString(), name: payload.nombre, email: payload.email || '', rol: payload.rol })
         }
       })
   }, [])
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(TOKEN_KEY, token)
 
         const payload = parseToken(token)
-        setUser({ id: payload.id.toString(), name: payload.nombre, email })
+        setUser({ id: payload.id.toString(), name: payload.nombre, email, rol: payload.rol })
 
         return { ok: true }
       } catch (error) {
@@ -175,7 +175,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (resData.access_token) {
            localStorage.setItem(TOKEN_KEY, resData.access_token)
            const payload = parseToken(resData.access_token)
-           setUser({ id: payload.id.toString(), name: payload.nombre, email: payload.email || data.email || '' })
+           setUser({ id: payload.id.toString(), name: payload.nombre, email: payload.email || data.email || '', rol: payload.rol })
         }
 
         return { ok: true }

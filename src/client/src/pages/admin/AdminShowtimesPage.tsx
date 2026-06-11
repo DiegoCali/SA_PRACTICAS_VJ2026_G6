@@ -13,6 +13,7 @@ import {
   Languages,
   Pencil,
   ChevronDown,
+  CircleX,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -23,18 +24,28 @@ import {
   CardDescription,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import ConfirmDialog from "@/components/ui/confirm-dialog"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { CINEMAS } from "@/data/cinemas"
-import { ROOMS } from "@/data/rooms"
-import { SHOWTIMES } from "@/data/showtimes"
-import { ALL_MOVIES } from "@/data/movies"
 import type {
+  Movie,
   Showtime,
   ShowtimeFormat,
   ShowtimeLanguage,
   MovieCategory,
+  Cinema,
+  Room
 } from "@/types/cinema"
+import {
+  getAllCinesAdmin,
+  getAllSalasAdmin,
+  getAllFuncionesAdmin,
+  createFuncionAdmin,
+  updateFuncionAdmin,
+  deleteFuncionAdmin,
+  getPeliculas,
+  mapPeliculaToMovie,
+} from "@/services/api"
 
 const FORMATS: ShowtimeFormat[] = ["2D", "3D", "IMAX", "4DX"]
 const LANGUAGES: { value: ShowtimeLanguage; label: string }[] = [
@@ -57,16 +68,6 @@ const CATEGORY_FILTERS: { value: MovieCategory | "all"; label: string }[] = [
   { value: "preventa", label: "Pre-ventas" },
   { value: "reestreno", label: "Re-estrenos" },
 ]
-
-function movieById(id: number) {
-  return ALL_MOVIES.find((m) => m.id === id)
-}
-function cinemaById(id: number) {
-  return CINEMAS.find((c) => c.id === id)
-}
-function roomById(id: number) {
-  return ROOMS.find((r) => r.id === id)
-}
 
 function formatDate(date: string) {
   const d = new Date(date + "T00:00:00")
@@ -95,9 +96,41 @@ function SelectField({
   )
 }
 
+function roomCapacity(room: Room | undefined) {
+  if (!room) return 100
+  const calculated = room.rows.reduce(
+    (sum, row) => sum + (room.seatsPerRow[row] ?? 0),
+    0,
+  )
+  return calculated || 100
+}
+
+function mapApiFuncionToShowtime(
+  apiFuncion: any,
+  rooms: Room[],
+): Showtime {
+  const dateObj = new Date(apiFuncion.horario)
+  const date = dateObj.toISOString().split("T")[0]
+  const time = dateObj.toISOString().split("T")[1].substring(0, 5)
+  const room = rooms.find((r) => r.id === apiFuncion.sala_id)
+
+  return {
+    id: apiFuncion.id,
+    movieId: apiFuncion.pelicula_id,
+    cinemaId: room?.cinemaId ?? 0,
+    roomId: apiFuncion.sala_id,
+    date,
+    time,
+    format: (apiFuncion.formato ?? "2D") as ShowtimeFormat,
+    language: (apiFuncion.idioma ?? "ESP") as ShowtimeLanguage,
+    price: apiFuncion.precio ?? 55,
+    reservedSeats: [],
+  }
+}
+
 const EMPTY_FORM = {
-  movieId: ALL_MOVIES[0]?.id ?? 0,
-  cinemaId: CINEMAS[0]?.id ?? 0,
+  movieId: 0,
+  cinemaId: 0,
   roomId: 0,
   date: "2026-06-07",
   time: "18:00",
@@ -107,7 +140,11 @@ const EMPTY_FORM = {
 }
 
 export default function AdminShowtimesPage() {
-  const [showtimes, setShowtimes] = React.useState<Showtime[]>(SHOWTIMES)
+  const [movies, setMovies] = React.useState<Movie[]>([])
+  const [cinemas, setCinemas] = React.useState<Cinema[]>([])
+  const [rooms, setRooms] = React.useState<Room[]>([])
+  const [showtimes, setShowtimes] = React.useState<Showtime[]>([])
+
   const [showForm, setShowForm] = React.useState(false)
   const [editingId, setEditingId] = React.useState<number | null>(null)
   const [form, setForm] = React.useState(EMPTY_FORM)
@@ -115,16 +152,79 @@ export default function AdminShowtimesPage() {
   const [filterCategory, setFilterCategory] = React.useState<
     MovieCategory | "all"
   >("all")
+  const [deleteConfirmId, setDeleteConfirmId] = React.useState<number | null>(
+    null
+  )
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null)
 
-  const formCinemaRooms = ROOMS.filter((r) => r.cinemaId === form.cinemaId)
+  React.useEffect(() => {
+    async function loadData() {
+      try {
+        const token = localStorage.getItem("filmstars-token") ?? ""
+        const [peliculasRes, cinesRes, salasRes, funcionesRes] = await Promise.all([
+          getPeliculas(),
+          getAllCinesAdmin(token),
+          getAllSalasAdmin(token),
+          getAllFuncionesAdmin(token),
+        ])
+        const mappedMovies = peliculasRes.map(mapPeliculaToMovie)
+        
+        const mappedCines = (cinesRes.cines || []).map((apiCine: any) => ({
+          id: apiCine.id,
+          name: apiCine.nombre,
+          cityId: apiCine.ciudad_id,
+          address: apiCine.direccion,
+        }))
+        
+        const mappedSalas = (salasRes.salas || []).map((apiSala: any) => ({
+          id: apiSala.id,
+          cinemaId: apiSala.cine_id,
+          name: apiSala.nombre,
+          rows: [],
+          seatsPerRow: {},
+          accessibleSeats: [],
+        }))
+
+        const mappedFunciones = (funcionesRes.funciones || []).map((apiFuncion: any) =>
+          mapApiFuncionToShowtime(apiFuncion, mappedSalas)
+        )
+        
+        setMovies(mappedMovies)
+        setCinemas(mappedCines)
+        setRooms(mappedSalas)
+        setShowtimes(mappedFunciones)
+        if (mappedCines.length > 0 || mappedMovies.length > 0) {
+          setForm(p => ({
+            ...p,
+            movieId: mappedMovies[0]?.id ?? p.movieId,
+            cinemaId: mappedCines[0]?.id ?? p.cinemaId,
+          }))
+        }
+      } catch (err) {
+        console.error("Error loading admin data:", err)
+      }
+    }
+    loadData()
+  }, [])
+
+  const formCinemaRooms = rooms.filter((r) => r.cinemaId === form.cinemaId)
 
   // Keep roomId valid when cinema changes
   React.useEffect(() => {
-    if (!formCinemaRooms.some((r) => r.id === form.roomId)) {
+    if (formCinemaRooms.length > 0 && !formCinemaRooms.some((r) => r.id === form.roomId)) {
       setForm((p) => ({ ...p, roomId: formCinemaRooms[0]?.id ?? 0 }))
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.cinemaId])
+  }, [form.cinemaId, formCinemaRooms])
+
+  function movieById(id: number) {
+    return movies.find((m) => m.id === id)
+  }
+  function cinemaById(id: number) {
+    return cinemas.find((c) => c.id === id)
+  }
+  function roomById(id: number) {
+    return rooms.find((r) => r.id === id)
+  }
 
   const filtered = showtimes.filter((s) => {
     if (filterCinema !== "all" && s.cinemaId !== filterCinema) return false
@@ -141,8 +241,13 @@ export default function AdminShowtimesPage() {
 
   function openNew() {
     setEditingId(null)
-    setForm(EMPTY_FORM)
+    setForm({
+      ...EMPTY_FORM,
+      movieId: movies[0]?.id ?? 0,
+      cinemaId: cinemas[0]?.id ?? 0,
+    })
     setShowForm(true)
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   function openEdit(s: Showtime) {
@@ -158,54 +263,62 @@ export default function AdminShowtimesPage() {
       price: s.price,
     })
     setShowForm(true)
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!form.roomId) return
-    if (editingId !== null) {
-      setShowtimes((prev) =>
-        prev.map((s) =>
-          s.id === editingId
-            ? {
-                ...s,
-                movieId: Number(form.movieId),
-                cinemaId: Number(form.cinemaId),
-                roomId: Number(form.roomId),
-                date: form.date,
-                time: form.time,
-                format: form.format,
-                language: form.language,
-                price: Number(form.price),
-              }
-            : s
-        )
-      )
-    } else {
-      const id = Math.max(0, ...showtimes.map((s) => s.id)) + 1
-      setShowtimes((prev) => [
-        ...prev,
-        {
-          id,
-          movieId: Number(form.movieId),
-          cinemaId: Number(form.cinemaId),
-          roomId: Number(form.roomId),
-          date: form.date,
-          time: form.time,
-          format: form.format,
-          language: form.language,
-          price: Number(form.price),
-          reservedSeats: [],
-        },
-      ])
+    if (!form.roomId || !form.movieId) return
+    
+    const token = localStorage.getItem("filmstars-token") ?? ""
+    const selectedRoom = rooms.find((r) => r.id === Number(form.roomId))
+    const data = {
+      sala_id: Number(form.roomId),
+      pelicula_id: Number(form.movieId),
+      horario: `${form.date}T${form.time}:00Z`,
+      asientos_disponibles: roomCapacity(selectedRoom),
+      precio: Number(form.price),
+      formato: form.format,
+      idioma: form.language,
     }
-    setForm(EMPTY_FORM)
-    setShowForm(false)
-    setEditingId(null)
+
+    try {
+      if (editingId !== null) {
+        const res = await updateFuncionAdmin(editingId, data, token)
+        setShowtimes((prev) =>
+          prev.map((s) =>
+            s.id === editingId ? mapApiFuncionToShowtime(res, rooms) : s
+          )
+        )
+      } else {
+        const res = await createFuncionAdmin(data, token)
+        setShowtimes((prev) => [
+          ...prev,
+          mapApiFuncionToShowtime(res, rooms),
+        ])
+      }
+      setForm(EMPTY_FORM)
+      setShowForm(false)
+      setEditingId(null)
+    } catch (err) {
+      setErrorMsg("Error al guardar función")
+      console.error(err)
+    }
   }
 
   function handleDelete(id: number) {
-    setShowtimes((prev) => prev.filter((s) => s.id !== id))
+    setDeleteConfirmId(id)
+  }
+
+  function executeDelete() {
+    if (deleteConfirmId === null) return
+    const token = localStorage.getItem("filmstars-token") ?? ""
+    const id = deleteConfirmId
+    setDeleteConfirmId(null)
+
+    deleteFuncionAdmin(id, token)
+      .then(() => setShowtimes((prev) => prev.filter((s) => s.id !== id)))
+      .catch((err: any) => setErrorMsg(err.message || "Error al eliminar función"))
   }
 
   return (
@@ -250,7 +363,7 @@ export default function AdminShowtimesPage() {
                     setForm((p) => ({ ...p, movieId: Number(e.target.value) }))
                   }
                 >
-                  {ALL_MOVIES.map((m) => (
+                  {movies.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.title} ({CATEGORY_META[m.category].label})
                     </option>
@@ -268,7 +381,7 @@ export default function AdminShowtimesPage() {
                     setForm((p) => ({ ...p, cinemaId: Number(e.target.value) }))
                   }
                 >
-                  {CINEMAS.map((c) => (
+                  {cinemas.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
@@ -427,7 +540,7 @@ export default function AdminShowtimesPage() {
             className="w-full sm:w-56"
           >
             <option value="all">Todos</option>
-            {CINEMAS.map((c) => (
+            {cinemas.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
@@ -536,6 +649,28 @@ export default function AdminShowtimesPage() {
           </div>
         )}
       </div>
+
+      {errorMsg && (
+        <div className="fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-lg">
+          <CircleX className="h-4 w-4 shrink-0" />
+          <span>{errorMsg}</span>
+          <button
+            onClick={() => setErrorMsg(null)}
+            className="ml-2 rounded-full p-1 hover:bg-destructive/20"
+          >
+            <CircleX className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={deleteConfirmId !== null}
+        onOpenChange={(open) => !open && setDeleteConfirmId(null)}
+        title="Eliminar función"
+        description="¿Seguro que deseas eliminar esta función?"
+        confirmLabel="Eliminar"
+        onConfirm={executeDelete}
+      />
     </div>
   )
 }
