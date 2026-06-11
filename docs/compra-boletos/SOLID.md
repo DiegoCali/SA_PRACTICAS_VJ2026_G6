@@ -6,21 +6,21 @@
 
 **Dónde se aplicó:**
 - `src/compra-boletos-service/src/modules/compras/compras.controller.ts` — Controlador gRPC de compras.
-![alt text](image.png)
+![alt text](img/image.png)
 - `src/compra-boletos-service/src/modules/compras/compras.service.ts` — Lógica de compra, emisión de boletos y cancelación.
-![alt text](image-1.png)
+![alt text](img/image-1.png)
 - `src/compra-boletos-service/src/modules/pagos/pagos.service.ts` — Procesamiento de pago simulado.
-![alt text](image-2.png)
+![alt text](img/image-2.png)
 - `src/compra-boletos-service/src/cache/reserva-cache.service.ts` — Cache temporal de reservas recibidas por eventos.
-![alt text](image-3.png)
+![alt text](img/image-3.png)
 - `src/compra-boletos-service/src/rabbitmq/publisher.ts` — Publicador de eventos RabbitMQ.
-![alt text](image-4.png)
+![alt text](img/image-4.png)
 - `src/compra-boletos-service/src/rabbitmq/consumer.ts` — Consumidor de eventos RabbitMQ.
-![alt text](image-5.png)
+![alt text](img/image-5.png)
 - `src/compra-boletos-service/src/models/compra.model.ts` — Entidad `Compra`.
-![alt text](image-6.png)
+![alt text](img/image-6.png)
 - `src/compra-boletos-service/src/models/pago.model.ts` — Entidad `Pago`.
-![alt text](image-7.png)
+![alt text](img/image-7.png)
 
 **Cómo se aplicó:**
 - `ComprasController` solo recibe llamadas gRPC (`RealizarCompra`, `CancelarCompra`, `ConsultarCompra`) y delega la lógica a `ComprasService`.
@@ -43,15 +43,15 @@
 
 **Dónde se aplicó:**
 - `src/compra-boletos-service/src/app.module.ts` — Composición de módulos del servicio.
-![alt text](image-8.png)
+![alt text](img/image-8.png)
 - `src/compra-boletos-service/src/modules/compras/compras.module.ts` — Módulo de compras.
-![alt text](image-9.png)
+![alt text](img/image-9.png)
 - `src/compra-boletos-service/src/modules/pagos/pagos.module.ts` — Módulo de pagos.
-![alt text](image-10.png)
+![alt text](img/image-10.png)
 - `src/compra-boletos-service/src/rabbitmq/rabbitmq.module.ts` — Módulo de mensajería.
-![alt text](image-11.png)
+![alt text](img/image-11.png)
 - `src/compra-boletos-service/src/modules/compras/compras.controller.ts` — Métodos gRPC separados.
-![alt text](image-12.png)
+![alt text](img/image-12.png)
 
 **Cómo se aplicó:**
 - `AppModule` integra módulos independientes (`CacheModule`, `RabbitMQModule`, `PagosModule`, `ComprasModule`). Nuevas capacidades pueden agregarse como módulos sin reescribir los existentes.
@@ -69,11 +69,11 @@
 
 **Dónde se aplicó:**
 - `src/compra-boletos-service/src/cache/reserva-cache.service.ts` — Implementa `OnModuleInit`.
-![alt text](image-13.png)
+![alt text](img/image-13.png)
 - `src/compra-boletos-service/src/rabbitmq/publisher.ts` — Implementa `OnModuleInit`.
-![alt text](image-14.png)
+![alt text](img/image-14.png)
 - `src/compra-boletos-service/src/rabbitmq/consumer.ts` — Implementa `OnModuleInit`.
-![alt text](image-15.png)
+![alt text](img/image-15.png)
 
 **Cómo se aplicó:**
 - `ReservaCacheService`, `Publisher` y `Consumer` implementan el contrato de ciclo de vida `OnModuleInit` de NestJS.
@@ -91,13 +91,13 @@
 
 **Dónde se aplicó:**
 - `src/compra-boletos-service/src/modules/compras/compras.controller.ts` — Métodos gRPC segregados.
-![alt text](image-16.png)
+![alt text](img/image-16.png)
 - `src/compra-boletos-service/src/modules/compras/compras.service.ts` — Métodos de negocio separados.
-![alt text](image-17.png)
+![alt text](img/image-17.png)
 - `src/compra-boletos-service/src/cache/reserva-cache.service.ts` — Interfaz `ReservaCacheData`.
-![alt text](image-18.png)
+![alt text](img/image-18.png)
 - `src/protobufs/compra-boletos-service.proto` — Contrato gRPC del servicio de compra.
-![alt text](image-19.png)
+![alt text](img/image-19.png)
 
 **Cómo se aplicó:**
 - El controlador separa las operaciones en métodos específicos: `realizarCompra`, `cancelarCompra` y `consultarCompra`.
@@ -116,13 +116,13 @@
 
 **Dónde se aplicó:**
 - `src/compra-boletos-service/src/modules/compras/compras.controller.ts` — Dependencia de `ComprasService`.
-![alt text](image-20.png)
+![alt text](img/image-20.png)
 - `src/compra-boletos-service/src/modules/compras/compras.service.ts` — Dependencias de repositorios, cache, pagos y publisher.
-![alt text](image-21.png)
+![alt text](img/image-21.png)
 - `src/compra-boletos-service/src/app.module.ts` — Configuración de TypeORM mediante `TypeOrmModule.forRootAsync()`.
-![alt text](image-22.png)
+![alt text](img/image-22.png)
 - `src/compra-boletos-service/src/modules/compras/compras.module.ts` — Registro de repositorios con `TypeOrmModule.forFeature()`.
-![alt text](image-23.png)
+![alt text](img/image-23.png)
 
 **Cómo se aplicó:**
 - `ComprasController` recibe `ComprasService` por inyección de dependencias, sin instanciarlo directamente.

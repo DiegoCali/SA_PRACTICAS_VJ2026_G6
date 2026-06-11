@@ -1,6 +1,12 @@
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
-import { AdminService } from './admin.service';
+import { AdminService } from '../services/admin.service';
+import { CreateCineDto } from '../dto/create-cine.dto';
+import { UpdateCineDto } from '../dto/update-cine.dto';
+import { CreateSalaDto } from '../dto/create-sala.dto';
+import { UpdateSalaDto } from '../dto/update-sala.dto';
+import { CreateFuncionDto } from '../dto/create-funcion.dto';
+import { UpdateFuncionDto } from '../dto/update-funcion.dto';
 
 @Controller()
 export class AdminController {
@@ -13,12 +19,12 @@ export class AdminController {
   }
 
   @GrpcMethod('AdminService', 'CreateCine')
-  async createCine(data: any) {
+  async createCine(data: CreateCineDto) {
     return this.adminService.createCine(data);
   }
 
   @GrpcMethod('AdminService', 'UpdateCine')
-  async updateCine(data: any) {
+  async updateCine(data: UpdateCineDto) {
     return this.adminService.updateCine(data);
   }
 
@@ -34,12 +40,12 @@ export class AdminController {
   }
 
   @GrpcMethod('AdminService', 'CreateSala')
-  async createSala(data: any) {
+  async createSala(data: CreateSalaDto) {
     return this.adminService.createSala(data);
   }
 
   @GrpcMethod('AdminService', 'UpdateSala')
-  async updateSala(data: any) {
+  async updateSala(data: UpdateSalaDto) {
     return this.adminService.updateSala(data);
   }
 
@@ -58,13 +64,13 @@ export class AdminController {
   }
 
   @GrpcMethod('AdminService', 'CreateFuncion')
-  async createFuncion(data: any) {
+  async createFuncion(data: CreateFuncionDto) {
     const result = await this.adminService.createFuncion(data);
     return { ...result, horario: result.horario.toISOString() };
   }
 
   @GrpcMethod('AdminService', 'UpdateFuncion')
-  async updateFuncion(data: any) {
+  async updateFuncion(data: UpdateFuncionDto) {
     const result = await this.adminService.updateFuncion(data);
     if (!result) throw new Error('Funcion no encontrada');
     return { ...result, horario: result.horario.toISOString() };
