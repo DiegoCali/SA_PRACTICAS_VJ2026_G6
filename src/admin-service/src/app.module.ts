@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminModule } from './admin/admin.module';
-import { SchemaInitService } from './schema-init.service';
+import { SchemaInitService } from './common/schema-init.service';
 
 @Module({
   imports: [
@@ -13,7 +13,7 @@ import { SchemaInitService } from './schema-init.service';
       password: process.env.DB_PASSWORD ?? 'password',
       database: process.env.DB_NAME ?? 'ubicacion_funciones_db',
       autoLoadEntities: true,
-      synchronize: false, // Don't synchronize schema, managed by ubicacion-funciones init.sql
+      synchronize: false,
     }),
     AdminModule,
   ],

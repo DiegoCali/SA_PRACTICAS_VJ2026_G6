@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { Cine } from './entities/cine.entity';
-import { Sala } from './entities/sala.entity';
-import { Funcion } from './entities/funcion.entity';
+import { Cine } from '../entities/cine.entity';
+import { Sala } from '../entities/sala.entity';
+import { Funcion } from '../entities/funcion.entity';
+import { CreateCineDto } from '../dto/create-cine.dto';
+import { UpdateCineDto } from '../dto/update-cine.dto';
+import { CreateSalaDto } from '../dto/create-sala.dto';
+import { UpdateSalaDto } from '../dto/update-sala.dto';
+import { CreateFuncionDto } from '../dto/create-funcion.dto';
+import { UpdateFuncionDto } from '../dto/update-funcion.dto';
 
 @Injectable()
 export class AdminService {
@@ -22,12 +28,12 @@ export class AdminService {
     return { cines };
   }
 
-  async createCine(data: any): Promise<Cine> {
+  async createCine(data: CreateCineDto): Promise<Cine> {
     const newCine = this.cineRepository.create(data as Partial<Cine>);
     return this.cineRepository.save(newCine) as Promise<Cine>;
   }
 
-  async updateCine(data: any): Promise<Cine | null> {
+  async updateCine(data: UpdateCineDto): Promise<Cine | null> {
     const { id, ...updateData } = data;
     const result = await this.cineRepository.update(id, updateData);
     if (!result.affected) {
@@ -62,12 +68,12 @@ export class AdminService {
     return { salas };
   }
 
-  async createSala(data: any): Promise<Sala> {
+  async createSala(data: CreateSalaDto): Promise<Sala> {
     const newSala = this.salaRepository.create(data as Partial<Sala>);
     return this.salaRepository.save(newSala) as Promise<Sala>;
   }
 
-  async updateSala(data: any): Promise<Sala | null> {
+  async updateSala(data: UpdateSalaDto): Promise<Sala | null> {
     const { id, ...updateData } = data;
     const result = await this.salaRepository.update(id, updateData);
     if (!result.affected) {
@@ -93,26 +99,29 @@ export class AdminService {
     return { funciones };
   }
 
-  async createFuncion(data: any): Promise<Funcion> {
+  async createFuncion(data: CreateFuncionDto): Promise<Funcion> {
     const newFuncion = this.funcionRepository.create({
       ...data,
       horario: new Date(data.horario),
-      precio: data.precio || 55,
-      formato: data.formato || '2D',
-      idioma: data.idioma || 'ESP',
+      precio: data.precio ?? 55,
+      formato: data.formato ?? '2D',
+      idioma: data.idioma ?? 'ESP',
     } as Partial<Funcion>);
     return this.funcionRepository.save(newFuncion) as Promise<Funcion>;
   }
 
-  async updateFuncion(data: any): Promise<Funcion | null> {
-    const { id, ...updateData } = data;
-    const result = await this.funcionRepository.update(id, {
+  async updateFuncion(data: UpdateFuncionDto): Promise<Funcion | null> {
+    const { id, horario, ...updateData } = data;
+    const updatePayload: Partial<Funcion> = {
       ...updateData,
-      horario: new Date(updateData.horario),
-      precio: updateData.precio || 55,
-      formato: updateData.formato || '2D',
-      idioma: updateData.idioma || 'ESP',
-    });
+      precio: updateData.precio ?? 55,
+      formato: updateData.formato ?? '2D',
+      idioma: updateData.idioma ?? 'ESP',
+    };
+    if (horario) {
+      updatePayload.horario = new Date(horario);
+    }
+    const result = await this.funcionRepository.update(id, updatePayload);
     if (!result.affected) {
       throw new Error('Función no encontrada.');
     }
