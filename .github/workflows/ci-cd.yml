@@ -153,6 +153,17 @@ jobs:
           target: ~/filmstars/
           strip_components: 0
       
+      - name: Copy DDL scripts to VM3
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM3_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: ddl-cloud
+          target: ~/filmstars/
+          strip_components: 0
+          overwrite: true
+      
       - name: Deploy on VM3
         uses: appleboy/ssh-action@v1.0.3
         with:

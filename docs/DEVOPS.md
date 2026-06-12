@@ -2,92 +2,65 @@
 
 ## Diagrama de Arquitectura (Bloques)
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────────┐
-│                              AWS Cloud - FilmStars                                   │
-│                                                                                     │
-│   ┌─────────────────────────┐   ┌─────────────────────────────┐   ┌────────────────┐│
-│   │   VM1 - Presentation    │   │     VM2 - Business          │   │  VM3 - Data    ││
-│   │                         │   │                             │   │                ││
-│   │  ┌───────────────────┐  │   │  ┌───────────────────────┐  │   │ ┌────────────┐││
-│   │  │     Client        │  │   │  │   api-gateway (3000)  │  │   │ │ ubicacion  │││
-│   │  │    (nginx:80)     │──┼──▶│  │                       │  │   │ │ funciones  │││
-│   │  └───────────────────┘  │   │  └───────────┬───────────┘  │   │ │  db:5432   │││
-│   │                         │   │              │               │   │ └────────────┘││
-│   │  ┌───────────────────┐  │   │  ┌───────────┴───────────┐  │   │ ┌────────────┐││
-│   │  │   api-gateway     │  │   │  │  auth-service:50052   │  │   │ │ peliculas  │││
-│   │  │     (3000)        │──┼──▶│  │  ubicacion-func:50051 │  │   │ │ categoria  │││
-│   │  └───────────────────┘  │   │  │  peliculas-cat:50053  │──┼──▶│ │  db:5433   │││
-│   │          :80,3000       │   │  │  compra-boletos:50054 │  │   │ └────────────┘││
-│   └─────────────────────────┘   │  │  seleccion-asientos:  │  │   │ ┌────────────┐││
-│                                  │  │      50055            │  │   │ │  auth-db   │││
-│                                  │  │  admin-service:50056  │  │   │ │   :5434    │││
-│                                  │  │  rabbitmq:5672,15672  │  │   │ └────────────┘││
-│                                  │  └───────────────────────┘  │   │ ┌────────────┐││
-│                                  │          :50051-50056       │   │ │  compra    │││
-│                                  └─────────────────────────────┘   │ │  boletos   │││
-│                                           :5672,15672              │ │  db:5435   │││
-│                                                                    │ └────────────┘││
-│                                                                    │ ┌────────────┐││
-│                                                                    │ │ seleccion  │││
-│                                                                    │ │ asientos   │││
-│                                                                    │ │  db:5436   │││
-│                                                                    │ └────────────┘││
-│                                                                    │   :5432-5436  ││
-│                                                                    └────────────────┘│
-│                                                                                     │
-└─────────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph LR
+    subgraph AWS["AWS Cloud - FilmStars"]
+        subgraph VM1["VM1 - Presentation :80,3000"]
+            Client["Client<br/>(nginx:80)"]
+            GW1["api-gateway<br/>(3000)"]
+            Client --> GW1
+        end
+
+        subgraph VM2["VM2 - Business :50051-50056, 5672, 15672"]
+            GW2["api-gateway<br/>(3000)"]
+            AuthSvc["auth-service:50052"]
+            UbicFunc["ubicacion-func:50051"]
+            PelCat["peliculas-cat:50053"]
+            CompBol["compra-boletos:50054"]
+            SelAsi["seleccion-asientos:50055"]
+            AdminSvc["admin-service:50056"]
+            RabbitMQ["rabbitmq:5672,15672"]
+        end
+
+        subgraph VM3["VM3 - Data :5432-5436"]
+            DB1["ubicacion-funciones<br/>db:5432"]
+            DB2["peliculas-categoria<br/>db:5433"]
+            DB3["auth-db<br/>:5434"]
+            DB4["compra-boletos<br/>db:5435"]
+            DB5["seleccion-asientos<br/>db:5436"]
+        end
+
+        GW1 --> GW2
+        GW2 --> AuthSvc
+        GW2 --> UbicFunc
+        GW2 --> PelCat
+        GW2 --> CompBol
+        GW2 --> SelAsi
+        GW2 --> AdminSvc
+        UbicFunc --> DB1
+        PelCat --> DB2
+        AuthSvc --> DB3
+        CompBol --> DB4
+        SelAsi --> DB5
+    end
 ```
 
 ## Diagrama de Flujo CI/CD
 
-```
-                    ┌──────────────────────┐
-                    │   Push a GitHub      │
-                    │  (main / develop)    │
-                    └──────────┬───────────┘
-                               │
-                    ┌──────────▼───────────┐
-                    │    JOB: Test         │
-                    │                      │
-                    │  - Checkout          │
-                    │  - Setup Node 20     │
-                    │  - Setup pnpm        │
-                    │  - test-services.sh  │
-                    │  - Upload artifact   │
-                    │    (test-results)    │
-                    └──────────┬───────────┘
-                               │
-                    ┌──────────▼───────────┐
-                    │  Solo en push a      │
-                    │  main o develop      │
-                    └──────────┬───────────┘
-                               │
-                    ┌──────────▼───────────┐
-                    │  JOB: Build & Push   │
-                    │                      │
-                    │  - Login Docker Hub  │
-                    │  - build-containers  │
-                    │    .sh               │
-                    │  - Push 8 imagenes   │
-                    │    con tag SHA       │
-                    └──────────┬───────────┘
-                               │
-                    ┌──────────▼───────────┐
-                    │  Solo en push a      │
-                    │       main           │
-                    └──────────┬───────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              │                │                │
-   ┌──────────▼──────┐ ┌──────▼────────┐ ┌─────▼───────────┐
-   │ Deploy VM1      │ │ Deploy VM2    │ │ Deploy VM3      │
-   │ (Presentation)  │ │ (Business)    │ │ (Data)          │
-   │                 │ │               │ │                 │
-   │ - SCP compose   │ │ - SCP compose │ │ - SCP compose   │
-   │ - SSH pull      │ │ - SSH pull    │ │ - SSH pull      │
-   │ - SSH up -d     │ │ - SSH up -d   │ │ - SSH up -d     │
-   └─────────────────┘ └───────────────┘ └─────────────────┘
+```mermaid
+flowchart TD
+    Push["Push a GitHub<br/>(main / develop)"]
+    Push --> Test
+
+    Test["JOB: Test<br/>- Checkout<br/>- Setup Node 20<br/>- Setup pnpm<br/>- test-services.sh<br/>- Upload artifact (test-results)"]
+    Test --> CondBranch{"Solo en push a<br/>main o develop"}
+
+    CondBranch --> BuildPush["JOB: Build & Push<br/>- Login Docker Hub<br/>- build-containers.sh<br/>- Push 8 imagenes con tag SHA"]
+    BuildPush --> CondMain{"Solo en push a<br/>main"}
+
+    CondMain --> DeployVM1["Deploy VM1 - Presentation<br/>- SCP compose<br/>- SSH pull<br/>- SSH up -d"]
+    CondMain --> DeployVM2["Deploy VM2 - Business<br/>- SCP compose<br/>- SSH pull<br/>- SSH up -d"]
+    CondMain --> DeployVM3["Deploy VM3 - Data<br/>- SCP compose<br/>- SCP ddl-cloud<br/>- SSH pull<br/>- SSH up -d"]
 ```
 
 ## Testing CI/CD
@@ -174,6 +147,38 @@ Cada VM debe tener:
 
 > **Nota:** Los puertos internos entre VMs deben estar habilitados en los Security Groups para permitir comunicacion entre ellas.
 
+### Inicializacion de Bases de Datos (VM3)
+
+El pipeline CI/CD copia automaticamente los scripts DDL del directorio `ddl-cloud/` a VM3 durante el deploy. Estos scripts se montan como `/docker-entrypoint-initdb.d` en cada contenedor PostgreSQL, lo que significa que se ejecutan automaticamente la **primera vez** que el contenedor se inicia con un volumen de datos vacio.
+
+**Estructura en VM3 despues del deploy:**
+```
+~/filmstars/
+  docker-compose.cloud.data.yml
+  ddl-cloud/
+    ubicacion-funciones/init.sql
+    peliculas-categoria/init.sql
+    compra-boletos/init.sql
+    seleccion-asientos/init.sql
+```
+
+**Bases de datos inicializadas:**
+
+| DB | Puerto | Script DDL |
+|---|---|---|
+| ubicacion-funciones-db | 5432 | `ddl-cloud/ubicacion-funciones/init.sql` |
+| peliculas-categoria-db | 5433 | `ddl-cloud/peliculas-categoria/init.sql` |
+| auth-db | 5434 | No requiere (el servicio gestiona su esquema) |
+| compra-boletos-db | 5435 | `ddl-cloud/compra-boletos/init.sql` |
+| seleccion-asientos-db | 5436 | `ddl-cloud/seleccion-asientos/init.sql` |
+
+> **Importante:** Si necesitas reinicializar una base de datos (por ejemplo, despues de actualizar los scripts DDL), debes detener los contenedores y eliminar sus volumenes de datos:
+> ```bash
+> docker compose -f docker-compose.cloud.data.yml down -v
+> docker compose -f docker-compose.cloud.data.yml up -d
+> ```
+> Esto eliminara todos los datos existentes y recreara las tablas desde cero.
+
 ### Instalacion de Docker en las VMs
 
 Ejecuta en cada VM:
@@ -242,6 +247,12 @@ docker-compose.local.yml           # Desarrollo local
 docker-compose.cloud.presentation.yml  # VM1 - Presentation
 docker-compose.cloud.business.yml      # VM2 - Business
 docker-compose.cloud.data.yml          # VM3 - Data
+
+ddl-cloud/                             # Scripts DDL para inicializacion de BDs en VM3
+  ubicacion-funciones/init.sql
+  peliculas-categoria/init.sql
+  compra-boletos/init.sql
+  seleccion-asientos/init.sql
 ```
 
 ## Variables de Entorno Cloud

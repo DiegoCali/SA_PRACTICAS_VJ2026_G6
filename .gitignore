@@ -9,3 +9,4 @@ skills-lock.json
 test-reports/
 
 *.bkp
+*.pem
