@@ -91,11 +91,11 @@ Esta carpeta corresponde al caso de uso extendido **CDU01 - Módulo de Autentica
 | ----- | ------- |
 | **Nombre** | Iniciar Sesión |
 | **Codigo** | CU-002 |
-| **Actores** | Usuario |
-| **Descripcion** | Autentica al usuario validando sus credenciales (email y contraseña). Si la validación es exitosa, se emite un token JWT que el usuario utilizará para acceder a rutas protegidas del sistema. |
+| **Actores** | Usuario  o administrador |
+| **Descripcion** | Autentica al usuario  o administrador validando sus credenciales (email y contraseña). Si la validación es exitosa, se emite un token JWT que el usuario  o administrador utilizará para acceder a rutas protegidas del sistema. |
 | **Precondiciones** | El usuario debe estar registrado previamente (CU-001).<br>El usuario debe conocer su email y contraseña. |
-| **PostCondiciones** | Se genera y retorna un JWT firmado con los claims del usuario (ID, Nombre, Rol).<br>El usuario queda autenticado para realizar peticiones a rutas protegidas. |
-| **Flujo principal** | 1. El Usuario ingresa su correo electrónico y contraseña en el formulario de inicio de sesión.<br>2. El sistema incluye el caso de uso **Validar Credenciales (CU-003)**.<br>3. El sistema incluye el caso de uso **Emitir JWT (CU-004)**.<br>4. El sistema retorna el token JWT al Usuario.<br>5. El frontend almacena el token y lo envía en la cabecera `Authorization: Bearer <token>` en las siguientes peticiones. |
+| **PostCondiciones** | Se genera y retorna un JWT firmado con los claims del usuario (ID, Nombre, Rol).<br>El usuario  o administrador queda autenticado para realizar peticiones a rutas protegidas. |
+| **Flujo principal** | 1. El Usuario  o administrador ingresa su correo electrónico y contraseña en el formulario de inicio de sesión.<br>2. El sistema incluye el caso de uso **Validar Credenciales (CU-003)**.<br>3. El sistema incluye el caso de uso **Emitir JWT (CU-004)**.<br>4. El sistema retorna el token JWT al Usuario.<br>5. El frontend almacena el token y lo envía en la cabecera `Authorization: Bearer <token>` en las siguientes peticiones. |
 | **Flujo alterno** | **2a. Credenciales inválidas**: La validación de credenciales falla (email no encontrado o contraseña incorrecta); el sistema muestra un mensaje de error "Credenciales inválidas" al Usuario. |
 | **Reglas de negocio** | RN01: Solo los usuarios registrados pueden iniciar sesión.<br>RN02: El token JWT debe incluir los claims mínimos: ID, Nombre, Rol.<br>RN03: El token JWT debe tener una fecha de expiración definida. |
 | **Reglas de calidad** | RC01: La autenticación debe realizarse de forma segura usando JWT.<br>RC02: El token debe enviarse en la cabecera `Authorization: Bearer <token>` en peticiones subsecuentes. |
@@ -112,7 +112,7 @@ Esta carpeta corresponde al caso de uso extendido **CDU01 - Módulo de Autentica
 | **Descripcion** | Verifica que el par email-contraseña proporcionado corresponda a un usuario registrado y activo en el sistema. Este caso de uso es incluido por **Iniciar Sesión (CU-002)**. |
 | **Precondiciones** | Se ha recibido un email y una contraseña desde el flujo de inicio de sesión. |
 | **PostCondiciones** | Si es exitoso, se dispone de los datos del usuario para emitir el JWT. |
-| **Flujo principal** | 1. El sistema busca el registro del usuario por el correo electrónico proporcionado.<br>2. El sistema compara la contraseña ingresada (sin encriptar) contra el hash almacenado en la base de datos.<br>3. El sistema confirma que las credenciales son válidas.<br>4. El sistema retorna los datos del usuario (ID, Nombre, Rol) al flujo principal. |
+| **Flujo principal** | 1. El sistema busca el registro del usuario  o administrador por el correo electrónico proporcionado.<br>2. El sistema compara la contraseña ingresada (sin encriptar) contra el hash almacenado en la base de datos.<br>3. El sistema confirma que las credenciales son válidas.<br>4. El sistema retorna los datos del usuario  o administrador (ID, Nombre, Rol) al flujo principal. |
 | **Flujo alterno** | **1a. Usuario no encontrado**: No existe un registro con el email proporcionado; el sistema retorna un error de validación.<br>**2a. Contraseña incorrecta**: El hash de la contraseña ingresada no coincide con el almacenado; el sistema retorna un error de validación. |
 | **Reglas de negocio** | RN01: La contraseña debe verificarse comparando el hash almacenado, nunca desencriptando.<br>RN02: Solo usuarios con estado activo pueden ser validados. |
 | **Reglas de calidad** | RC01: La comparación de contraseñas debe ser segura y resistente a ataques de tiempo.<br>RC02: El sistema no debe revelar si el email existe o no para evitar enumeración de usuarios. |
@@ -142,13 +142,13 @@ Esta carpeta corresponde al caso de uso extendido **CDU01 - Módulo de Autentica
 | ----- | ------- |
 | **Nombre** | Cerrar Sesión |
 | **Codigo** | CU-005 |
-| **Actores** | Usuario |
-| **Descripcion** | Permite al usuario finalizar su sesión actual, invalidando el token JWT activo para evitar su uso posterior. |
-| **Precondiciones** | El usuario debe haber iniciado sesión previamente y poseer un token JWT válido. |
-| **PostCondiciones** | El token JWT queda invalidado.<br>El usuario debe autenticarse nuevamente para acceder a rutas protegidas. |
-| **Flujo principal** | 1. El Usuario solicita el cierre de sesión desde la interfaz.<br>2. El frontend descarta el token JWT almacenado localmente.<br>3. El sistema (opcional) invalida el token en el servidor (blacklist).<br>4. El sistema confirma que la sesión ha sido cerrada exitosamente.<br>5. El usuario es redirigido a la pantalla de inicio de sesión. |
+| **Actores** | Usuario-cliente/Administrador |
+| **Descripcion** | Permite al usuario o administrador finalizar su sesión actual, invalidando el token JWT activo para evitar su uso posterior. |
+| **Precondiciones** | El usuario o administrador debe haber iniciado sesión previamente y poseer un token JWT válido. |
+| **PostCondiciones** | El token JWT queda invalidado.<br>El usuario o administrador debe autenticarse nuevamente para acceder a rutas protegidas. |
+| **Flujo principal** | 1. El Usuario o administrador solicita el cierre de sesión desde la interfaz.<br>2. El frontend descarta el token JWT almacenado localmente.<br>3. El sistema (opcional) invalida el token en el servidor (blacklist).<br>4. El sistema confirma que la sesión ha sido cerrada exitosamente.<br>5. El usuario o administrador es redirigido a la pantalla de inicio de sesión. |
 | **Flujo alterno** | *(No aplica)* |
-| **Reglas de negocio** | RN01: El cierre de sesión debe invalidar el token tanto en frontend como opcionalmente en servidor.<br>RN02: Tras cerrar sesión, el usuario debe ser redirigido a la pantalla de inicio de sesión. |
+| **Reglas de negocio** | RN01: El cierre de sesión debe invalidar el token tanto en frontend como opcionalmente en servidor.<br>RN02: Tras cerrar sesión, el usuario o administrador debe ser redirigido a la pantalla de inicio de sesión. |
 | **Reglas de calidad** | RC01: La invalidación del token debe ocurrir de forma inmediata.<br>RC02: El sistema debe soportar una blacklist de tokens para invalidación del lado del servidor. |
 
 ---
