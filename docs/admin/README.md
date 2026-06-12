@@ -5,35 +5,33 @@ Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administr
 
 ## Diagramas del módulo
 
-### Diagramas disponibles - Gestion de Cines y Salas
+### Diagramas disponibles - Gestión de Cines y Salas
 
 - **Casos de Uso**
-  - Archivo editable: [autenticacion-sesion-cdu.drawio](./autenticacion-sesion-cdu.drawio)
-  - Archivo exportado: [autenticacion-sesion-cdu.svg](./autenticacion-sesion-cdu.svg)
+  - Archivo editable: [GescionCines_CDU.drawio](./GescionCines_CDU.drawio)
+  - Archivo exportado: [GescionCines_CDU.svg](./GescionCines_CDU.svg)
 - **Diagrama de Actividades**
-  - Archivo editable: [autenticacion-sesion-act.drawio](./autenticacion-sesion-act.drawio)
-  - Archivo exportado: [autenticacion-sesion-act.svg](./autenticacion-sesion-act.svg)
+  - Archivo editable: [Cine_act.drawio](./Cine_act.drawio)
+  - Archivo exportado: [Cine_act.svg](./Cine_act.svg)
+  - Archivo editable: [Sala_act.drawio](./Sala_act.drawio)
+  - Archivo exportado: [Sala_act.svg](./Sala_act.svg)
 - **Diagrama de Secuencias**
-  - Archivo editable: [autenticacion-sesion-sec.drawio](./autenticacion-sesion-sec.drawio)
-  - Archivo exportado: [autenticacion-sesion-sec.svg](./autenticacion-sesion-sec.svg)
-- **Diagrama Entidad-Relación**
-  - Archivo editable: [er_cdu01.drawio](./er_cdu01.drawio)
-  - Archivo exportado: [er_cdu01.svg](./er_cdu01.svg)
+  - Archivo editable: [Cines_sec.drawio](./Cines_sec.drawio)
+  - Archivo exportado: [Cines_sec.svg](./Cines_sec.svg)
+  - Archivo editable: [Sala_sec.drawio](./Sala_sec.drawio)
+  - Archivo exportado: [Sala_sec.svg](./Sala_sec.svg)
 
-  ### Diagramas disponibles - Gestion de Funciones y Horarios
+### Diagramas disponibles - Gestión de Funciones y Horarios
 
 - **Casos de Uso**
-  - Archivo editable: [autenticacion-sesion-cdu.drawio](./autenticacion-sesion-cdu.drawio)
-  - Archivo exportado: [autenticacion-sesion-cdu.svg](./autenticacion-sesion-cdu.svg)
+  - Archivo editable: [7-Funciones_CDU.drawio](./7-Funciones_CDU.drawio)
+  - Archivo exportado: [7-Funciones_CDU.svg](./7-Funciones_CDU.svg)
 - **Diagrama de Actividades**
-  - Archivo editable: [autenticacion-sesion-act.drawio](./autenticacion-sesion-act.drawio)
-  - Archivo exportado: [autenticacion-sesion-act.svg](./autenticacion-sesion-act.svg)
+  - Archivo editable: [Funcion_act.drawio](./Funcion_act.drawio)
+  - Archivo exportado: [Funcion_act.svg](./Funcion_act.svg)
 - **Diagrama de Secuencias**
-  - Archivo editable: [autenticacion-sesion-sec.drawio](./autenticacion-sesion-sec.drawio)
-  - Archivo exportado: [autenticacion-sesion-sec.svg](./autenticacion-sesion-sec.svg)
-- **Diagrama Entidad-Relación**
-  - Archivo editable: [er_cdu01.drawio](./er_cdu01.drawio)
-  - Archivo exportado: [er_cdu01.svg](./er_cdu01.svg)
+  - Archivo editable: [Funcion_sec.drawio](./Funcion_sec.drawio)
+  - Archivo exportado: [Funcion_sec.svg](./Funcion_sec.svg)
 
 ## CDU06 - Gestion de Cines y Salas
 ![Diagrama de Casos de Uso - CDU06 - Gestion de Cines y Salas](./GescionCines_CDU.svg)
@@ -70,6 +68,20 @@ Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administr
 | **Reglas de negocio** | RN01: El nombre de la sala es obligatorio.<br>RN02: La capacidad debe ser un número entero mayor a 0.<br>RN03: Una sala pertenece al cine que está seleccionado en el momento de su creación.<br>RN04: Al eliminar una sala, se eliminan automáticamente todas sus funciones. |
 | **Reglas de calidad** | RC01: La eliminación debe mostrar un mensaje de advertencia claro sobre la eliminación de funciones.<br>RC02: El formulario debe validar que la capacidad sea un número positivo antes de enviar.<br>RC03: Al seleccionar un cine diferente, la lista de salas debe actualizarse automáticamente. |
 
+## Diagramas de Secuencias
+### Gestion de Cines
+![Diagrama de Secuencia- Gestion de Cines](./Cines_sec.svg)
+### Gestion de Salas
+![Diagrama de Secuencia- Gestion de Salas](./Sala_sec.svg)
+
+
+## Diagramas de Actividades
+### Gestion de Cines
+![Diagrama de Actividades- Gestion de Cines](./Cine_act.svg)
+### Gestion de Salas
+![Diagrama de Actividades- Gestion de Salas](./Sala_act.svg)
+
+
 ## CDU07 - Gestion de Funciones y Horarios
 ![Diagrama de Casos de Uso - CDU07 - Gestion de Funciones y Horarios](./7-Funciones_CDU.svg)
 
@@ -87,3 +99,10 @@ Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administr
 | **Flujo alterno** | **A1 - Cancelar eliminación**: El administrador cancela el diálogo de confirmación y la función no se elimina.<br>**A2 - Cancelar creación/modificación**: El administrador cierra el formulario sin guardar los cambios.<br>**A3 - Función no encontrada**: Si al intentar modificar o eliminar la función ya no existe, el sistema muestra un mensaje de error. |
 | **Reglas de negocio** | RN01: La sala es obligatoria para crear una función.<br>RN02: La película es obligatoria para crear una función.<br>RN03: El horario es obligatorio para crear una función.<br>RN04: Si no se ingresa precio, se asigna 55 por defecto.<br>RN05: Si no se ingresa formato, se asigna '2D' por defecto.<br>RN06: Si no se ingresa idioma, se asigna 'ESP' por defecto. |
 | **Reglas de calidad** | RC01: El horario debe mostrarse en un formato legible en la lista de funciones.<br>RC02: El formulario debe permitir seleccionar sala y película desde listas desplegables.<br>RC03: El campo de horario debe usar un selector de fecha y hora. |
+
+## Diagramas de Secuencias
+![Diagrama de Secuencia- Gestion de Cines](./Funcion_sec.svg)
+
+
+## Diagramas de Actividades
+![Diagrama de Actividades- Gestion de Cines](./Funcion_act.svg)
