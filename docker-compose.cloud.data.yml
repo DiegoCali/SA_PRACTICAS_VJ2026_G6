@@ -13,6 +13,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ubicacion_funciones_db
     volumes:
+      - ./ddl-cloud/ubicacion-funciones:/docker-entrypoint-initdb.d
       - ubicacion-funciones-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -33,6 +34,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: peliculas_categoria_db
     volumes:
+      - ./ddl-cloud/peliculas-categoria:/docker-entrypoint-initdb.d
       - peliculas-categoria-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -73,6 +75,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: compra_boletos_db
     volumes:
+      - ./ddl-cloud/compra-boletos:/docker-entrypoint-initdb.d
       - compra-boletos-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -93,6 +96,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: seleccion_asientos_db
     volumes:
+      - ./ddl-cloud/seleccion-asientos:/docker-entrypoint-initdb.d
       - seleccion-asientos-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
