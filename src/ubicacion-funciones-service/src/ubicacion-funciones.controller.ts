@@ -51,6 +51,9 @@ export class UbicacionFuncionesController {
         sala: salaNombre,
         horario: funcion.horario.toISOString(),
         tipo: tipoPelicula,
+        precio: funcion.precio,
+        formato: funcion.formato,
+        idioma: funcion.idioma,
       })),
     };
   }
@@ -73,6 +76,11 @@ export class UbicacionFuncionesController {
       asientos_disponibles: funcion.asientosDisponibles,
       asientos_totales: sala.capacidad,
       agotada: funcion.asientosDisponibles === 0,
+      precio: funcion.precio,
+      formato: funcion.formato,
+      idioma: funcion.idioma,
+      sala_filas: sala.filas,
+      sala_asientos_por_fila: sala.asientosPorFila,
     };
   }
 }

@@ -1,6 +1,8 @@
 import { Controller, Post, Get, Param, Body, ParseIntPipe, HttpStatus, Res, Logger } from '@nestjs/common';
 import { ComprasService } from './compras.service';
+import { Roles } from '../common/decorators/roles.decorator';
 
+@Roles('user')
 @Controller('compras')
 export class ComprasController {
   private readonly logger = new Logger(ComprasController.name);
@@ -9,7 +11,7 @@ export class ComprasController {
 
   @Post()
   async realizarCompra(
-    @Body() body: { nitCliente: string; nombreCliente: string; direccion: string; reservaId: string; funcionId: string; salaId: string; asientosIds: string[] },
+    @Body() body: { nitCliente: string; nombreCliente: string; direccion: string; reservaId: string; funcionId: string; salaId: string; asientosIds: string[]; precioUnitario: number },
     @Res() res: any,
   ) {
     this.logger.log(`POST /compras recibido: ${JSON.stringify(body)}`);

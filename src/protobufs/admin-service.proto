@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package admin;
+
+service AdminService {
+  // Cines
+  rpc GetAllCines(Empty) returns (CineListResponse);
+  rpc CreateCine(CreateCineRequest) returns (CineResponse);
+  rpc UpdateCine(UpdateCineRequest) returns (CineResponse);
+  rpc DeleteCine(DeleteCineRequest) returns (DeleteResponse);
+  
+  // Salas
+  rpc GetAllSalas(Empty) returns (SalaListResponse);
+  rpc CreateSala(CreateSalaRequest) returns (SalaResponse);
+  rpc UpdateSala(UpdateSalaRequest) returns (SalaResponse);
+  rpc DeleteSala(DeleteSalaRequest) returns (DeleteResponse);
+  
+  // Funciones
+  rpc GetAllFunciones(Empty) returns (FuncionListResponse);
+  rpc CreateFuncion(CreateFuncionRequest) returns (FuncionResponse);
+  rpc UpdateFuncion(UpdateFuncionRequest) returns (FuncionResponse);
+  rpc DeleteFuncion(DeleteFuncionRequest) returns (DeleteResponse);
+}
+
+message Empty {}
+
+message CineListResponse {
+  repeated CineResponse cines = 1;
+}
+
+message SalaListResponse {
+  repeated SalaResponse salas = 1;
+}
+
+message FuncionListResponse {
+  repeated FuncionResponse funciones = 1;
+}
+
+// --- Cines ---
+message CreateCineRequest {
+  string nombre = 1;
+  string direccion = 2;
+  int32 ciudad_id = 3;
+  bool activo = 4;
+}
+
+message UpdateCineRequest {
+  int32 id = 1;
+  string nombre = 2;
+  string direccion = 3;
+  int32 ciudad_id = 4;
+  bool activo = 5;
+}
+
+message CineResponse {
+  int32 id = 1;
+  string nombre = 2;
+  string direccion = 3;
+  int32 ciudad_id = 4;
+  bool activo = 5;
+}
+
+// --- Salas ---
+message CreateSalaRequest {
+  string nombre = 1;
+  int32 capacidad = 2;
+  int32 cine_id = 3;
+  int32 filas = 4;
+  int32 asientos_por_fila = 5;
+}
+
+message UpdateSalaRequest {
+  int32 id = 1;
+  string nombre = 2;
+  int32 capacidad = 3;
+  int32 cine_id = 4;
+  int32 filas = 5;
+  int32 asientos_por_fila = 6;
+}
+
+message SalaResponse {
+  int32 id = 1;
+  string nombre = 2;
+  int32 capacidad = 3;
+  int32 cine_id = 4;
+  int32 filas = 5;
+  int32 asientos_por_fila = 6;
+}
+
+// --- Funciones ---
+message CreateFuncionRequest {
+  int32 sala_id = 1;
+  int32 pelicula_id = 2;
+  string horario = 3; // ISO 8601 format string
+  int32 asientos_disponibles = 4;
+  bool activa = 5;
+  int32 precio = 6;
+  string formato = 7;
+  string idioma = 8;
+}
+
+message UpdateFuncionRequest {
+  int32 id = 1;
+  int32 sala_id = 2;
+  int32 pelicula_id = 3;
+  string horario = 4;
+  int32 asientos_disponibles = 5;
+  bool activa = 6;
+  int32 precio = 7;
+  string formato = 8;
+  string idioma = 9;
+}
+
+message FuncionResponse {
+  int32 id = 1;
+  int32 sala_id = 2;
+  int32 pelicula_id = 3;
+  string horario = 4;
+  int32 asientos_disponibles = 5;
+  bool activa = 6;
+  int32 precio = 7;
+  string formato = 8;
+  string idioma = 9;
+}
+
+message DeleteCineRequest {
+  int32 id = 1;
+}
+
+message DeleteSalaRequest {
+  int32 id = 1;
+}
+
+message DeleteFuncionRequest {
+  int32 id = 1;
+}
+
+// --- General Responses ---
+message DeleteResponse {
+  bool success = 1;
+  string message = 2;
+}

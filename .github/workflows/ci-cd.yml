@@ -1,0 +1,176 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  test:
+    name: Test Services
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Run service tests
+        run: chmod +x ./scripts/test-services.sh && ./scripts/test-services.sh
+      
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-reports/test-results.html
+          retention-days: 30
+
+  build:
+    name: Build & Push Images
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      
+      - name: Build and push containers
+        run: |
+          chmod +x ./scripts/build-containers.sh
+          ./scripts/build-containers.sh
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          GITHUB_SHA: ${{ github.sha }}
+
+  deploy-presentation:
+    name: Deploy to VM1 (Presentation)
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Copy compose file to VM1
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM1_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: docker-compose.cloud.presentation.yml
+          target: ~/filmstars/
+          strip_components: 0
+      
+      - name: Deploy on VM1
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM1_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: DOCKER_USERNAME,IMAGE_TAG,BUSINESS_VM_HOST
+          script: |
+            cd ~/filmstars
+            export DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
+            export IMAGE_TAG=${{ github.sha }}
+            export BUSINESS_VM_HOST=${{ secrets.VM2_HOST }}
+            docker compose -f docker-compose.cloud.presentation.yml pull
+            docker compose -f docker-compose.cloud.presentation.yml up -d --remove-orphans
+
+  deploy-business:
+    name: Deploy to VM2 (Business)
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Copy compose file to VM2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: docker-compose.cloud.business.yml
+          target: ~/filmstars/
+          strip_components: 0
+      
+      - name: Deploy on VM2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: DOCKER_USERNAME,IMAGE_TAG,DATA_VM_HOST
+          script: |
+            cd ~/filmstars
+            export DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
+            export IMAGE_TAG=${{ github.sha }}
+            export DATA_VM_HOST=${{ secrets.VM3_HOST }}
+            docker compose -f docker-compose.cloud.business.yml pull
+            docker compose -f docker-compose.cloud.business.yml up -d --remove-orphans
+
+  deploy-data:
+    name: Deploy to VM3 (Data)
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Copy compose file to VM3
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM3_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: docker-compose.cloud.data.yml
+          target: ~/filmstars/
+          strip_components: 0
+      
+      - name: Copy DDL scripts to VM3
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM3_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: ddl-cloud
+          target: ~/filmstars/
+          strip_components: 0
+          overwrite: true
+      
+      - name: Deploy on VM3
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM3_HOST }}
+          username: ubuntu
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd ~/filmstars
+            docker compose -f docker-compose.cloud.data.yml pull
+            docker compose -f docker-compose.cloud.data.yml up -d --remove-orphans

@@ -20,6 +20,20 @@ services:
         condition: service_started
       seleccion-asientos-service:
         condition: service_started
+      admin-service:
+        condition: service_started
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: src/admin-service/Dockerfile
+    ports:
+      - "50056:50056"
+    env_file:
+      - src/admin-service/.env.example
+    depends_on:
+      ubicacion-funciones-db:
+        condition: service_healthy
 
   ubicacion-funciones-service:
     build:
@@ -189,6 +203,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.client
+      args:
+        VITE_API_URL: /api
     ports:
       - "5173:80"
     depends_on:

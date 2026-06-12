@@ -1,11 +1,12 @@
-import { Controller, Post, Get, Put, Body, Req, Res, Headers, HttpStatus, Inject, OnModuleInit } from '@nestjs/common';
+import { Controller, Post, Get, Put, Body, Req, Res, HttpStatus, Inject, OnModuleInit } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
+import { Public } from '../common/decorators/public.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
 
 interface AuthGrpcService {
   register(data: any): any;
   login(data: any): any;
-  validateToken(data: { access_token?: string; accessToken?: string }): any;
   updateProfile(data: any): any;
 }
 
@@ -19,6 +20,7 @@ export class AuthController implements OnModuleInit {
     this.authService = this.client.getService<AuthGrpcService>('AuthService');
   }
 
+  @Public()
   @Post('register')
   async register(@Body() body: any, @Res() res: any) {
     try {
@@ -40,6 +42,7 @@ export class AuthController implements OnModuleInit {
     }
   }
 
+  @Public()
   @Post('login')
   async login(@Body() body: any, @Res() res: any) {
     try {
@@ -55,40 +58,24 @@ export class AuthController implements OnModuleInit {
     }
   }
 
+  @Roles('user', 'admin')
   @Get('profile')
-  async getProfile(@Headers('authorization') authHeader: string, @Res() res: any) {
-    try {
-      if (!authHeader) throw new Error('Token requerido');
-      const token = authHeader.replace('Bearer ', '');
-      const data = await firstValueFrom(this.authService.validateToken({ access_token: token, accessToken: token }));
-      return res.status(HttpStatus.OK).json(data);
-    } catch (error) {
-      return res.status(HttpStatus.UNAUTHORIZED).json({
-        message: 'No autorizado',
-        error: error.message || error.details,
-      });
-    }
+  getProfile(@Req() req: any, @Res() res: any) {
+    return res.status(HttpStatus.OK).json(req.user);
   }
 
+  @Roles('user')
   @Put('profile')
-  async updateProfile(@Body() body: any, @Headers('authorization') authHeader: string, @Res() res: any) {
+  async updateProfile(@Body() body: any, @Req() req: any, @Res() res: any) {
     try {
-      if (!authHeader) throw new Error('Token requerido');
-      const token = authHeader.replace('Bearer ', '');
-
-      // Primero validamos el token para obtener el id del usuario
-      const user = await firstValueFrom(this.authService.validateToken({ access_token: token, accessToken: token })) as any;
-
-      // Agregamos el id al body para enviarlo al microservicio
-      const updateData = { ...body, id: user.id };
-
+      const updateData = { ...body, id: req.user.id };
       const data: any = await firstValueFrom(this.authService.updateProfile(updateData));
       return res.status(HttpStatus.OK).json({
         access_token: data.access_token ?? data.accessToken,
       });
     } catch (error) {
-      return res.status(HttpStatus.UNAUTHORIZED).json({
-        message: 'No autorizado o error al actualizar perfil',
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        message: 'Error al actualizar perfil',
         error: error.message || error.details,
       });
     }

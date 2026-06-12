@@ -51,6 +51,9 @@ message Funcion {
   string sala = 4;
   string horario = 5;
   string tipo = 6;
+  int32 precio = 7;
+  string formato = 8;
+  string idioma = 9;
 }
 
 message GetFuncionesByCineResponse {
@@ -73,4 +76,9 @@ message FuncionDetalle {
   int32 asientos_disponibles = 8;
   int32 asientos_totales = 9;
   bool agotada = 10;
+  int32 precio = 11;
+  string formato = 12;
+  string idioma = 13;
+  int32 sala_filas = 14;
+  int32 sala_asientos_por_fila = 15;
 }

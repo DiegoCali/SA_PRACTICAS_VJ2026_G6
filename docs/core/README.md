@@ -17,13 +17,14 @@ Esta carpeta contiene los siguientes diagramas correspondientes al core, tanto e
 
 ### Diagrama de Casos de Uso de Alto Nivel
 
-Este diagrama presenta la visión general de los casos de uso principales del core, identificando las interacciones de alto nivel entre el usuario y las funcionalidades centrales de la plataforma.
+Este diagrama presenta la visión general de los casos de uso principales del core, identificando las interacciones de alto nivel entre el cliente, el administrador y las funcionalidades centrales de la plataforma.
 
 ![Diagrama de Casos de Uso de Alto Nivel](./CDU_AltoNivel.svg)
 
 ### Diagrama de Casos de Uso de Primera Descomposición
 
-Este diagrama detalla la primera descomposición de los casos de uso del core, mostrando con mayor granularidad los flujos relacionados con selección de ciudad, consulta de cartelera, selección de función, selección de asientos y compra de boletos.
+Este diagrama detalla la primera descomposición de los casos de uso del core, mostrando con mayor granularidad los flujos relacionados con selección de ciudad, consulta de cartelera, selección de función, selección de asientos, compra de boletos.
+Ademas tambien se incluyen los modulos de administración como la gestion de cines y salas; y la gestion de horarios y funciones.
 
 ![Diagrama de Casos de Uso de Primera Descomposición](./CDU_PrimeraDescomposicion.svg)
 
@@ -78,6 +79,12 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RF-41 | Actualización de perfil | El sistema debe permitir que un usuario autenticado actualice su nombre, correo electrónico y/o contraseña. | Alta |
 | RF-42 | Validación de contraseña actual | El sistema debe solicitar y validar la contraseña actual antes de permitir el cambio de contraseña del usuario. | Alta |
 | RF-43 | Emisión de token actualizado | El sistema debe emitir un nuevo JWT cuando el perfil del usuario sea actualizado exitosamente. | Alta |
+| RF-44 | Gestión de cines | El sistema debe permitir al administrador consultar, crear, actualizar y eliminar cines (nombre, dirección, ciudad y estado activo). | Alta |
+| RF-45 | Eliminación en cascada de cine | El sistema debe eliminar todas las salas y funciones asociadas a un cine cuando este sea eliminado. | Alta |
+| RF-46 | Gestión de salas | El sistema debe permitir al administrador consultar, crear, actualizar y eliminar salas (nombre, capacidad y cine asociado). | Alta |
+| RF-47 | Eliminación en cascada de sala | El sistema debe eliminar todas las funciones programadas en una sala cuando esta sea eliminada. | Alta |
+| RF-48 | Gestión de funciones | El sistema debe permitir al administrador consultar, crear, actualizar y eliminar funciones (sala, película, horario, asientos disponibles, precio, formato, idioma y estado activa). | Alta |
+| RF-49 | Valores por defecto en función | El sistema debe asignar valores por defecto (precio: 55, formato: "2D", idioma: "ESP") al crear o actualizar una función cuando no se especifiquen explícitamente. | Media |
 
 ## Requisitos No Funcionales (RNF)
 
@@ -107,3 +114,8 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RNF-22 | Validación de datos de autenticación | Los datos de registro, inicio de sesión y actualización de perfil deben validarse antes de procesarse en el backend. | Seguridad | Alta |
 | RNF-23 | Manejo seguro de errores de autenticación | Los mensajes de error de autenticación no deben revelar información sensible que facilite enumeración de usuarios o exposición de credenciales. | Seguridad | Alta |
 | RNF-24 | Renovación de sesión tras actualización | Cuando el usuario actualice su perfil, el sistema debe emitir un nuevo token con los claims actualizados para mantener consistencia de sesión. | Consistencia | Media |
+| RNF-25 | Protección de rutas administrativas | El sistema debe requerir un token JWT válido con permisos de administrador para acceder a las operaciones CRUD del panel de administración (cines, salas y funciones). | Seguridad | Alta |
+| RNF-26 | Comunicación interna por gRPC | El admin-service debe exponer sus operaciones a través de gRPC con esquemas definidos en protobuf para garantizar contratos estrictos entre servicios. | Arquitectura | Alta |
+| RNF-27 | Integridad referencial en cascada | El sistema debe garantizar que al eliminar un cine se eliminen todas sus salas y funciones asociadas, y al eliminar una sala se eliminen todas sus funciones asociadas. | Confiabilidad | Alta |
+| RNF-28 | Validación de datos de administración | El sistema debe validar los datos ingresados en las operaciones CRUD del panel de administración antes de persistirlos en la base de datos. | Seguridad | Alta |
+| RNF-29 | Tiempo de respuesta de operaciones administrativas | Las operaciones CRUD del panel de administración deben completarse en un tiempo máximo de 2 segundos bajo condiciones normales de operación. | Rendimiento | Media |

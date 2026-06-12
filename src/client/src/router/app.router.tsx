@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router-dom"
 import App from "@/App"
 import PrivateRoute from "@/router/PrivateRoute"
+import AdminRoute from "@/router/AdminRoute"
 import HomePage from "@/pages/HomePage"
 import MoviesPage from "@/pages/MoviesPage"
 import MovieDetailPage from "@/pages/MovieDetailPage"
@@ -12,6 +13,10 @@ import RegisterPage from "@/pages/RegisterPage"
 import ProfilePage from "@/pages/ProfilePage"
 import AccessDeniedPage from "@/pages/AccessDeniedPage"
 import ErrorPage from "@/pages/ErrorPage"
+import AdminLayout from "@/components/admin/AdminLayout"
+import AdminOverviewPage from "@/pages/admin/AdminOverviewPage"
+import AdminCinemasPage from "@/pages/admin/AdminCinemasPage"
+import AdminShowtimesPage from "@/pages/admin/AdminShowtimesPage"
 
 export const appRouter = createBrowserRouter([
   {
@@ -32,6 +37,20 @@ export const appRouter = createBrowserRouter([
           { path: "checkout", element: <CheckoutPage /> },
           { path: "confirmacion", element: <ConfirmationPage /> },
           { path: "perfil", element: <ProfilePage /> },
+        ],
+      },
+      {
+        path: "admin",
+        element: <AdminRoute />,
+        children: [
+          {
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <AdminOverviewPage /> },
+              { path: "cines", element: <AdminCinemasPage /> },
+              { path: "funciones", element: <AdminShowtimesPage /> },
+            ],
+          },
         ],
       },
     ],

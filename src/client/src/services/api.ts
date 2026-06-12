@@ -1,7 +1,7 @@
 import type { Movie, MovieCategory } from "@/types/cinema"
 
 const API_URL =
-  import.meta.env.VITE_API_URL ?? "http://localhost:3000"
+  import.meta.env.VITE_API_URL ?? "/api"
 
 export interface ApiPelicula {
   id: number
@@ -34,6 +34,9 @@ export interface ApiFuncion {
   sala: string
   horario: string
   tipo: string
+  precio: number
+  formato: string
+  idioma: string
 }
 
 export interface ApiFuncionDetalle extends ApiFuncion {
@@ -41,6 +44,8 @@ export interface ApiFuncionDetalle extends ApiFuncion {
   asientos_disponibles: number
   asientos_totales: number
   agotada: boolean
+  sala_filas?: number
+  sala_asientos_por_fila?: number
 }
 
 /* ── Selección / Reservas ─────────────────────────────────── */
@@ -88,6 +93,7 @@ export interface ApiRealizarCompraRequest {
   funcionId: string
   salaId: string
   asientosIds: string[]
+  precioUnitario: number
 }
 
 export interface ApiBoletoResponse {
@@ -304,4 +310,153 @@ export async function getProfile(
   })
   if (!res.ok) throw new Error("Error al obtener perfil")
   return res.json()
+}
+
+/* ── Admin ────────────────────────────────────────────────── */
+
+export async function getAllCinesAdmin(token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/cines`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error("Error al obtener cines")
+  return res.json()
+}
+
+export async function getAllSalasAdmin(token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/salas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error("Error al obtener salas")
+  return res.json()
+}
+
+export async function getAllFuncionesAdmin(token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/funciones`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error("Error al obtener funciones")
+  return res.json()
+}
+
+export async function createCineAdmin(data: any, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/cines`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.message ?? "Error al crear cine")
+  }
+  return res.json()
+}
+
+export async function updateCineAdmin(id: number, data: any, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/cines/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.message ?? "Error al actualizar cine")
+  }
+  return res.json()
+}
+
+export async function deleteCineAdmin(id: number, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/cines/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(data?.message ?? "Error al eliminar cine")
+  }
+  if (data?.success === false) {
+    throw new Error(data.message ?? "Error al eliminar cine")
+  }
+  return data
+}
+
+export async function createSalaAdmin(data: any, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/salas`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.message ?? "Error al crear sala")
+  }
+  return res.json()
+}
+
+export async function updateSalaAdmin(id: number, data: any, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/salas/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.message ?? "Error al actualizar sala")
+  }
+  return res.json()
+}
+
+export async function deleteSalaAdmin(id: number, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/salas/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(data?.message ?? "Error al eliminar sala")
+  }
+  if (data?.success === false) {
+    throw new Error(data.message ?? "Error al eliminar sala")
+  }
+  return data
+}
+
+export async function createFuncionAdmin(data: any, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/funciones`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.message ?? "Error al crear función")
+  }
+  return res.json()
+}
+
+export async function updateFuncionAdmin(id: number, data: any, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/funciones/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.message ?? "Error al actualizar función")
+  }
+  return res.json()
+}
+
+export async function deleteFuncionAdmin(id: number, token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/funciones/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(data?.message ?? "Error al eliminar función")
+  }
+  if (data?.success === false) {
+    throw new Error(data.message ?? "Error al eliminar función")
+  }
+  return data
 }

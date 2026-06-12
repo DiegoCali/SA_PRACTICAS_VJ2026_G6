@@ -1,10 +1,10 @@
 
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { status } from '@grpc/grpc-js';
 import { RpcException } from '@nestjs/microservices';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../user.entity';
+import { User } from './entities/user.entity';
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -12,12 +12,29 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit {
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
   ) {}
+
+  async onModuleInit() {
+    const adminEmail = 'admin@filmstars.com';
+    const existing = await this.usersRepository.findOne({ where: { email: adminEmail } });
+    if (!existing) {
+      const hashedPassword = await bcrypt.hash('admin123', 10);
+      await this.usersRepository.save(
+        this.usersRepository.create({
+          nombre: 'Admin',
+          email: adminEmail,
+          contrasena: hashedPassword,
+          rol: 'admin',
+        }),
+      );
+      console.log('Admin user seeded: admin@filmstars.com');
+    }
+  }
 
   async register(registerAuthDto: RegisterAuthDto): Promise<User> {
     const { nombre, email, contrasena } = registerAuthDto;
