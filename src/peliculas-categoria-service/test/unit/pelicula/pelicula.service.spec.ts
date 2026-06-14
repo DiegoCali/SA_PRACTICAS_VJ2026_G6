@@ -63,6 +63,18 @@ describe('PeliculaService', () => {
     expect(result).toEqual(['Acción', 'Drama']);
   });
 
+  it('filtra por genero y texto', async () => {
+    repo.findAndCount.mockResolvedValue([[], 0]);
+
+    await service.findPaginated({ page: 1, perPage: 10 }, { genero: 'Acción', q: 'matrix' });
+
+    expect(repo.findAndCount).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ activa: true, genero: 'Acción' }),
+      }),
+    );
+  });
+
   it('busca pelicula activa por id', async () => {
     repo.findOne.mockResolvedValue({ id: 7 });
 
