@@ -3,33 +3,45 @@ syntax = "proto3";
 package peliculas_categoria;
 
 service PeliculasCategoriaService {
-  rpc GetPeliculas(GetPeliculasRequest) returns (GetPeliculasResponse);
-  rpc GetPeliculasByCategoria(GetPeliculasByCategoriaRequest) returns (GetPeliculasResponse);
+  rpc GetPeliculas(GetPeliculasRequest)       returns (GetPeliculasResponse);
   rpc GetPeliculaById(GetPeliculaByIdRequest) returns (Pelicula);
+  rpc GetGeneros(GetGenerosRequest)           returns (GetGenerosResponse);
 }
 
-message GetPeliculasRequest {}
+message GetPeliculasRequest {
+  int32  page      = 1;
+  int32  per_page  = 2;
+  string categoria = 3;
+  string genero    = 4;
+  string q         = 5;
+}
 
-message GetPeliculasByCategoriaRequest {
-  string categoria = 1;
+message GetPeliculasResponse {
+  repeated Pelicula peliculas = 1;
+  int32 total       = 2;
+  int32 page        = 3;
+  int32 per_page    = 4;
+  int32 total_pages = 5;
 }
 
 message GetPeliculaByIdRequest {
   int32 id = 1;
 }
 
-message Pelicula {
-  int32 id = 1;
-  string titulo = 2;
-  string sinopsis = 3;
-  string categoria = 4;
-  string genero = 5;
-  int32 duracion = 6;
-  string poster_url = 7;
-  string fecha_estreno = 8;
-  bool activa = 9;
+message GetGenerosRequest {}
+
+message GetGenerosResponse {
+  repeated string generos = 1;
 }
 
-message GetPeliculasResponse {
-  repeated Pelicula peliculas = 1;
+message Pelicula {
+  int32  id            = 1;
+  string titulo        = 2;
+  string sinopsis      = 3;
+  string categoria     = 4;
+  string genero        = 5;
+  int32  duracion      = 6;
+  string poster_url    = 7;
+  string fecha_estreno = 8;
+  bool   activa        = 9;
 }

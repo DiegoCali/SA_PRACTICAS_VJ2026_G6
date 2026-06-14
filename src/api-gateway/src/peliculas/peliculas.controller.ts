@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { PeliculasService } from './peliculas.service';
 import { Public } from '../common/decorators/public.decorator';
 
@@ -8,13 +8,25 @@ export class PeliculasController {
   constructor(private readonly peliculasService: PeliculasService) {}
 
   @Get()
-  getPeliculas() {
-    return this.peliculasService.getPeliculas();
+  getPeliculas(
+    @Query('page') page?: string,
+    @Query('per_page') perPage?: string,
+    @Query('categoria') categoria?: string,
+    @Query('genero') genero?: string,
+    @Query('q') q?: string,
+  ) {
+    return this.peliculasService.getPeliculas({
+      page: page ? parseInt(page, 10) : undefined,
+      per_page: perPage ? parseInt(perPage, 10) : undefined,
+      categoria: categoria || undefined,
+      genero: genero || undefined,
+      q: q || undefined,
+    });
   }
 
-  @Get('categorias/:categoria')
-  getPeliculasByCategoria(@Param('categoria') categoria: string) {
-    return this.peliculasService.getPeliculasByCategoria(categoria);
+  @Get('generos')
+  getGeneros() {
+    return this.peliculasService.getGeneros();
   }
 
   @Get(':id')
