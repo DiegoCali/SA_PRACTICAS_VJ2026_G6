@@ -15,6 +15,22 @@ export interface ApiPelicula {
   activa: boolean
 }
 
+export interface PeliculasQueryParams {
+  page?: number
+  per_page?: number
+  categoria?: string
+  genero?: string
+  q?: string
+}
+
+export interface PaginatedPeliculasResponse {
+  peliculas: ApiPelicula[]
+  total: number
+  page: number
+  per_page: number
+  total_pages: number
+}
+
 export interface ApiCiudad {
   id: number
   nombre: string
@@ -156,22 +172,26 @@ export function mapPeliculaToMovie(p: ApiPelicula): Movie {
 
 /* ── Peliculas ────────────────────────────────────────────── */
 
-export async function getPeliculas(): Promise<ApiPelicula[]> {
-  const res = await fetch(`${API_URL}/peliculas`)
+export async function getPeliculas(
+  params: PeliculasQueryParams = {},
+): Promise<PaginatedPeliculasResponse> {
+  const qs = new URLSearchParams()
+  if (params.page)      qs.set("page",      String(params.page))
+  if (params.per_page)  qs.set("per_page",  String(params.per_page))
+  if (params.categoria) qs.set("categoria", params.categoria)
+  if (params.genero)    qs.set("genero",    params.genero)
+  if (params.q)         qs.set("q",         params.q)
+  const url = `${API_URL}/peliculas${qs.toString() ? `?${qs}` : ""}`
+  const res = await fetch(url)
   if (!res.ok) throw new Error("Error al cargar películas")
-  const data = await res.json()
-  return data.peliculas ?? []
+  return res.json()
 }
 
-export async function getPeliculasByCategoria(
-  categoria: string,
-): Promise<ApiPelicula[]> {
-  const res = await fetch(
-    `${API_URL}/peliculas/categorias/${encodeURIComponent(categoria)}`,
-  )
-  if (!res.ok) throw new Error("Error al cargar películas por categoría")
+export async function getGenerosPeliculas(): Promise<string[]> {
+  const res = await fetch(`${API_URL}/peliculas/generos`)
+  if (!res.ok) throw new Error("Error al cargar géneros")
   const data = await res.json()
-  return data.peliculas ?? []
+  return data.generos ?? []
 }
 
 export async function getPeliculaById(id: number): Promise<ApiPelicula> {

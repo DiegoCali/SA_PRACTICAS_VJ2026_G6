@@ -1,71 +1,108 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import MovieCard from "@/components/features/MovieCard"
+import { getPeliculas, mapPeliculaToMovie } from "@/services/api"
 import type { Movie } from "@/types/cinema"
 
+const PAGE_SIZE = 4
+
 interface MovieCarouselProps {
-  movies: Movie[]
+  // Static mode: MovieDetailPage passes its own array
+  movies?: Movie[]
+  // Paginated mode: HomePage passes a categoria
+  categoria?: string
 }
 
-export default function MovieCarousel({ movies }: MovieCarouselProps) {
-  const scrollRef = React.useRef<HTMLDivElement>(null)
-  const [canScrollLeft, setCanScrollLeft] = React.useState(false)
-  const [canScrollRight, setCanScrollRight] = React.useState(true)
+export default function MovieCarousel({ movies: staticMovies, categoria }: MovieCarouselProps) {
+  const isFetchMode = staticMovies === undefined
 
-  function updateScrollState() {
-    const el = scrollRef.current
-    if (!el) return
-    setCanScrollLeft(el.scrollLeft > 4)
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
-  }
+  // --- Server-paginated state ---
+  const [fetchedMovies, setFetchedMovies] = React.useState<Movie[]>([])
+  const [serverPage, setServerPage] = React.useState(1)
+  const [serverTotalPages, setServerTotalPages] = React.useState(1)
+  const [loading, setLoading] = React.useState(false)
+  const [initialLoading, setInitialLoading] = React.useState(true)
 
   React.useEffect(() => {
-    updateScrollState()
-  }, [movies])
-
-  function scroll(dir: "left" | "right") {
-    const el = scrollRef.current
-    if (!el) return
-    const firstCard = el.firstElementChild as HTMLElement | null
-    const amount = firstCard ? firstCard.offsetWidth + 16 : el.clientWidth / 4
-    el.scrollBy({
-      left: dir === "right" ? amount : -amount,
-      behavior: "smooth",
+    if (!isFetchMode) return
+    setLoading(true)
+    getPeliculas({
+      ...(categoria ? { categoria } : {}),
+      page: serverPage,
+      per_page: PAGE_SIZE,
     })
+      .then((data) => {
+        setFetchedMovies(data.peliculas.map(mapPeliculaToMovie))
+        setServerTotalPages(data.total_pages ?? 1)
+      })
+      .catch(console.error)
+      .finally(() => {
+        setLoading(false)
+        setInitialLoading(false)
+      })
+  }, [isFetchMode, categoria, serverPage])
+
+  // --- Static (sliced) state ---
+  const [staticPage, setStaticPage] = React.useState(0)
+
+  React.useEffect(() => {
+    setStaticPage(0)
+  }, [staticMovies])
+
+  // --- Unified helpers ---
+  const canPrev = isFetchMode ? serverPage > 1 : staticPage > 0
+  const canNext = isFetchMode
+    ? serverPage < serverTotalPages
+    : staticPage < Math.ceil((staticMovies?.length ?? 0) / PAGE_SIZE) - 1
+
+  function handlePrev() {
+    if (isFetchMode) setServerPage((p) => p - 1)
+    else setStaticPage((p) => p - 1)
+  }
+
+  function handleNext() {
+    if (isFetchMode) setServerPage((p) => p + 1)
+    else setStaticPage((p) => p + 1)
+  }
+
+  const visible = isFetchMode
+    ? fetchedMovies
+    : (staticMovies ?? []).slice(staticPage * PAGE_SIZE, (staticPage + 1) * PAGE_SIZE)
+
+  // Primera carga: mostrar skeleton
+  if (loading && initialLoading) {
+    return (
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+          <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-muted" />
+        ))}
+      </div>
+    )
   }
 
   return (
     <div className="relative">
-      {/* Prev button */}
       <button
-        onClick={() => scroll("left")}
-        disabled={!canScrollLeft}
+        onClick={handlePrev}
+        disabled={!canPrev}
         className="absolute top-1/2 -left-4 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card shadow-sm transition-opacity hover:bg-muted disabled:opacity-0"
         aria-label="Anterior"
       >
         <ChevronLeft className="h-5 w-5 text-foreground" />
       </button>
 
-      {/* Scrollable track */}
+      {/* Dima suavemente al navegar entre páginas, sin blank */}
       <div
-        ref={scrollRef}
-        onScroll={updateScrollState}
-        className="flex [scroll-snap-type:x_mandatory] gap-4 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={`grid grid-cols-2 gap-4 sm:grid-cols-4 transition-opacity duration-200 ${loading ? "opacity-50" : "opacity-100"}`}
       >
-        {movies.map((movie) => (
-          <div
-            key={movie.id}
-            className="w-[calc(50%-8px)] flex-none [scroll-snap-align:start] sm:w-[calc(25%-12px)]"
-          >
-            <MovieCard movie={movie} />
-          </div>
+        {visible.map((movie) => (
+          <MovieCard key={movie.id} movie={movie} />
         ))}
       </div>
 
-      {/* Next button */}
       <button
-        onClick={() => scroll("right")}
-        disabled={!canScrollRight}
+        onClick={handleNext}
+        disabled={!canNext}
         className="absolute top-1/2 -right-4 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card shadow-sm transition-opacity hover:bg-muted disabled:opacity-0"
         aria-label="Siguiente"
       >

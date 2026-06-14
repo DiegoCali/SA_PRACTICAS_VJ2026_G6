@@ -177,7 +177,7 @@ export default function AdminShowtimesPage() {
           getAllSalasAdmin(token),
           getAllFuncionesAdmin(token),
         ])
-        const mappedMovies = peliculasRes.map(mapPeliculaToMovie)
+        const mappedMovies = peliculasRes.peliculas.map(mapPeliculaToMovie)
         
         const mappedCines = (cinesRes.cines || []).map((apiCine: any) => ({
           id: apiCine.id,
