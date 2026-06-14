@@ -5,25 +5,62 @@ describe('PeliculaService', () => {
   let service: PeliculaService;
 
   beforeEach(() => {
+    const qbMock = {
+      select: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      getRawMany: jest.fn(),
+    };
     repo = {
-      find: jest.fn(),
+      findAndCount: jest.fn(),
       findOne: jest.fn(),
+      createQueryBuilder: jest.fn().mockReturnValue(qbMock),
     };
     service = new PeliculaService(repo);
   });
 
-  it('lista peliculas activas', async () => {
-    repo.find.mockResolvedValue([{ id: 1, activa: true }]);
+  it('lista peliculas paginadas sin filtros', async () => {
+    repo.findAndCount.mockResolvedValue([[{ id: 1, activa: true }], 1]);
 
-    await expect(service.findAll()).resolves.toEqual([{ id: 1, activa: true }]);
-    expect(repo.find).toHaveBeenCalledWith({ where: { activa: true } });
+    const result = await service.findPaginated({ page: 1, perPage: 10 }, {});
+
+    expect(result).toEqual({
+      items: [{ id: 1, activa: true }],
+      total: 1,
+      page: 1,
+      perPage: 10,
+      totalPages: 1,
+    });
+    expect(repo.findAndCount).toHaveBeenCalledWith({
+      where: { activa: true },
+      skip: 0,
+      take: 10,
+      order: { id: 'ASC' },
+    });
   });
 
-  it('busca por categoria normalizada a mayusculas', async () => {
-    repo.find.mockResolvedValue([{ id: 1, categoria: 'ESTRENO' }]);
+  it('filtra por categoria', async () => {
+    repo.findAndCount.mockResolvedValue([[{ id: 1, categoria: 'ESTRENO' }], 1]);
 
-    await expect(service.findByCategoria('estreno')).resolves.toEqual([{ id: 1, categoria: 'ESTRENO' }]);
-    expect(repo.find).toHaveBeenCalledWith({ where: { categoria: 'ESTRENO', activa: true } });
+    await service.findPaginated({ page: 1, perPage: 10 }, { categoria: 'ESTRENO' });
+
+    expect(repo.findAndCount).toHaveBeenCalledWith({
+      where: { activa: true, categoria: 'ESTRENO' },
+      skip: 0,
+      take: 10,
+      order: { id: 'ASC' },
+    });
+  });
+
+  it('retorna generos distintos', async () => {
+    repo.createQueryBuilder().getRawMany.mockResolvedValue([
+      { genero: 'Acción' },
+      { genero: 'Drama' },
+    ]);
+
+    const result = await service.findDistinctGeneros();
+
+    expect(result).toEqual(['Acción', 'Drama']);
   });
 
   it('busca pelicula activa por id', async () => {
