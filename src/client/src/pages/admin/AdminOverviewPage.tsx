@@ -145,7 +145,7 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* Modules */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Card>
           <CardHeader>
             <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-muted">
@@ -165,6 +165,29 @@ export default function AdminOverviewPage() {
             <Button asChild className="w-full">
               <Link to="/admin/cines">
                 Administrar cines <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-muted">
+              <Clapperboard className="h-5 w-5 text-foreground" />
+            </div>
+            <CardTitle className="text-lg">Gestión de Películas</CardTitle>
+            <CardDescription>
+              Importa múltiples películas por CSV para cargar el catálogo más rápido.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="mb-4 flex items-center gap-2 text-xs text-muted-foreground">
+              <Sparkles className="h-3.5 w-3.5" />
+              {stats.peliculas} títulos en catálogo
+            </div>
+            <Button asChild className="w-full">
+              <Link to="/admin/peliculas">
+                Administrar películas <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </CardContent>

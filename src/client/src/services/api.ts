@@ -358,6 +358,33 @@ export async function getAllFuncionesAdmin(token: string): Promise<any> {
   return res.json()
 }
 
+export async function getAllPeliculasAdmin(token: string): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/peliculas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error("Error al obtener películas")
+  return res.json()
+}
+
+export async function importPeliculasAdmin(
+  peliculas: Array<Record<string, unknown>>,
+  token: string,
+): Promise<any> {
+  const res = await fetch(`${API_URL}/admin/peliculas/import`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ peliculas }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.message ?? "Error al importar películas")
+  }
+  return res.json()
+}
+
 export async function createCineAdmin(data: any, token: string): Promise<any> {
   const res = await fetch(`${API_URL}/admin/cines`, {
     method: "POST",
