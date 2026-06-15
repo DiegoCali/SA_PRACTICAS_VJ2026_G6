@@ -50,7 +50,7 @@ export default function Navbar() {
   function handleLogout() {
     logout()
     setUserMenuOpen(false)
-    navigate("/")
+    window.location.href = "/"
   }
 
   // Close user menu on outside click

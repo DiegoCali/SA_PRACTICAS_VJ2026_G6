@@ -63,6 +63,23 @@ export class PeliculasCategoriaController {
     return this.toProto(pelicula);
   }
 
+  @GrpcMethod('PeliculasCategoriaService', 'GetPeliculasAdmin')
+  async getPeliculasAdmin(_data: Record<string, never>) {
+    const peliculas = await this.peliculaService.findAllAdmin();
+    return {
+      peliculas: peliculas.map((p) => this.toProto(p)),
+    };
+  }
+
+  @GrpcMethod('PeliculasCategoriaService', 'CreatePeliculasBulk')
+  async createPeliculasBulk(data: { peliculas?: any[] }) {
+    const peliculas = await this.peliculaService.createBulk(data.peliculas ?? []);
+    return {
+      created_count: peliculas.length,
+      peliculas: peliculas.map((p) => this.toProto(p)),
+    };
+  }
+
   private toProto(p: any) {
     return {
       id: p.id,
