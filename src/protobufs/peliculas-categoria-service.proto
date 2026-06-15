@@ -4,21 +4,39 @@ package peliculas_categoria;
 
 service PeliculasCategoriaService {
   rpc GetPeliculas(GetPeliculasRequest) returns (GetPeliculasResponse);
-  rpc GetPeliculasByCategoria(GetPeliculasByCategoriaRequest) returns (GetPeliculasResponse);
   rpc GetPeliculaById(GetPeliculaByIdRequest) returns (Pelicula);
-  rpc GetPeliculasAdmin(GetPeliculasRequest) returns (GetPeliculasResponse);
+  rpc GetGeneros(GetGenerosRequest) returns (GetGenerosResponse);
+  rpc GetPeliculasAdmin(GetPeliculasAdminRequest) returns (GetPeliculasResponse);
   rpc CreatePeliculasBulk(CreatePeliculasBulkRequest) returns (CreatePeliculasBulkResponse);
 }
 
-message GetPeliculasRequest {}
+message GetPeliculasRequest {
+  int32 page = 1;
+  int32 per_page = 2;
+  string categoria = 3;
+  string genero = 4;
+  string q = 5;
+}
 
-message GetPeliculasByCategoriaRequest {
-  string categoria = 1;
+message GetPeliculasResponse {
+  repeated Pelicula peliculas = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 per_page = 4;
+  int32 total_pages = 5;
 }
 
 message GetPeliculaByIdRequest {
   int32 id = 1;
 }
+
+message GetGenerosRequest {}
+
+message GetGenerosResponse {
+  repeated string generos = 1;
+}
+
+message GetPeliculasAdminRequest {}
 
 message Pelicula {
   int32 id = 1;
@@ -41,10 +59,6 @@ message CreatePeliculaRequest {
   string poster_url = 6;
   string fecha_estreno = 7;
   bool activa = 8;
-}
-
-message GetPeliculasResponse {
-  repeated Pelicula peliculas = 1;
 }
 
 message CreatePeliculasBulkRequest {
