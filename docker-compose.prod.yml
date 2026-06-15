@@ -2,8 +2,7 @@ version: '3.8'
 
 services:
   api-gateway:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG:-latest}
     ports:
       - "3000:3000"
     env_file:
@@ -23,8 +22,7 @@ services:
         condition: service_started
 
   admin-service:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-admin-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-admin-service:${IMAGE_TAG:-latest}
     ports:
       - "50056:50056"
     env_file:
@@ -34,8 +32,7 @@ services:
         condition: service_healthy
 
   ubicacion-funciones-service:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-ubicacion-funciones-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-ubicacion-funciones-service:${IMAGE_TAG:-latest}
     ports:
       - "3001:3001"
       - "50051:50051"
@@ -64,8 +61,7 @@ services:
       retries: 10
 
   peliculas-categoria-service:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-peliculas-categoria-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-peliculas-categoria-service:${IMAGE_TAG:-latest}
     ports:
       - "3003:3002"
       - "50053:50053"
@@ -94,8 +90,7 @@ services:
       retries: 10
 
   auth-service:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-auth-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-auth-service:${IMAGE_TAG:-latest}
     ports:
       - "3002:3002"
       - "50052:50052"
@@ -120,8 +115,7 @@ services:
       retries: 10
 
   compra-boletos-service:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-compra-boletos-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-compra-boletos-service:${IMAGE_TAG:-latest}
     ports:
       - "50054:50054"
     env_file:
@@ -149,8 +143,7 @@ services:
       retries: 10
 
   seleccion-asientos-service:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-seleccion-asientos-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-seleccion-asientos-service:${IMAGE_TAG:-latest}
     ports:
       - "50055:50051"
     env_file:
@@ -193,8 +186,7 @@ services:
       retries: 5
 
   client:
-    build:
-      image: ${DOCKER_USERNAME}/filmstars-client:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-client:${IMAGE_TAG:-latest}
     ports:
       - "5173:80"
     depends_on:
