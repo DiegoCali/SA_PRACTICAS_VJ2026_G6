@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="801" height="431" viewBox="-0.5 -0.5 801 431">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#000000"/>
+    </marker>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; fill: #000000; font-size: 12px; }
+      .line { stroke: #000000; stroke-width: 1; fill: none; }
+      .dash { stroke-dasharray: 3 3; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 1; }
+      .label-bg { fill: #ffffff; stroke: none; }
+    </style>
+  </defs>
+
+  <rect class="box" x="0" y="0" width="800" height="430"/>
+  <rect class="box" x="110" y="40" width="660" height="370"/>
+
+  <line class="line" x1="70" y1="215" x2="180" y2="215" marker-end="url(#arrow)"/>
+
+  <circle class="box" cx="55" cy="192.5" r="7.5"/>
+  <path class="line" d="M55 200 V225 M55 205 H40 M55 205 H70 M55 225 L40 245 M55 225 L70 245"/>
+  <text x="55" y="264" text-anchor="middle">Administrador</text>
+
+  <text x="440" y="59" text-anchor="middle">Carga Masiva de Películas desde CSV</text>
+
+  <ellipse class="box" cx="250" cy="215" rx="70" ry="35"/>
+  <text x="250" y="211" text-anchor="middle">
+    <tspan x="250" dy="0">Cargar películas</tspan>
+    <tspan x="250" dy="14">desde CSV</tspan>
+  </text>
+
+  <ellipse class="box" cx="550" cy="135" rx="70" ry="35"/>
+  <text x="550" y="131" text-anchor="middle">
+    <tspan x="550" dy="0">CDU08.1: Seleccionar</tspan>
+    <tspan x="550" dy="14">archivo CSV</tspan>
+  </text>
+
+  <ellipse class="box" cx="550" cy="220" rx="70" ry="35"/>
+  <text x="550" y="216" text-anchor="middle">
+    <tspan x="550" dy="0">CDU08.2: Validar</tspan>
+    <tspan x="550" dy="14">archivo CSV</tspan>
+  </text>
+
+  <ellipse class="box" cx="550" cy="305" rx="70" ry="35"/>
+  <text x="550" y="301" text-anchor="middle">
+    <tspan x="550" dy="0">CDU08.3: Consultar</tspan>
+    <tspan x="550" dy="14">resumen de importación</tspan>
+  </text>
+
+  <line class="line dash" x1="486" y1="149" x2="300" y2="190" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="360" y="160" width="70" height="16"/>
+  <text x="395" y="172" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+
+  <line class="line dash" x1="480" y1="220" x2="320" y2="215" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="365" y="208" width="70" height="16"/>
+  <text x="400" y="220" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+
+  <line class="line dash" x1="488" y1="289" x2="300" y2="240" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="360" y="256" width="70" height="16"/>
+  <text x="395" y="268" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+</svg>

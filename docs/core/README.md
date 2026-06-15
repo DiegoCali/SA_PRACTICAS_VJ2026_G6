@@ -85,6 +85,15 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RF-47 | Eliminación en cascada de sala | El sistema debe eliminar todas las funciones programadas en una sala cuando esta sea eliminada. | Alta |
 | RF-48 | Gestión de funciones | El sistema debe permitir al administrador consultar, crear, actualizar y eliminar funciones (sala, película, horario, asientos disponibles, precio, formato, idioma y estado activa). | Alta |
 | RF-49 | Valores por defecto en función | El sistema debe asignar valores por defecto (precio: 55, formato: "2D", idioma: "ESP") al crear o actualizar una función cuando no se especifiquen explícitamente. | Media |
+| RF-50 | Paginación de cartelera | El sistema debe consultar la cartelera mediante paginación del lado del servidor, enviando `page` y `per_page` al backend y recibiendo únicamente el segmento solicitado. | Alta |
+| RF-51 | Límite de películas por página | La vista general de cartelera debe mostrar un máximo de 10 películas por página para evitar cargar el catálogo completo en el cliente. | Alta |
+| RF-52 | Filtros consistentes en cartelera paginada | El sistema debe conservar la paginación al aplicar filtros por categoría, género o búsqueda textual, recalculando totales y páginas desde el backend. | Alta |
+| RF-53 | Consulta de géneros de películas | El sistema debe exponer la lista de géneros activos para alimentar los filtros de la cartelera sin duplicar datos en el frontend. | Media |
+| RF-54 | Carga masiva de películas desde CSV | El panel administrativo debe permitir cargar un archivo `.csv` con múltiples películas normalizadas, validarlas y persistirlas en el servicio de cartelera. | Alta |
+| RF-55 | Dualidad de carga de películas | El administrador debe poder mantener la carga manual de películas y usar la carga masiva CSV como alternativa para catálogos grandes. | Alta |
+| RF-56 | Pipeline CI/CD secuencial | El repositorio debe ejecutar un flujo automatizado de pruebas, construcción/publicación de imágenes y despliegue por Docker Compose al impactar las ramas configuradas. | Alta |
+| RF-57 | Publicación de imágenes en Docker Hub | El pipeline debe construir las imágenes del frontend y servicios backend y publicarlas en Docker Hub con tag del commit y `latest`. | Alta |
+| RF-58 | Despliegue por pull en VM | El despliegue de cloud debe descargar imágenes precompiladas desde Docker Hub y levantar contenedores con `docker compose pull` y `docker compose up -d`. | Alta |
 
 ## Requisitos No Funcionales (RNF)
 
@@ -119,3 +128,9 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RNF-27 | Integridad referencial en cascada | El sistema debe garantizar que al eliminar un cine se eliminen todas sus salas y funciones asociadas, y al eliminar una sala se eliminen todas sus funciones asociadas. | Confiabilidad | Alta |
 | RNF-28 | Validación de datos de administración | El sistema debe validar los datos ingresados en las operaciones CRUD del panel de administración antes de persistirlos en la base de datos. | Seguridad | Alta |
 | RNF-29 | Tiempo de respuesta de operaciones administrativas | Las operaciones CRUD del panel de administración deben completarse en un tiempo máximo de 2 segundos bajo condiciones normales de operación. | Rendimiento | Media |
+| RNF-30 | Rendimiento de consultas paginadas | Las consultas paginadas de cartelera deben responder en menos de 3 segundos bajo condiciones normales y no deben transferir el catálogo completo al cliente. | Rendimiento | Alta |
+| RNF-31 | Inmutabilidad de imágenes productivas | Los compose de cloud usados en producción no deben contener `build`; deben referenciar imágenes publicadas en Docker Hub. | DevOps | Alta |
+| RNF-32 | Trazabilidad de imágenes | Cada imagen publicada debe conservar un tag asociado al commit (`github.sha`) y el tag `latest` para despliegue controlado. | DevOps | Alta |
+| RNF-33 | Gate de cobertura | El pipeline debe detener la construcción y el despliegue si las pruebas unitarias o el umbral de cobertura configurado fallan. | Calidad | Alta |
+| RNF-34 | Seguridad de endpoints administrativos | Los endpoints administrativos del API Gateway deben exigir JWT válido y rol `admin` antes de delegar operaciones al `admin-service`. | Seguridad | Alta |
+| RNF-35 | Validación de CSV | La carga masiva CSV debe validar formato, columnas obligatorias y categorías permitidas antes de persistir registros. | Seguridad | Alta |

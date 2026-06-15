@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1800" viewBox="0 0 1700 1800">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#000000"/>
+    </marker>
+    <marker id="openArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M9,3 L0,0 M9,3 L0,6" fill="none" stroke="#000000"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #000000; font-size: 14px; }
+      .title { font-size: 22px; font-weight: 700; }
+      .label { font-size: 13px; }
+      .small { font-size: 12px; }
+      .line { stroke: #000000; stroke-width: 1.2; fill: none; }
+      .dash { stroke-dasharray: 6 5; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 1.2; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1700" height="1800" fill="#ffffff"/>
+  <text class="title" x="850" y="45" text-anchor="middle">Diagrama de secuencia - CDU08 Carga masiva de peliculas desde CSV</text>
+
+  <!-- Participantes -->
+  <circle class="box" cx="120" cy="95" r="11"/>
+  <line class="line" x1="120" y1="106" x2="120" y2="140"/>
+  <line class="line" x1="95" y1="118" x2="145" y2="118"/>
+  <line class="line" x1="120" y1="140" x2="98" y2="170"/>
+  <line class="line" x1="120" y1="140" x2="142" y2="170"/>
+  <text x="120" y="190" text-anchor="middle">Administrador</text>
+
+  <rect class="box" x="330" y="78" width="80" height="55"/>
+  <text class="label" x="370" y="155" text-anchor="middle">frmCargaMasivaCSV</text>
+
+  <ellipse class="box" cx="640" cy="105" rx="42" ry="30"/>
+  <text class="label" x="640" y="155" text-anchor="middle">ctrlCUCargaMasivaCSV</text>
+
+  <ellipse class="box" cx="910" cy="105" rx="42" ry="30"/>
+  <line class="line" x1="880" y1="135" x2="940" y2="135"/>
+  <text class="label" x="910" y="155" text-anchor="middle">srvImportacionCSV</text>
+
+  <ellipse class="box" cx="1200" cy="105" rx="42" ry="30"/>
+  <line class="line" x1="1170" y1="135" x2="1230" y2="135"/>
+  <text class="label" x="1200" y="155" text-anchor="middle">srvCartelera</text>
+
+  <path class="box" d="M1415 85 C1415 70 1545 70 1545 85 L1545 130 C1545 145 1415 145 1415 130 Z"/>
+  <path class="line" d="M1415 85 C1415 100 1545 100 1545 85"/>
+  <text class="label" x="1480" y="165" text-anchor="middle">DB_Cartelera</text>
+  <text class="label" x="1480" y="182" text-anchor="middle">PostgreSQL</text>
+
+  <!-- Lineas de vida -->
+  <line class="line dash" x1="120" y1="205" x2="120" y2="1500"/>
+  <line class="line dash" x1="370" y1="170" x2="370" y2="1500"/>
+  <line class="line dash" x1="640" y1="170" x2="640" y2="1500"/>
+  <line class="line dash" x1="910" y1="170" x2="910" y2="1500"/>
+  <line class="line dash" x1="1200" y1="170" x2="1200" y2="1500"/>
+  <line class="line dash" x1="1480" y1="200" x2="1480" y2="1500"/>
+
+  <!-- Activaciones -->
+  <rect class="box" x="362" y="230" width="16" height="1160"/>
+  <rect class="box" x="632" y="390" width="16" height="860"/>
+  <rect class="box" x="902" y="535" width="16" height="615"/>
+  <rect class="box" x="1192" y="1060" width="16" height="230"/>
+  <rect class="box" x="1472" y="1140" width="16" height="80"/>
+
+  <!-- Mensajes -->
+  <line class="line" x1="120" y1="245" x2="362" y2="245" marker-end="url(#arrow)"/>
+  <text class="small" x="241" y="238" text-anchor="middle">1.0 ingresarCargaMasivaCSV()</text>
+
+  <line class="line" x1="362" y1="315" x2="120" y2="315" marker-end="url(#arrow)"/>
+  <text class="small" x="241" y="308" text-anchor="middle">1.1 mostrarSelectorCSV()</text>
+
+  <line class="line" x1="120" y1="405" x2="362" y2="405" marker-end="url(#arrow)"/>
+  <text class="small" x="241" y="398" text-anchor="middle">1.2 seleccionarArchivoCSV()</text>
+
+  <line class="line" x1="120" y1="475" x2="362" y2="475" marker-end="url(#arrow)"/>
+  <text class="small" x="241" y="468" text-anchor="middle">1.3 confirmarCarga()</text>
+
+  <line class="line" x1="378" y1="555" x2="632" y2="555" marker-end="url(#arrow)"/>
+  <text class="small" x="505" y="548" text-anchor="middle">1.4 enviarArchivoCSV(archivo)</text>
+
+  <path class="line" d="M648 630 H755 V690 H648" marker-end="url(#arrow)"/>
+  <text class="small" x="790" y="663" text-anchor="middle">1.5 validarTokenYRolAdmin()</text>
+
+  <line class="line" x1="648" y1="760" x2="902" y2="760" marker-end="url(#arrow)"/>
+  <text class="small" x="775" y="753" text-anchor="middle">1.6 importarCSV(archivo)</text>
+
+  <path class="line" d="M918 820 H1045 V875 H918" marker-end="url(#arrow)"/>
+  <text class="small" x="1085" y="850" text-anchor="middle">1.6.1 validarExtension()</text>
+
+  <path class="line" d="M918 930 H1060 V985 H918" marker-end="url(#arrow)"/>
+  <text class="small" x="1110" y="960" text-anchor="middle">1.6.2 validarEncabezadosYFilas()</text>
+
+  <line class="line" x1="918" y1="1060" x2="1192" y2="1060" marker-end="url(#arrow)"/>
+  <text class="small" x="1055" y="1053" text-anchor="middle">1.7 registrarPeliculasValidas(filasValidas)</text>
+
+  <line class="line" x1="1208" y1="1140" x2="1472" y2="1140" marker-end="url(#arrow)"/>
+  <text class="small" x="1340" y="1133" text-anchor="middle">1.7.1 guardarPeliculas(filasValidas)</text>
+
+  <line class="line dash" x1="1472" y1="1220" x2="1208" y2="1220" marker-end="url(#openArrow)"/>
+  <text class="small" x="1340" y="1213" text-anchor="middle">1.7.2 resultadoPersistencia</text>
+
+  <line class="line dash" x1="1192" y1="1290" x2="918" y2="1290" marker-end="url(#openArrow)"/>
+  <text class="small" x="1055" y="1283" text-anchor="middle">1.8 resumenImportacion</text>
+
+  <line class="line dash" x1="902" y1="1350" x2="648" y2="1350" marker-end="url(#openArrow)"/>
+  <text class="small" x="775" y="1343" text-anchor="middle">1.9 resultadoCargaCSV</text>
+
+  <line class="line dash" x1="632" y1="1410" x2="378" y2="1410" marker-end="url(#openArrow)"/>
+  <text class="small" x="505" y="1403" text-anchor="middle">1.10 resultadoCargaCSV</text>
+
+  <line class="line" x1="362" y1="1480" x2="120" y2="1480" marker-end="url(#arrow)"/>
+  <text class="small" x="241" y="1473" text-anchor="middle">1.11 mostrarResumenImportacion()</text>
+</svg>
