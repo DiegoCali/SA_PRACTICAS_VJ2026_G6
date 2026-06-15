@@ -4,6 +4,12 @@
 
 ```mermaid
 graph LR
+    Dev["GitHub<br/>push main/develop"] --> Actions["GitHub Actions<br/>CI/CD"]
+    Actions --> Hub["Docker Hub<br/>filmstars-*:<br/>SHA + latest"]
+    Hub --> VM1
+    Hub --> VM2
+    Hub --> VM3
+
     subgraph AWS["AWS Cloud - FilmStars"]
         subgraph VM1["VM1 - Presentation :80,3000"]
             Client["Client<br/>(nginx:80)"]
@@ -45,6 +51,12 @@ graph LR
     end
 ```
 
+El flujo productivo usa imágenes construidas y publicadas en Docker Hub. Los archivos de despliegue por capa son:
+
+- `docker-compose.cloud.presentation.yml`
+- `docker-compose.cloud.business.yml`
+- `docker-compose.cloud.data.yml`
+
 ## Diagrama de Flujo CI/CD
 
 ```mermaid
@@ -52,15 +64,15 @@ flowchart TD
     Push["Push a GitHub<br/>(main / develop)"]
     Push --> Test
 
-    Test["JOB: Test<br/>- Checkout<br/>- Setup Node 20<br/>- Setup pnpm<br/>- test-services.sh<br/>- Upload artifact (test-results)"]
+    Test["Fase 1: Test<br/>- Checkout<br/>- Setup Node 20<br/>- Setup pnpm<br/>- test-services.sh<br/>- Coverage >= 75%<br/>- Upload artifact"]
     Test --> CondBranch{"Solo en push a<br/>main o develop"}
 
-    CondBranch --> BuildPush["JOB: Build & Push<br/>- Login Docker Hub<br/>- build-containers.sh<br/>- Push 8 imagenes con tag SHA"]
+    CondBranch --> BuildPush["Fase 2: Build & Push<br/>- Login Docker Hub<br/>- build-containers.sh<br/>- Push 8 imagenes<br/>- Tags SHA y latest"]
     BuildPush --> CondMain{"Solo en push a<br/>main"}
 
-    CondMain --> DeployVM1["Deploy VM1 - Presentation<br/>- SCP compose<br/>- SSH pull<br/>- SSH up -d"]
-    CondMain --> DeployVM2["Deploy VM2 - Business<br/>- SCP compose<br/>- SSH pull<br/>- SSH up -d"]
-    CondMain --> DeployVM3["Deploy VM3 - Data<br/>- SCP compose<br/>- SCP ddl-cloud<br/>- SSH pull<br/>- SSH up -d"]
+    CondMain --> DeployVM1["Fase 3: Deploy VM1 - Presentation<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
+    CondMain --> DeployVM2["Fase 3: Deploy VM2 - Business<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
+    CondMain --> DeployVM3["Fase 3: Deploy VM3 - Data<br/>- SCP compose<br/>- SCP ddl-cloud<br/>- SSH docker compose pull<br/>- SSH up -d"]
 ```
 
 ## Testing CI/CD
@@ -80,6 +92,7 @@ El script `scripts/test-services.sh` ejecuta tests unitarios y valida cobertura 
 **Validaciones:**
 - >= 75% de servicios deben tener tests (minimo 6 de 7)
 - 100% de servicios con tests deben pasar (tests + coverage >= 75%)
+- Cada servicio con Jest usa `coverageThreshold` global de 75% en branches, functions, lines y statements.
 
 **Salida:**
 - Reporte en consola con tabla de resultados
@@ -225,7 +238,7 @@ Las imagenes se tagean con:
 2. **VM2 (Business)** segundo - los servicios necesitan las BDs
 3. **VM1 (Presentation)** ultimo - el gateway necesita los servicios
 
-> Actualmente el deploy es en paralelo. Si necesitas orden estricto, modifica el workflow para que `deploy-business` dependa de `deploy-data` y `deploy-presentation` dependa de `deploy-business`.
+El deploy se ejecuta en paralelo. Para un orden estricto, `deploy-business` debe depender de `deploy-data` y `deploy-presentation` debe depender de `deploy-business`.
 
 ## Archivos del Pipeline
 

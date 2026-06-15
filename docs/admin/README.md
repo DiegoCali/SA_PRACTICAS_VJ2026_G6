@@ -1,6 +1,6 @@
 # Documentación de Caso de Uso Extendido
 
-Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administracion**.
+Esta carpeta corresponde al caso de uso extendido **CDU06/CDU07 - Módulo de Administracion** e incluye la gestión de cines, salas, funciones y carga masiva de películas desde CSV.
 
 
 ## Diagramas del módulo
@@ -32,6 +32,12 @@ Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administr
 - **Diagrama de Secuencias**
   - Archivo editable: [Funcion_sec.drawio](./Funcion_sec.drawio)
   - Archivo exportado: [Funcion_sec.svg](./Funcion_sec.svg)
+
+### Diagramas de carga masiva CSV
+
+- Diagrama de casos de uso para **CDU08 - Carga masiva de películas desde CSV**.
+- Diagrama de actividad para validación, importación y reporte de errores CSV.
+- Diagrama de secuencia entre Panel Admin, API Gateway, servicio de cartelera y base de datos de películas.
 
 ## CDU06 - Gestion de Cines y Salas
 ![Diagrama de Casos de Uso - CDU06 - Gestion de Cines y Salas](./GescionCines_CDU.svg)
@@ -106,3 +112,39 @@ Esta carpeta corresponde al caso de uso extendido **CDU06 - Módulo de Administr
 
 ## Diagramas de Actividades
 ![Diagrama de Actividades- Gestion de Cines](./Funcion_act.svg)
+
+---
+
+## CDU08 - Carga Masiva de Películas desde CSV
+
+### Tabla CDU08.1 - Carga masiva de películas
+
+| Campo | Detalle |
+|-------|---------|
+| **Nombre** | Carga masiva de películas desde CSV |
+| **Código** | CDU08.1 |
+| **Actores** | Administrador |
+| **Descripción** | El administrador carga un archivo `.csv` con múltiples películas para registrar o actualizar el catálogo de cartelera en una sola operación. |
+| **Precondiciones** | El administrador está autenticado con rol `admin`.<br>El archivo tiene extensión `.csv` y usa las columnas definidas por el equipo. |
+| **PostCondiciones** | Las películas válidas quedan registradas en el servicio de cartelera y el sistema informa cuántos registros fueron procesados, importados y rechazados. |
+| **Flujo principal** | 1. El administrador ingresa al panel de administración.<br>2. Selecciona la opción "Carga masiva de películas".<br>3. El sistema muestra el selector de archivo y el formato esperado.<br>4. El administrador selecciona un archivo `.csv` y confirma la carga.<br>5. El backend valida extensión, encabezados y contenido de cada fila.<br>6. El sistema persiste las filas válidas en la base de datos de películas.<br>7. El sistema muestra un resumen de importación. |
+| **Flujo alterno** | **A1 - Archivo inválido**: Si el archivo no es `.csv`, el sistema rechaza la carga.<br>**A2 - Columnas inválidas**: Si faltan columnas obligatorias, el sistema rechaza el archivo completo.<br>**A3 - Filas inválidas**: Si algunas filas tienen errores, el sistema informa los errores y no las importa.<br>**A4 - Error de persistencia**: Si falla la base de datos, el sistema informa el error y evita confirmar una importación parcial sin trazabilidad. |
+| **Reglas de negocio** | RN01: Las columnas mínimas recomendadas son `titulo`, `sinopsis`, `categoria`, `genero`, `duracion`, `poster_url`, `fecha_estreno` y `activa`.<br>RN02: `categoria` solo acepta `ESTRENO`, `PREVENTA` o `REESTRENO`.<br>RN03: `duracion` debe ser un entero positivo cuando venga informada.<br>RN04: `fecha_estreno` debe usar formato ISO `YYYY-MM-DD` cuando venga informada.<br>RN05: El administrador debe poder seguir usando carga manual aunque exista carga masiva. |
+| **Reglas de calidad** | RC01: La importación debe validar datos antes de persistir.<br>RC02: El proceso debe retornar un resumen claro de registros aceptados y rechazados.<br>RC03: La operación debe estar protegida por JWT y rol `admin`. |
+
+### Formato CSV propuesto
+
+```csv
+titulo,sinopsis,categoria,genero,duracion,poster_url,fecha_estreno,activa
+Matrix Remasterizada,Neo regresa a cartelera,REESTRENO,Ciencia Ficción,136,https://example.com/matrix.jpg,2026-07-01,true
+```
+
+### Interfaces del flujo
+
+| Capa | Responsabilidad |
+|---|---|
+| Frontend admin | Pantalla o acción para seleccionar CSV y mostrar resumen de importación. |
+| API Gateway | Endpoint protegido, por ejemplo `POST /admin/peliculas/csv`, con soporte multipart o carga de archivo. |
+| Contrato interno | RPC o integración hacia el servicio dueño de películas para importar filas validadas. |
+| Servicio de películas | Parser/validador CSV, inserción transaccional y reporte de errores por fila. |
+| Pruebas | Casos unitarios para archivo válido, extensión inválida, columnas faltantes, categoría inválida y persistencia fallida. |

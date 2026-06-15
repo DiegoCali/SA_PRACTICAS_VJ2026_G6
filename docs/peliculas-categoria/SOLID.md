@@ -9,6 +9,8 @@
 ![alt text](./img/image.png)
 - `src/peliculas-categoria-service/src/pelicula/pelicula.service.ts` — Servicio de películas.
 ![alt text](./img/image-1.png)
+- `src/peliculas-categoria-service/src/common/pagination.dto.ts` — Contratos internos de paginación.
+- `src/peliculas-categoria-service/src/common/pagination.util.ts` — Normalización y cálculo de paginación.
 - `src/peliculas-categoria-service/src/pelicula/entities/pelicula.entity.ts` — Entidad Película.
 ![alt text](./img/image-2.png)
 - `src/peliculas-categoria-service/src/rabbit/rabbit-publisher.service.ts` — Publicador RabbitMQ.
@@ -20,14 +22,17 @@
 
 **Cómo se aplicó:**
 - **`PeliculasCategoriaController`**: Su única responsabilidad es recibir peticiones gRPC, invocar al servicio correspondiente y publicar eventos de auditoría. No conoce cómo se consulta la base de datos ni cómo se configura RabbitMQ.
-- **`PeliculaService`**: Contiene exclusivamente la lógica de consulta de películas (`findAll`, `findByCategoria`, `findById`), delegando el acceso a datos a TypeORM.
+- **`PeliculaService`**: Contiene exclusivamente la lógica de consulta de películas (`findPaginated`, `findDistinctGeneros`, `findById`), delegando el acceso a datos a TypeORM.
+- **`pagination.dto.ts`**: Define las estructuras `PaginationParams` y `PaginatedResult<T>`.
+- **`pagination.util.ts`**: Normaliza `page`/`per_page`, calcula `skip` y calcula `totalPages`.
 - **`PeliculaEntity`**: Representa únicamente la tabla `pelicula` en PostgreSQL, con sus columnas y tipos.
 - **`RabbitPublisher`**: Su única responsabilidad es emitir eventos a RabbitMQ mediante `ClientProxy.emit()`.
 - **`RabbitConsumer`**: Su única responsabilidad es escuchar eventos de RabbitMQ mediante `@EventPattern()`.
 - **`proto-resolver.ts`**: Solo resuelve rutas de archivos proto para distintos entornos.
 
 **Por qué se aplicó:**
-- Si cambia la lógica de consulta de películas (ej. agregar filtro por género), solo se modifica `PeliculaService`; el controlador y los componentes de RabbitMQ no se ven afectados.
+- Si cambia la lógica de consulta de películas (ej. agregar filtro por ciudad), solo se modifica `PeliculaService`; el controlador y los componentes de RabbitMQ no se ven afectados.
+- Si cambia la política de paginación (ej. máximo por página), solo se modifica `pagination.util.ts`.
 - Si cambia el esquema de RabbitMQ (ej. nombre de cola, exchange), solo se modifican `RabbitPublisher` y `RabbitConsumer`; la lógica de negocio de películas permanece intacta.
 - Cada clase tiene una única razón para cambiar, lo que minimiza el impacto de las modificaciones.
 
@@ -42,7 +47,8 @@
 ![alt text](./img/image-7.png)
 
 **Cómo se aplicó:**
-- El controlador expone 3 métodos gRPC (`GetPeliculas`, `GetPeliculasByCategoria`, `GetPeliculaById`). Nuevos RPC (ej. `GetPeliculasByGenero`) se agregan como nuevos métodos con `@GrpcMethod()` sin modificar los existentes.
+- El controlador expone métodos gRPC específicos (`GetPeliculas`, `GetGeneros`, `GetPeliculaById`). Nuevos RPC se agregan como nuevos métodos con `@GrpcMethod()` sin modificar los existentes.
+- La consulta `GetPeliculas` se extendió con filtros y paginación en el request (`page`, `per_page`, `categoria`, `genero`, `q`) sin cambiar los demás RPC.
 - `RabbitConsumer` escucha eventos con `@EventPattern('cartelera.consultada')`. Nuevos tipos de eventos se agregan como nuevos métodos decorados sin alterar el manejador existente.
 
 **Por qué se aplicó:**
@@ -78,15 +84,17 @@
 ![alt text](./img/image-11.png)
 
 **Cómo se aplicó:**
-- `PeliculaService` expone tres métodos de consulta pequeños y específicos:
-  - `findAll()` — solo devuelve todas las películas activas.
-  - `findByCategoria(categoria)` — solo filtra por categoría.
-  - `findById(id)` — solo busca por ID.
+- `PeliculaService` expone métodos de consulta pequeños y específicos:
+  - `findPaginated(params, filters)` — devuelve únicamente la página solicitada y sus metadatos.
+  - `findDistinctGeneros()` — devuelve géneros activos para los filtros del frontend.
+  - `findById(id)` — solo busca una película activa por ID.
+- Las utilidades de paginación separan el cálculo de `skip` y `totalPages` de la lógica de negocio.
 - La publicación y el consumo de mensajes RabbitMQ están segregados en dos clases separadas (`RabbitPublisher` y `RabbitConsumer`), en lugar de una clase monolítica que haga ambas cosas.
 - Cada método gRPC en el controlador llama a un servicio y a un publicador específicos, sin mezclar responsabilidades.
 
 **Por qué se aplicó:**
-- Un consumidor de `findById` no necesita conocer la existencia de `findByCategoria` ni viceversa.
+- Un consumidor de `findById` no necesita conocer la paginación, y un consumidor de `findDistinctGeneros` no necesita conocer los filtros del catálogo.
+- El frontend puede solicitar géneros sin depender del contrato completo de consulta paginada.
 - Separar `RabbitPublisher` de `RabbitConsumer` permite que cada uno evolucione de forma independiente: si el formato del evento de auditoría cambia, solo se modifica el publicador; si la lógica de procesamiento del evento cambia, solo se modifica el consumidor.
 - Las interfaces pequeñas son más fáciles de mockear, probar y documentar.
 
@@ -104,6 +112,7 @@
 
 **Cómo se aplicó:**
 - `PeliculaService` (módulo de alto nivel) depende de `Repository<Pelicula>`, una abstracción provista por TypeORM, no de una conexión concreta a PostgreSQL. Se inyecta mediante `@InjectRepository(Pelicula)`.
+- `findPaginated()` usa `Repository<Pelicula>.findAndCount()` con `skip` y `take`, por lo que el servicio depende de la abstracción de repositorio y no de SQL manual ni de un cliente PostgreSQL directo.
 - `PeliculasCategoriaController` recibe `PeliculaService` y `RabbitPublisher` mediante inyección en el constructor (`private readonly peliculaService: PeliculaService`), sin instanciarlos directamente.
 - `RabbitPublisher` crea su cliente mediante `ClientProxyFactory.create()`, una fábrica abstracta proporcionada por `@nestjs/microservices`, y expone un método de alto nivel (`publishCarteleraConsultada`) que abstrae los detalles del transporte.
 
