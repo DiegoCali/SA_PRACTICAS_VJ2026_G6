@@ -62,6 +62,14 @@ jobs:
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           GITHUB_SHA: ${{ github.sha }}
+      
+      - name: Upload build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-results
+          path: build-reports/build-results.html
+          retention-days: 30
 
   deploy-presentation:
     name: Deploy to VM1 (Presentation)
