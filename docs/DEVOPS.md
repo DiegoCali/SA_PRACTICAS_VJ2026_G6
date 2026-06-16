@@ -4,13 +4,14 @@
 
 ```mermaid
 graph LR
-    Dev["GitHub<br/>push main/develop"] --> Actions["GitHub Actions<br/>CI/CD"]
+    Dev["GitHub<br/>push develop/release-*"] --> Actions["GitHub Actions<br/>CI/CD"]
     Actions --> Hub["Docker Hub<br/>filmstars-*:<br/>SHA + latest"]
     Hub --> VM1
     Hub --> VM2
     Hub --> VM3
+    Hub --> Local["diego-desktop<br/>(self-hosted runner)"]
 
-    subgraph AWS["AWS Cloud - FilmStars"]
+    subgraph AWS["AWS Cloud - FilmStars (release-*)"]
         subgraph VM1["VM1 - Presentation :80,3000"]
             Client["Client<br/>(nginx:80)"]
             GW1["api-gateway<br/>(3000)"]
@@ -49,30 +50,37 @@ graph LR
         CompBol --> DB4
         SelAsi --> DB5
     end
+
+    subgraph Staging["Staging - diego-desktop (develop)"]
+        LocalCompose["docker-compose.prod.yml<br/>pull-only desde Docker Hub"]
+    end
 ```
 
-El flujo productivo usa imágenes construidas y publicadas en Docker Hub. Los archivos de despliegue por capa son:
+El flujo productivo usa imagenes construidas y publicadas en Docker Hub. Los archivos de despliegue por capa son:
 
-- `docker-compose.cloud.presentation.yml`
-- `docker-compose.cloud.business.yml`
-- `docker-compose.cloud.data.yml`
+- `docker-compose.cloud.presentation.yml` (VM1 - AWS)
+- `docker-compose.cloud.business.yml` (VM2 - AWS)
+- `docker-compose.cloud.data.yml` (VM3 - AWS)
+- `docker-compose.prod.yml` (diego-desktop - staging local)
 
 ## Diagrama de Flujo CI/CD
 
 ```mermaid
 flowchart TD
-    Push["Push a GitHub<br/>(main / develop)"]
+    Push["Push a GitHub<br/>(develop / release-*)"]
     Push --> Test
 
     Test["Fase 1: Test<br/>- Checkout<br/>- Setup Node 20<br/>- Setup pnpm<br/>- test-services.sh<br/>- Coverage >= 75%<br/>- Upload artifact"]
-    Test --> CondBranch{"Solo en push a<br/>main o develop"}
+    Test --> BuildPush
 
-    CondBranch --> BuildPush["Fase 2: Build & Push<br/>- Login Docker Hub<br/>- build-containers.sh<br/>- Push 8 imagenes<br/>- Tags SHA y latest"]
-    BuildPush --> CondMain{"Solo en push a<br/>main"}
+    BuildPush["Fase 2: Build & Push<br/>- Login Docker Hub<br/>- build-containers.sh<br/>- Push 8 imagenes<br/>- Tags SHA y latest<br/>- Upload build report"]
+    BuildPush --> CondBranch{"Que rama?"}
 
-    CondMain --> DeployVM1["Fase 3: Deploy VM1 - Presentation<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
-    CondMain --> DeployVM2["Fase 3: Deploy VM2 - Business<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
-    CondMain --> DeployVM3["Fase 3: Deploy VM3 - Data<br/>- SCP compose<br/>- SCP ddl-cloud<br/>- SSH docker compose pull<br/>- SSH up -d"]
+    CondBranch -->|"develop"| DeployLocal["Deploy Local (staging)<br/>- Runner: self-hosted (diego-desktop)<br/>- docker compose pull<br/>- docker compose up -d<br/>- Archivo: docker-compose.prod.yml"]
+
+    CondBranch -->|"release-*"| DeployVM1["Deploy VM1 - Presentation<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
+    CondBranch -->|"release-*"| DeployVM2["Deploy VM2 - Business<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
+    CondBranch -->|"release-*"| DeployVM3["Deploy VM3 - Data<br/>- SCP compose<br/>- SCP ddl-cloud<br/>- SSH docker compose pull<br/>- SSH up -d"]
 ```
 
 ## Testing CI/CD
@@ -96,7 +104,24 @@ El script `scripts/test-services.sh` ejecuta tests unitarios y valida cobertura 
 
 **Salida:**
 - Reporte en consola con tabla de resultados
-- Reporte HTML en `test-reports/test-results.html`
+- Reporte HTML en `test-reports/test-results.html` (generado desde `templates/report.html`)
+- Artifact `test-results` subido a GitHub Actions (retencion 30 dias)
+
+### Reportes HTML con Template
+
+Ambos scripts (`test-services.sh` y `build-containers.sh`) generan reportes HTML usando un template generico compartido en `templates/report.html`. El template usa placeholders (`{{PLACEHOLDER}}`) que cada script reemplaza con sus datos especificos:
+
+| Placeholder | Descripcion |
+|---|---|
+| `{{PIPELINE_TITLE}}` | Titulo del reporte |
+| `{{TIMESTAMP}}` | Fecha de generacion |
+| `{{SUMMARY_CARDS}}` | Tarjetas de resumen (HTML) |
+| `{{TABLE_COLUMNS}}` | Encabezados de tabla |
+| `{{TABLE_ROWS}}` | Filas de resultados (HTML) |
+| `{{VALIDATION_CLASS}}` | Clase CSS: `pass` o `fail` |
+| `{{VALIDATION_STATUS}}` | Texto de validacion final |
+
+Este enfoque permite reutilizar el mismo estilo y estructura para cualquier fase del pipeline (tests, build, deploy) sin duplicar codigo HTML.
 
 **Prerrequisitos:**
 - Node.js 18+
@@ -222,18 +247,38 @@ Las imagenes se tagean con:
 - `SHA del commit` (ej: `abc1234`)
 - `latest`
 
+### Reporte de Build
+
+El script `build-containers.sh` genera un reporte HTML en `build-reports/build-results.html` que muestra:
+- Estado de cada imagen (PUSHED / FAIL_BUILD / FAIL_PUSH)
+- Total de imagenes pusheadas vs fallidas
+- Tag del commit
+- Badge de validacion final
+
+El script continua procesando todas las imagenes aunque algunas fallen (no usa `set -e`), y reporta los resultados al final. El reporte se sube como artifact `build-results` en GitHub Actions.
+
 ## Flujo del Pipeline
 
-### En push a cualquier rama (PR o push):
+### Ramas y comportamientos
+
+| Rama | Test | Build & Push | Deploy | Destino |
+|---|---|---|---|---|
+| `develop` | Si | Si | `deploy-local` | diego-desktop (self-hosted) |
+| `release-V*.*.*` | Si | Si | `deploy-presentation`, `deploy-business`, `deploy-data` | AWS (3 VMs) |
+| Otras / PRs | Si | No | No | Solo validacion de tests |
+
+### En push a `develop`:
 1. Se ejecutan los tests de todos los servicios
-2. Se sube el reporte HTML como artifact
-
-### En push a `main` o `develop`:
-1. Se ejecutan los tests
 2. Se buildean y suben las imagenes a Docker Hub
-3. **(Solo `main`)** Se despliega a las 3 VMs en paralelo
+3. Se despliega en **diego-desktop** (runner self-hosted) usando `docker-compose.prod.yml`
+4. El runner ejecuta `docker compose pull && docker compose up -d` directamente (sin SSH/SCP)
 
-### Orden de deploy recomendado:
+### En push a `release-V*.*.*` (ej: `release-V2.2.0`):
+1. Se ejecutan los tests de todos los servicios
+2. Se buildean y suben las imagenes a Docker Hub
+3. Se despliega a las 3 VMs de AWS en paralelo
+
+### Orden de deploy recomendado (AWS):
 1. **VM3 (Data)** primero - las bases de datos deben estar listas
 2. **VM2 (Business)** segundo - los servicios necesitan las BDs
 3. **VM1 (Presentation)** ultimo - el gateway necesita los servicios
@@ -251,12 +296,16 @@ scripts/
   test-services.sh         # Tests de microservicios
   build-containers.sh      # Build y push a Docker Hub
 
+templates/
+  report.html              # Template HTML generico para reportes
+
 cloud-envs/
   .env.presentation.example  # Ejemplo .env VM1
   .env.business.example      # Ejemplo .env VM2
   .env.data.example          # Ejemplo .env VM3
 
-docker-compose.local.yml           # Desarrollo local
+docker-compose.local.yml           # Desarrollo local (con build:)
+docker-compose.prod.yml            # Deploy (pull-only, sin build:)
 docker-compose.cloud.presentation.yml  # VM1 - Presentation
 docker-compose.cloud.business.yml      # VM2 - Business
 docker-compose.cloud.data.yml          # VM3 - Data
@@ -266,6 +315,9 @@ ddl-cloud/                             # Scripts DDL para inicializacion de BDs 
   peliculas-categoria/init.sql
   compra-boletos/init.sql
   seleccion-asientos/init.sql
+
+test-reports/                          # Reporte de tests (generado, gitignored)
+build-reports/                         # Reporte de build (generado, gitignored)
 ```
 
 ## Variables de Entorno Cloud
@@ -350,6 +402,61 @@ CORS_ORIGINS=http://VM1_PUBLIC_IP,http://tudominio.com
 ```
 
 El frontend usa URL relativa `/api` para requests, nginx hace proxy al gateway internamente.
+
+## Self-Hosted Runner (Staging Local)
+
+El runner `diego-desktop` funciona como entorno de staging para la rama `develop`. Permite probar despliegues reales en una maquina local antes de llegar a produccion.
+
+### Configuracion del Runner
+
+| Propiedad | Valor |
+|---|---|
+| Nombre | `diego-desktop` |
+| Labels | `self-hosted`, `Linux`, `X64`, `docker`, `develop` |
+| Tipo | GitHub Actions self-hosted runner |
+| Sistema | Linux (desktop del integrante) |
+
+### Como funciona el deploy local
+
+1. El workflow detecta push a `develop` y asigna el job `deploy-local` al runner `self-hosted`
+2. El runner hace checkout del repositorio
+3. Hace login a Docker Hub
+4. Ejecuta `docker compose -f docker-compose.prod.yml pull` para descargar las imagenes
+5. Ejecuta `docker compose -f docker-compose.prod.yml up -d --remove-orphans` para desplegar
+
+### Requisitos del runner
+
+- Docker y Docker Compose v2 instalados
+- El runner debe estar registrado como self-hosted en el repositorio
+- Acceso a Docker Hub (las imagenes se descargan, no se construyen localmente)
+
+### Archivo de deploy
+
+El deploy local usa `docker-compose.prod.yml` que cumple la restriccion de la practica: **no contiene `build:`**, solo `image:` apuntando a Docker Hub. Esto garantiza el principio de *no builds in production*.
+
+```yaml
+# Ejemplo de servicio en docker-compose.prod.yml
+api-gateway:
+  image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG:-latest}
+  ports:
+    - "3000:3000"
+```
+
+### Comandos utiles (staging local)
+
+```bash
+# Ver logs
+docker compose -f docker-compose.prod.yml logs -f
+
+# Reiniciar servicios
+docker compose -f docker-compose.prod.yml restart
+
+# Detener servicios
+docker compose -f docker-compose.prod.yml down
+
+# Forzar pull de nuevas imagenes
+docker compose -f docker-compose.prod.yml pull
+```
 
 ## Comandos Utiles
 
