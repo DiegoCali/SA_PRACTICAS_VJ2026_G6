@@ -9,7 +9,7 @@ interface BackgroundPathsProps {
 }
 
 export function BackgroundPaths({
-  title = "Calificación",
+  title = "FilmStars",
   subtitle = "Tu cine favorito, en un solo lugar",
 }: BackgroundPathsProps) {
   return (
