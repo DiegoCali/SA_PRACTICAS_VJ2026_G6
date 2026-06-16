@@ -99,7 +99,7 @@ export default function MovieDetailPage() {
     setLoadingMovie(true)
     Promise.all([
       getPeliculaById(numId).then(mapPeliculaToMovie),
-      getPeliculas().then((data) => data.map(mapPeliculaToMovie)),
+      getPeliculas().then((data) => data.peliculas.map(mapPeliculaToMovie)),
     ])
       .then(([pelicula, todas]) => {
         setMovie(pelicula)

@@ -96,9 +96,11 @@ El objetivo de este README general es servir como punto de entrada único para c
 | [diagramas](./diagramas/README.md) | Vistas arquitectónicas generales del sistema: lógica, procesos, componentes, física y vista 4+1. |
 | [autenticacion-sesion](./autenticacion-sesion/README.md) | CDU01: registro, inicio de sesión, validación JWT y actualización de perfil. |
 | [ubicacion-funciones](./ubicacion-funciones/README.md) | CDU02: selección de ciudad, consulta de cines, funciones y detalle de función. |
-| [peliculas-categoria](./peliculas-categoria/README.md) | CDU03: visualización de películas por categoría: estrenos, preventas y reestrenos. |
+| [peliculas-categoria](./peliculas-categoria/README.md) | CDU03: visualización paginada de películas por categoría, género y búsqueda. |
 | [seleccion-asientos](./seleccion-asientos/README.md) | CDU04: ingreso de cantidad, selección y confirmación de asientos. |
 | [compra-boletos](./compra-boletos/README.md) | CDU05: compra de boletos, validación de asientos, pago y cancelación. |
+| [admin](./admin/README.md) | CDU06/CDU07: gestión administrativa de cines, salas, funciones y carga masiva CSV. |
+| [DEVOPS](./DEVOPS.md) | Pipeline CI/CD, Docker Hub, despliegue por pull en VMs y restricciones de infraestructura inmutable. |
 | [Docker Compose](#docker-compose) | Pasos para levantar el backend, frontend e infraestructura con Docker Compose. |
 
 ## Vistas Arquitectónicas Generales
@@ -133,7 +135,7 @@ La vista de casos de uso muestra los escenarios principales del sistema desde la
 La vista lógica documenta la organización conceptual del sistema y la relación entre los módulos principales que componen la plataforma.
 
 - Archivo editable: [Vista-logica.drawio](./diagramas/Vista-logica.drawio)
-- Archivo exportado: [Vista-logica.drawio.svg](./diagramas/Vista-logica.drawio.svg)
+- Archivo exportado: [Vista-logica.svg](./diagramas/Vista-logica.svg)
 
 ![Vista Lógica](./diagramas/Vista-logica.svg)
 
@@ -180,7 +182,17 @@ El core define la visión central de FilmStars y documenta los requisitos funcio
 
 Los requisitos funcionales y no funcionales se encuentran consolidados en el README del core: [Requisitos RF/RNF del Core](./core/README.md#requisitos-funcionales-rf-y-no-funcionales-rnf).
 
-En ese documento se detallan los requisitos asociados a selección de ciudad, consulta de cartelera, selección de función, carga de mapa de sala, bloqueo temporal de asientos, validación de disponibilidad, procesamiento de pago simulado y emisión de boleto final.
+En ese documento se detallan los requisitos asociados a selección de ciudad, consulta de cartelera, paginación del catálogo, selección de función, carga de mapa de sala, bloqueo temporal de asientos, validación de disponibilidad, procesamiento de pago simulado, emisión de boleto final, administración y despliegue inmutable.
+
+### Capacidades Incorporadas
+
+| Área | Descripción |
+|---|---|
+| Catálogo paginado | La cartelera soporta navegación por páginas con `page`, `per_page`, `categoria`, `genero` y `q`. |
+| Carga masiva CSV | El módulo administrativo documenta la importación de películas desde archivos `.csv`. |
+| Restricción administrativa | Las vistas y operaciones administrativas se protegen con JWT y rol `admin`. |
+| Docker Hub y deploy por pull | El despliegue cloud usa imágenes publicadas en Docker Hub y compose por capas. |
+| Pipeline CI/CD | El flujo automatizado ejecuta pruebas, construye imágenes y despliega en VMs. |
 
 ## CDU01 - Autenticación y Sesión
 
@@ -237,10 +249,10 @@ Este módulo permite que el usuario seleccione una ciudad, consulte cines dispon
 
 | Código  | Caso de uso                        | Descripción                                                                                  |
 | ------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| CDU02   | Visualizar películas por categoría | Consulta la cartelera disponible y la segmenta por categorías de proyección.                 |
-| CDU02.1 | Visualizar estrenos                | Filtra y muestra únicamente las películas clasificadas como estrenos.                        |
-| CDU02.2 | Visualizar preventas               | Presenta películas disponibles para compra anticipada antes de su estreno o función inicial. |
-| CDU02.3 | Visualizar reestrenos              | Muestra películas que regresan a cartelera bajo la categoría de reestreno.                   |
+| CDU02.1 | Seleccionar ciudad | El usuario selecciona una ciudad para consultar cines disponibles. |
+| CDU02.2 | Consultar cines por ciudad | El sistema muestra los cines activos asociados a la ciudad seleccionada. |
+| CDU02.3 | Consultar funciones por cine | El sistema muestra funciones disponibles por cine, incluyendo película, horario, formato, idioma y precio. |
+| CDU02.4 | Ver detalle de función | El usuario consulta el detalle de una función antes de pasar a selección de asientos. |
 
 ## CDU03 - Visualización de Películas por Categoría
 
@@ -260,9 +272,12 @@ Este módulo permite consultar la cartelera y clasificar las películas según e
 
 | Código  | Caso de uso                   | Descripción                                                                             |
 | ------- | ----------------------------- | --------------------------------------------------------------------------------------- |
-| CDU03.1 | Ingresar cantidad de asientos | El usuario define cuántos boletos desea comprar para la función seleccionada.           |
-| CDU03.2 | Seleccionar asientos deseados | El usuario elige asientos específicos dentro del mapa interactivo de la sala.           |
-| CDU03.3 | Confirmar selección           | Confirma los asientos elegidos y envía la solicitud a la cola de validación de reserva. |
+| CDU03   | Visualizar películas por categoría | Consulta la cartelera disponible desde el backend y la segmenta por categorías de proyección. |
+| CDU03.1 | Visualizar estrenos | Filtra y muestra películas clasificadas como estrenos. |
+| CDU03.2 | Visualizar preventas | Presenta películas disponibles para compra anticipada. |
+| CDU03.3 | Visualizar reestrenos | Muestra películas que regresan a cartelera bajo la categoría de reestreno. |
+| CDU03.4 | Paginar cartelera | Solicita al backend páginas de máximo 10 películas y muestra totales, página actual y controles de navegación. |
+| CDU03.5 | Filtrar catálogo paginado | Mantiene la paginación al aplicar filtros por categoría, género o búsqueda textual. |
 
 ## CDU04 - Selección de Asientos
 
@@ -270,9 +285,7 @@ Este módulo permite definir la cantidad de boletos, seleccionar asientos espec�
 
 ### Diagramas CDU04
 
-> **Nota:** Los siguientes diagramas requieren exportación a formato `.svg` desde los archivos `.drawio` correspondientes.
-
-![CDU04 - Diagrama de Casos de Uso](./seleccion-asientos/CDU03-Selecionar-asientos.svg)
+![CDU04 - Diagrama de Casos de Uso](./seleccion-asientos/CDU04-Selecionar-asientos.svg)
 
 ![CDU04 - Diagrama Entidad Relación](./seleccion-asientos/ER-Selecionar-asiento.svg)
 
@@ -570,20 +583,27 @@ docker compose -f docker-compose.local.yml up
 
 ### Entorno cloud
 
-El archivo `docker-compose.cloud.yml` esta orientado a despliegue o ejecucion persistente. A diferencia del archivo local, define volumenes persistentes para las bases de datos y usa `restart: unless-stopped` en los servicios.
+El despliegue cloud usa imágenes precompiladas desde Docker Hub y ejecuta `pull` en las VMs. Los archivos para ese flujo son:
 
-**Nota:** El archivo cloud no incluye los servicios `compra-boletos-service`, `compra-boletos-db`, `seleccion-asientos-service` ni `seleccion-asientos-db`. Tampoco expone puertos en los servicios (excepto `api-gateway:3000` y `rabbitmq`).
+| Archivo | Capa |
+|---|---|
+| `docker-compose.cloud.presentation.yml` | VM de presentación: frontend y API Gateway. |
+| `docker-compose.cloud.business.yml` | VM de negocio: servicios backend y RabbitMQ. |
+| `docker-compose.cloud.data.yml` | VM de datos: bases PostgreSQL por dominio. |
 
-Para levantarlo:
+Los archivos cloud por capa son los usados para el despliegue con imágenes inmutables.
+
+En cada VM, el pipeline ejecuta:
 
 ```bash
-docker compose -f docker-compose.cloud.yml up --build -d
+docker compose -f docker-compose.cloud.<capa>.yml pull
+docker compose -f docker-compose.cloud.<capa>.yml up -d --remove-orphans
 ```
 
-Para detenerlo:
+Para detener una capa:
 
 ```bash
-docker compose -f docker-compose.cloud.yml down
+docker compose -f docker-compose.cloud.<capa>.yml down
 ```
 
 ### Problemas comunes
@@ -893,8 +913,8 @@ El pipeline se compone de los siguientes jobs encadenados:
 
 | Job                   | Condición de ejecución                                | Responsabilidad                                                                                                    |
 | --------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `test`                | `push` a `main`/`develop` o PR contra `main`          | Instala pnpm 8 + Node 20, ejecuta `./scripts/test-services.sh` y sube el reporte HTML como artefacto de 30 días.   |
-| `build`               | `push` a `main` o `develop` (requiere `test` exitoso) | Hace login a Docker Hub y ejecuta `./scripts/build-containers.sh`; todas las imágenes se taguean con `github.sha`. |
+| `test`                | `push` a `main`/`develop` o PR contra `main`          | Instala pnpm 10 + Node 20, ejecuta `./scripts/test-services.sh` y sube el reporte HTML como artefacto de 30 días.   |
+| `build`               | `push` a `main` o `develop` (requiere `test` exitoso) | Hace login a Docker Hub y ejecuta `./scripts/build-containers.sh`; todas las imágenes se taguean con `github.sha` y `latest`. |
 | `deploy-presentation` | Solo `push` a `main` (requiere `build` exitoso)       | Copia `docker-compose.cloud.presentation.yml` a VM1 por SCP y ejecuta `docker compose pull && up` por SSH.         |
 | `deploy-business`     | Solo `push` a `main` (requiere `build` exitoso)       | Ídem para VM2 con `docker-compose.cloud.business.yml`.                                                             |
 | `deploy-data`         | Solo `push` a `main` (requiere `build` exitoso)       | Ídem para VM3 con `docker-compose.cloud.data.yml`.                                                                 |
@@ -911,6 +931,7 @@ El pipeline se compone de los siguientes jobs encadenados:
 - Mantener trazabilidad completa entre el código fuente y las imágenes en producción: cada imagen lleva el `github.sha` del commit que la originó, lo que permite identificar exactamente qué versión está corriendo en cada VM.
 - Automatizar el despliegue en tres VMs con responsabilidades separadas (capa de presentación, capa de negocio y capa de datos), sin intervención manual, cada vez que se fusiona un PR a `main`.
 - Conservar los reportes de pruebas como artefactos descargables durante 30 días para auditoría y diagnóstico de fallos.
+- Mantener infraestructura inmutable usando los compose cloud por capas, que referencian imágenes Docker Hub y ejecutan `docker compose pull` en las VMs.
 
 ---
 
@@ -957,4 +978,3 @@ Se eligió un enfoque asíncrono para los procesos críticos porque la compra de
 ![Comparación de Arquitectura Síncrona y Asíncrona](./diagramas/Comparacion.svg)
 
 El procesamiento asíncrono mediante colas permite desacoplar la solicitud del usuario de las validaciones internas, mejorar la tolerancia a fallos y mantener una mejor respuesta de la plataforma. Además, facilita que los consumidores procesen tareas críticas de forma ordenada, reduzcan el riesgo de doble venta y liberen recursos cuando una compra falla o expira.
-

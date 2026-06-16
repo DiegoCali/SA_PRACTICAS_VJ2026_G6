@@ -16,6 +16,7 @@ import ErrorPage from "@/pages/ErrorPage"
 import AdminLayout from "@/components/admin/AdminLayout"
 import AdminOverviewPage from "@/pages/admin/AdminOverviewPage"
 import AdminCinemasPage from "@/pages/admin/AdminCinemasPage"
+import AdminMoviesPage from "@/pages/admin/AdminMoviesPage"
 import AdminShowtimesPage from "@/pages/admin/AdminShowtimesPage"
 
 export const appRouter = createBrowserRouter([
@@ -48,6 +49,7 @@ export const appRouter = createBrowserRouter([
             children: [
               { index: true, element: <AdminOverviewPage /> },
               { path: "cines", element: <AdminCinemasPage /> },
+              { path: "peliculas", element: <AdminMoviesPage /> },
               { path: "funciones", element: <AdminShowtimesPage /> },
             ],
           },

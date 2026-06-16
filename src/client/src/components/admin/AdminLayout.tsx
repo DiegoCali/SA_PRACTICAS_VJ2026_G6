@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom"
 import {
   LayoutDashboard,
   Building2,
+  Clapperboard,
   CalendarClock,
   LogOut,
   ShieldCheck,
@@ -16,6 +17,7 @@ import { useAuth } from "@/contexts/AuthContext"
 const NAV_ITEMS = [
   { to: "/admin", label: "Resumen", icon: LayoutDashboard, end: true },
   { to: "/admin/cines", label: "Cines y Salas", icon: Building2, end: false },
+  { to: "/admin/peliculas", label: "Películas", icon: Clapperboard, end: false },
   {
     to: "/admin/funciones",
     label: "Horarios y Funciones",
@@ -66,7 +68,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           variant="outline"
           size="sm"
           className="w-full justify-start"
-          onClick={() => { onNavigate?.(); logout() }}
+          onClick={() => { logout(); window.location.href = "/" }}
         >
           <LogOut className="h-4 w-4" /> Cerrar sesión
         </Button>

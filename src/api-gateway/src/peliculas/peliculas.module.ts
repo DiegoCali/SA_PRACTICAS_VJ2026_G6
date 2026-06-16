@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
+import { AdminPeliculasController } from './admin-peliculas.controller';
 import { PeliculasController } from './peliculas.controller';
 import { PeliculasService } from './peliculas.service';
 import { resolveProtoPath } from '../utils/proto-resolver';
@@ -19,7 +20,7 @@ import { resolveProtoPath } from '../utils/proto-resolver';
       },
     ]),
   ],
-  controllers: [PeliculasController],
+  controllers: [PeliculasController, AdminPeliculasController],
   providers: [PeliculasService],
 })
 export class PeliculasModule {}

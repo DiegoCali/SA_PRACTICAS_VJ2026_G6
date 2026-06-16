@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Página-1" id="476eOBMpoLs-OVDm3AYV">
-    <mxGraphModel dx="1881" dy="2238" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="10" dy="1053" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -73,17 +73,29 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-3" edge="1" parent="1" source="HuiiJ_KYCU28MQTLVsEX-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="IYu2O5PPLi7GM75v9GlJ-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="HuiiJ_KYCU28MQTLVsEX-19" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;fontSize=11;fontStyle=1;" value="&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&lt;br&gt;DB_UbicacionFunciones" vertex="1">
-          <mxGeometry height="70" width="220" x="2180" y="1785" as="geometry" />
+          <mxGeometry height="70" width="220" x="2180" y="1719" as="geometry" />
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-10" edge="1" parent="1" source="HuiiJ_KYCU28MQTLVsEX-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="IYu2O5PPLi7GM75v9GlJ-8">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="HuiiJ_KYCU28MQTLVsEX-20" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;fontSize=11;fontStyle=1;" value="&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&lt;br&gt;DB_ConsultaCartelera" vertex="1">
-          <mxGeometry height="70" width="220" x="3470" y="1785" as="geometry" />
+          <mxGeometry height="70" width="220" x="3470" y="1719" as="geometry" />
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-6" edge="1" parent="1" source="HuiiJ_KYCU28MQTLVsEX-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="IYu2O5PPLi7GM75v9GlJ-4">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="HuiiJ_KYCU28MQTLVsEX-21" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;fontSize=11;fontStyle=1;" value="&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&lt;br&gt;DB_SeleccionAsiento" vertex="1">
-          <mxGeometry height="70" width="220" x="2780" y="1785" as="geometry" />
+          <mxGeometry height="70" width="220" x="2780" y="1719" as="geometry" />
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-7" edge="1" parent="1" source="HuiiJ_KYCU28MQTLVsEX-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="IYu2O5PPLi7GM75v9GlJ-5">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="HuiiJ_KYCU28MQTLVsEX-22" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;fontSize=11;fontStyle=1;" value="&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&lt;br&gt;DB_CompraBoleto" vertex="1">
-          <mxGeometry height="70" width="220" x="3130" y="1785" as="geometry" />
+          <mxGeometry height="70" width="220" x="3130" y="1719" as="geometry" />
         </mxCell>
         <mxCell id="HuiiJ_KYCU28MQTLVsEX-24" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;aspect=fixed;fillColor=none;strokeColor=none;resizable=0;perimeter=centerPerimeter;rotatable=0;allowArrows=0;points=[];outlineConnect=1;" value="" vertex="1">
           <mxGeometry height="10" width="10" x="3065" y="733" as="geometry" />
@@ -257,8 +269,11 @@
         <mxCell id="HuiiJ_KYCU28MQTLVsEX-135" parent="1" style="sketch=0;outlineConnect=0;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.user;" value="User" vertex="1">
           <mxGeometry height="110" width="110" x="3045" y="205" as="geometry" />
         </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-11" edge="1" parent="1" source="jOZ4Fw_5RhZbcSmGeLYw-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="IYu2O5PPLi7GM75v9GlJ-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="jOZ4Fw_5RhZbcSmGeLYw-12" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;fontSize=11;fontStyle=1;" value="&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&lt;br&gt;DB_Autenticacion" vertex="1">
-          <mxGeometry height="70" width="220" x="3820" y="1785" as="geometry" />
+          <mxGeometry height="70" width="220" x="3820" y="1719" as="geometry" />
         </mxCell>
         <mxCell id="jOZ4Fw_5RhZbcSmGeLYw-13" edge="1" parent="1" source="HuiiJ_KYCU28MQTLVsEX-97" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="jOZ4Fw_5RhZbcSmGeLYw-12">
           <mxGeometry relative="1" as="geometry" />
@@ -272,6 +287,21 @@
           <mxGeometry relative="1" x="-0.14" y="2" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-1" parent="1" style="html=1;align=center;verticalAlign=middle;dashed=0;whiteSpace=wrap;" value="&amp;lt;&amp;lt;volume&amp;gt;&amp;gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px; font-weight: 700;&quot;&gt;vol_UbicacionFunciones&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="180" x="2200" y="1850" as="geometry" />
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-4" parent="1" style="html=1;align=center;verticalAlign=middle;dashed=0;whiteSpace=wrap;" value="&amp;lt;&amp;lt;volume&amp;gt;&amp;gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px; font-weight: 700;&quot;&gt;vol_SeeccionAsiento&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="180" x="2800" y="1850" as="geometry" />
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-5" parent="1" style="html=1;align=center;verticalAlign=middle;dashed=0;whiteSpace=wrap;" value="&amp;lt;&amp;lt;volume&amp;gt;&amp;gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px; font-weight: 700;&quot;&gt;vol_CompraBoleto&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="180" x="3150" y="1850" as="geometry" />
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-8" parent="1" style="html=1;align=center;verticalAlign=middle;dashed=0;whiteSpace=wrap;" value="&amp;lt;&amp;lt;volume&amp;gt;&amp;gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px; font-weight: 700;&quot;&gt;vol_ConsutaCartelera&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="180" x="3490" y="1850" as="geometry" />
+        </mxCell>
+        <mxCell id="IYu2O5PPLi7GM75v9GlJ-9" parent="1" style="html=1;align=center;verticalAlign=middle;dashed=0;whiteSpace=wrap;" value="&amp;lt;&amp;lt;volume&amp;gt;&amp;gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px; font-weight: 700;&quot;&gt;vol_Autenticacion&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="180" x="3840" y="1850" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

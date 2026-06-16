@@ -2,10 +2,26 @@ import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom, Observable } from 'rxjs';
 
+export interface PeliculasQueryParams {
+  page?: number;
+  per_page?: number;
+  categoria?: string;
+  genero?: string;
+  q?: string;
+}
+
 interface PeliculasCategoriaGrpc {
-  getPeliculas(data: Record<string, never>): Observable<{ peliculas: unknown[] }>;
-  getPeliculasByCategoria(data: { categoria: string }): Observable<{ peliculas: unknown[] }>;
+  getPeliculas(data: PeliculasQueryParams): Observable<{
+    peliculas: unknown[];
+    total: number;
+    page: number;
+    per_page: number;
+    total_pages: number;
+  }>;
   getPeliculaById(data: { id: number }): Observable<unknown>;
+  getPeliculasAdmin(data: Record<string, never>): Observable<{ peliculas: unknown[] }>;
+  getGeneros(data: Record<string, never>): Observable<{ generos: string[] }>;
+  createPeliculasBulk(data: { peliculas: unknown[] }): Observable<{ created_count: number; peliculas: unknown[] }>;
 }
 
 @Injectable()
@@ -23,15 +39,23 @@ export class PeliculasService implements OnModuleInit {
     );
   }
 
-  getPeliculas() {
-    return firstValueFrom(this.grpc.getPeliculas({}));
-  }
-
-  getPeliculasByCategoria(categoria: string) {
-    return firstValueFrom(this.grpc.getPeliculasByCategoria({ categoria }));
+  getPeliculas(params: PeliculasQueryParams = {}) {
+    return firstValueFrom(this.grpc.getPeliculas(params));
   }
 
   getPeliculaById(id: number) {
     return firstValueFrom(this.grpc.getPeliculaById({ id }));
+  }
+
+  getGeneros() {
+    return firstValueFrom(this.grpc.getGeneros({}));
+  }
+
+  getPeliculasAdmin() {
+    return firstValueFrom(this.grpc.getPeliculasAdmin({}));
+  }
+
+  createPeliculasBulk(peliculas: unknown[]) {
+    return firstValueFrom(this.grpc.createPeliculasBulk({ peliculas }));
   }
 }

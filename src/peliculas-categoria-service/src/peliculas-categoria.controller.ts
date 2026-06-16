@@ -2,6 +2,7 @@ import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { PeliculaService } from './pelicula/pelicula.service';
 import { RabbitPublisher } from './rabbit/rabbit-publisher.service';
+import { parsePaginationParams } from './common/pagination.util';
 
 @Controller()
 export class PeliculasCategoriaController {
@@ -11,31 +12,41 @@ export class PeliculasCategoriaController {
   ) {}
 
   @GrpcMethod('PeliculasCategoriaService', 'GetPeliculas')
-  async getPeliculas(_data: Record<string, never>) {
-    const peliculas = await this.peliculaService.findAll();
-    const result = {
-      peliculas: peliculas.map((p) => this.toProto(p)),
+  async getPeliculas(data: {
+    page?: number;
+    per_page?: number;
+    categoria?: string;
+    genero?: string;
+    q?: string;
+  }) {
+    const params = parsePaginationParams(data.page, data.per_page);
+    const filters = {
+      categoria: data.categoria ? data.categoria.toUpperCase() : undefined,
+      genero: data.genero || undefined,
+      q: data.q || undefined,
     };
+
+    const result = await this.peliculaService.findPaginated(params, filters);
+
     await this.rabbitPublisher.publishCarteleraConsultada({
-      tipo: 'TODAS',
+      tipo: filters.categoria ?? 'TODAS',
       timestamp: new Date().toISOString(),
-      total: peliculas.length,
+      total: result.total,
     });
-    return result;
+
+    return {
+      peliculas: result.items.map((p) => this.toProto(p)),
+      total: result.total,
+      page: result.page,
+      per_page: result.perPage,
+      total_pages: result.totalPages,
+    };
   }
 
-  @GrpcMethod('PeliculasCategoriaService', 'GetPeliculasByCategoria')
-  async getPeliculasByCategoria(data: { categoria: string }) {
-    const peliculas = await this.peliculaService.findByCategoria(data.categoria);
-    const result = {
-      peliculas: peliculas.map((p) => this.toProto(p)),
-    };
-    await this.rabbitPublisher.publishCarteleraConsultada({
-      tipo: data.categoria.toUpperCase(),
-      timestamp: new Date().toISOString(),
-      total: peliculas.length,
-    });
-    return result;
+  @GrpcMethod('PeliculasCategoriaService', 'GetGeneros')
+  async getGeneros(_data: Record<string, never>) {
+    const generos = await this.peliculaService.findDistinctGeneros();
+    return { generos };
   }
 
   @GrpcMethod('PeliculasCategoriaService', 'GetPeliculaById')
@@ -50,6 +61,23 @@ export class PeliculasCategoriaController {
       total: 1,
     });
     return this.toProto(pelicula);
+  }
+
+  @GrpcMethod('PeliculasCategoriaService', 'GetPeliculasAdmin')
+  async getPeliculasAdmin(_data: Record<string, never>) {
+    const peliculas = await this.peliculaService.findAllAdmin();
+    return {
+      peliculas: peliculas.map((p) => this.toProto(p)),
+    };
+  }
+
+  @GrpcMethod('PeliculasCategoriaService', 'CreatePeliculasBulk')
+  async createPeliculasBulk(data: { peliculas?: any[] }) {
+    const peliculas = await this.peliculaService.createBulk(data.peliculas ?? []);
+    return {
+      created_count: peliculas.length,
+      peliculas: peliculas.map((p) => this.toProto(p)),
+    };
   }
 
   private toProto(p: any) {

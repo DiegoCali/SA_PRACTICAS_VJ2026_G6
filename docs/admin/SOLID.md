@@ -27,6 +27,11 @@
 - Si cambia el esquema de la tabla `cine` (ej. agregar columna `telefono`), solo se modifica la entidad `Cine`; la lógica de negocio permanece intacta.
 - Cada clase tiene un motivo claro y acotado para cambiar, lo que reduce el riesgo de efectos colaterales.
 
+**Aplicación al flujo CSV:**
+- La lectura y validación del archivo se separa en un servicio especializado, por ejemplo `CsvPeliculaImportService`.
+- La persistencia de películas se mantiene en el servicio dueño del catálogo.
+- El controlador administrativo recibe la solicitud, valida rol y delega la importación.
+
 ## 2. O — Open/Closed Principle (Abierto/Cerrado)
 
 *"El software debe estar abierto para su extensión pero cerrado para su modificación."*
@@ -44,6 +49,10 @@
 - El módulo puede incorporar nuevas entidades de negocio en el futuro (ej. `Pelicula`, `Promocion`) sin riesgos de regresión en el CRUD de cines, salas o funciones.
 - El núcleo cerrado (TypeOrmModule, AdminModule) permanece estable; la extensión se logra mediante nuevos módulos o entidades.
 
+**Aplicación al flujo CSV:**
+- El caso de uso de importación se incorpora como método/controlador separado de cines, salas y funciones.
+- Los validadores de columnas y categorías se mantienen como componentes extensibles para permitir nuevos formatos sin reescribir el flujo completo.
+
 ## 3. L — Liskov Substitution Principle (Sustitución de Liskov)
 
 *"Las clases derivadas deben poder sustituir a sus clases base sin alterar el comportamiento del programa."*
@@ -60,6 +69,10 @@
 **Por qué se aplicó:**
 - Cualquier entidad que se registre en `TypeOrmModule.forFeature()` será tratada por TypeORM de manera uniforme, permitiendo reutilizar los mismos patrones del servicio.
 - El comportamiento de TypeORM no se ve alterado por la implementación específica de cada entidad hija.
+
+**Aplicación al flujo CSV:**
+- Los parsers de archivos importables comparten un contrato común para que puedan sustituirse sin cambiar el flujo de importación.
+- El resultado de importación conserva una estructura uniforme: registros procesados, registros aceptados y errores.
 
 ## 4. I — Interface Segregation Principle (Segregación de Interfaces)
 
@@ -81,6 +94,10 @@
 - Si se agrega un nuevo campo a la creación de cines (ej. `telefono`), solo se modifica `createCine` en el controlador y servicio; los métodos de salas y funciones permanecen intactos.
 - Las interfaces pequeñas y específicas (métodos gRPC segregados) son más fáciles de mantener, documentar y depurar.
 
+**Aplicación al flujo CSV:**
+- La carga CSV expone una interfaz propia, por ejemplo `importPeliculasCsv`, separada de `createCine`, `createSala` y `createFuncion`.
+- El cliente que importa películas no depende de métodos administrativos que gestionan infraestructura física del cine.
+
 ## 5. D — Dependency Inversion Principle (Inversión de Dependencias)
 
 *"Los módulos de alto nivel no deben depender de módulos de bajo nivel; ambos deben depender de abstracciones."*
@@ -98,3 +115,7 @@
 - Si se cambia la configuración de base de datos manteniendo TypeORM como capa de acceso, `AdminService` no requiere cambios porque depende de `Repository<T>` y no de una conexión PostgreSQL instanciada manualmente.
 - Si se cambia la configuración de los valores por defecto (precio, formato, idioma), solo se modifica el servicio; el controlador y las entidades permanecen estables.
 - Las pruebas unitarias pueden mockear `Repository<Cine>`, `Repository<Sala>` y `Repository<Funcion>` fácilmente para probar `AdminService` sin necesidad de base de datos real.
+
+**Aplicación al flujo CSV:**
+- El importador depende de abstracciones de parser, validador y repositorio/cliente de películas, evitando mezclar lectura de archivo con persistencia.
+- Las pruebas pueden mockear el parser CSV y el repositorio o cliente gRPC de películas para validar errores sin depender de archivos reales ni base de datos.

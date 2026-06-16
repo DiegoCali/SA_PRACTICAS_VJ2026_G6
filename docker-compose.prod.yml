@@ -1,0 +1,194 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG:-latest}
+    ports:
+      - "3000:3000"
+    env_file:
+      - src/api-gateway/.env.example
+    depends_on:
+      ubicacion-funciones-service:
+        condition: service_started
+      peliculas-categoria-service:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      compra-boletos-service:
+        condition: service_started
+      seleccion-asientos-service:
+        condition: service_started
+      admin-service:
+        condition: service_started
+
+  admin-service:
+    image: ${DOCKER_USERNAME}/filmstars-admin-service:${IMAGE_TAG:-latest}
+    ports:
+      - "50056:50056"
+    env_file:
+      - src/admin-service/.env.example
+    depends_on:
+      ubicacion-funciones-db:
+        condition: service_healthy
+
+  ubicacion-funciones-service:
+    image: ${DOCKER_USERNAME}/filmstars-ubicacion-funciones-service:${IMAGE_TAG:-latest}
+    ports:
+      - "3001:3001"
+      - "50051:50051"
+    env_file:
+      - src/ubicacion-funciones-service/.env.example
+    depends_on:
+      ubicacion-funciones-db:
+        condition: service_healthy
+      peliculas-categoria-service:
+        condition: service_started
+
+  ubicacion-funciones-db:
+    image: postgres:15-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ubicacion_funciones_db
+    volumes:
+      - ./src/ubicacion-funciones-service/ddl:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  peliculas-categoria-service:
+    image: ${DOCKER_USERNAME}/filmstars-peliculas-categoria-service:${IMAGE_TAG:-latest}
+    ports:
+      - "3003:3002"
+      - "50053:50053"
+    env_file:
+      - src/peliculas-categoria-service/.env.example
+    depends_on:
+      peliculas-categoria-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  peliculas-categoria-db:
+    image: postgres:15-alpine
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: peliculas_categoria_db
+    volumes:
+      - ./src/peliculas-categoria-service/ddl:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  auth-service:
+    image: ${DOCKER_USERNAME}/filmstars-auth-service:${IMAGE_TAG:-latest}
+    ports:
+      - "3002:3002"
+      - "50052:50052"
+    env_file:
+      - src/auth/.env.example
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  auth-db:
+    image: postgres:15-alpine
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: filmstars_auth_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  compra-boletos-service:
+    image: ${DOCKER_USERNAME}/filmstars-compra-boletos-service:${IMAGE_TAG:-latest}
+    ports:
+      - "50054:50054"
+    env_file:
+      - src/compra-boletos-service/.env.example
+    depends_on:
+      compra-boletos-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  compra-boletos-db:
+    image: postgres:15-alpine
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: compra_boletos_db
+    volumes:
+      - ./src/compra-boletos-service/ddl:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seleccion-asientos-service:
+    image: ${DOCKER_USERNAME}/filmstars-seleccion-asientos-service:${IMAGE_TAG:-latest}
+    ports:
+      - "50055:50051"
+    env_file:
+      - src/seleccion-asientos/.env.example
+    depends_on:
+      seleccion-asientos-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  seleccion-asientos-db:
+    image: postgres:15-alpine
+    ports:
+      - "5437:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: seleccion_asientos_db
+    volumes:
+      - ./src/seleccion-asientos/ddl:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: filmstars-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  client:
+    image: ${DOCKER_USERNAME}/filmstars-client:${IMAGE_TAG:-latest}
+    ports:
+      - "5173:80"
+    depends_on:
+      api-gateway:
+        condition: service_started

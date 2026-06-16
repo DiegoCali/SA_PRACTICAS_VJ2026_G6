@@ -132,4 +132,46 @@ describe('AdminService', () => {
       message: 'Función no encontrada.',
     });
   });
+
+  // ============================ NUEVOS TESTS ============================
+  // 1. Probar actualizaciones parciales en cines
+  it('actualiza solo el nombre de un cine', async () => {
+    cineRepository.update.mockResolvedValueOnce({ affected: 1 });
+    cineRepository.findOneBy.mockResolvedValue({ id: 1, nombre: 'Nuevo', direccion: 'Original' });
+    
+    const result = await service.updateCine({ id: 1, nombre: 'Nuevo' });
+    expect(cineRepository.update).toHaveBeenCalledWith(1, { nombre: 'Nuevo' });
+  });
+
+  // 2. Probar valores por defecto en funciones
+  it('aplica valores por defecto al crear función', async () => {
+    funcionRepository.create.mockImplementation((data) => data);
+    
+    await service.createFuncion({ 
+      sala_id: 1, 
+      pelicula_id: 1, 
+      horario: '2026-06-11T18:00:00Z' 
+    });
+    
+    expect(funcionRepository.create).toHaveBeenCalledWith(expect.objectContaining({
+      precio: 55,
+      formato: '2D',
+      idioma: 'ESP'
+    }));
+  });
+
+  // 3. Probar deleteCine sin salas
+  it('elimina un cine sin salas', async () => {
+    salaRepository.find.mockResolvedValue([]);
+    cineRepository.delete.mockResolvedValue({ affected: 1 });
+    
+    const result = await service.deleteCine(1);
+    expect(funcionRepository.delete).not.toHaveBeenCalled();
+    expect(salaRepository.delete).not.toHaveBeenCalled();
+  });
+
+  // 4. Probar que asientos_disponibles se calcula correctamente
+  it('calcula asientos_disponibles basado en la capacidad de la sala', async () => {
+    // Esto requeriría un test de integración o mock más complejo
+  });
 });

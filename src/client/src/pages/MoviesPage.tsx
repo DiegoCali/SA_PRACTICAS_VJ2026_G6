@@ -12,8 +12,14 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import MovieCard from "@/components/features/MovieCard"
-import { getPeliculas, mapPeliculaToMovie } from "@/services/api"
-import type { Movie, MovieCategory } from "@/types/cinema"
+import { Pagination } from "@/components/ui/pagination"
+import {
+  getPeliculas,
+  getGenerosPeliculas,
+  mapPeliculaToMovie,
+} from "@/services/api"
+import type { ApiPelicula } from "@/services/api"
+import type { MovieCategory } from "@/types/cinema"
 
 const CATEGORIES: { value: MovieCategory | "all"; label: string }[] = [
   { value: "all", label: "Todas" },
@@ -22,25 +28,54 @@ const CATEGORIES: { value: MovieCategory | "all"; label: string }[] = [
   { value: "reestreno", label: "Re-estrenos" },
 ]
 
+const PER_PAGE = 10
+
 export default function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = React.useState(searchParams.get("q") ?? "")
   const [sheetOpen, setSheetOpen] = React.useState(false)
-  const [movies, setMovies] = React.useState<Movie[]>([])
-  const [loading, setLoading] = React.useState(true)
 
+  const [peliculas, setPeliculas] = React.useState<ApiPelicula[]>([])
+  const [genres, setGenres] = React.useState<string[]>([])
+  const [total, setTotal] = React.useState(0)
+  const [totalPages, setTotalPages] = React.useState(0)
+  const [currentPage, setCurrentPage] = React.useState(1)
+  const [loading, setLoading] = React.useState(true)
+  const [error, setError] = React.useState(false)
+
+  // Load genres once — independent of pagination / filters
   React.useEffect(() => {
-    setLoading(true)
-    getPeliculas()
-      .then((data) => setMovies(data.map(mapPeliculaToMovie)))
-      .catch(console.error)
-      .finally(() => setLoading(false))
+    getGenerosPeliculas().then(setGenres).catch(console.error)
   }, [])
 
-  const genres = React.useMemo(
-    () => [...new Set(movies.flatMap((m) => m.genres))].sort(),
-    [movies],
-  )
+  // Fetch movies whenever URL params change
+  React.useEffect(() => {
+    const page = parseInt(searchParams.get("page") ?? "1", 10)
+    const cat = searchParams.get("categoria") ?? ""
+    const genre = searchParams.get("genero") ?? ""
+    const q = searchParams.get("q") ?? ""
+
+    setError(false)
+    setLoading(true)
+    getPeliculas({
+      page,
+      per_page: PER_PAGE,
+      categoria: cat || undefined,
+      genero: genre || undefined,
+      q: q || undefined,
+    })
+      .then((data) => {
+        setPeliculas(data.peliculas ?? [])
+        setTotal(data.total ?? 0)
+        setTotalPages(data.total_pages ?? 0)
+        setCurrentPage(data.page ?? 1)
+      })
+      .catch((err) => {
+        console.error(err)
+        setError(true)
+      })
+      .finally(() => setLoading(false))
+  }, [searchParams])
 
   const activeCategory = (searchParams.get("categoria") ?? "all") as
     | MovieCategory
@@ -51,6 +86,7 @@ export default function MoviesPage() {
     const next = new URLSearchParams(searchParams)
     if (value === "all") next.delete("categoria")
     else next.set("categoria", value)
+    next.delete("page")
     setSearchParams(next)
   }
 
@@ -58,6 +94,7 @@ export default function MoviesPage() {
     const next = new URLSearchParams(searchParams)
     if (!value) next.delete("genero")
     else next.set("genero", value)
+    next.delete("page")
     setSearchParams(next)
   }
 
@@ -66,16 +103,16 @@ export default function MoviesPage() {
     const next = new URLSearchParams(searchParams)
     if (search.trim()) next.set("q", search.trim())
     else next.delete("q")
+    next.delete("page")
     setSearchParams(next)
   }
 
-  const filtered = movies.filter((m) => {
-    const q = searchParams.get("q") ?? ""
-    if (q && !m.title.toLowerCase().includes(q.toLowerCase())) return false
-    if (activeCategory !== "all" && m.category !== activeCategory) return false
-    if (activeGenre && !m.genres.includes(activeGenre)) return false
-    return true
-  })
+  function handlePageChange(page: number) {
+    const next = new URLSearchParams(searchParams)
+    next.set("page", String(page))
+    setSearchParams(next)
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   const FilterPanel = () => (
     <div>
@@ -131,6 +168,8 @@ export default function MoviesPage() {
       </div>
     </div>
   )
+
+  const movies = peliculas.map(mapPeliculaToMovie)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
@@ -203,21 +242,30 @@ export default function MoviesPage() {
             <div className="py-16 text-center text-muted-foreground">
               Cargando cartelera...
             </div>
-          ) : filtered.length === 0 ? (
+          ) : error ? (
+            <div className="py-16 text-center text-muted-foreground">
+              Error al cargar películas. Por favor recarga la página.
+            </div>
+          ) : movies.length === 0 ? (
             <div className="py-16 text-center text-muted-foreground">
               No se encontraron películas con esos filtros.
             </div>
           ) : (
             <>
               <p className="mb-4 text-sm text-muted-foreground">
-                {filtered.length}{" "}
-                {filtered.length === 1 ? "película" : "películas"}
+                {total} {total === 1 ? "película" : "películas"}
+                {totalPages > 1 && ` · Página ${currentPage} de ${totalPages}`}
               </p>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {filtered.map((movie) => (
+                {movies.map((movie) => (
                   <MovieCard key={movie.id} movie={movie} />
                 ))}
               </div>
+              <Pagination
+                page={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
             </>
           )}
         </div>

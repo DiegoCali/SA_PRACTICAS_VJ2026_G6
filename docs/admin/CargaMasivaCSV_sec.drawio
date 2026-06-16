@@ -1,0 +1,190 @@
+<mxfile host="65bd71144e">
+    <diagram id="admin-carga-masiva-csv-secuencia" name="Diagrama de Secuencia">
+        <mxGraphModel dx="1012" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1800" background="#ffffff" math="0" shadow="0" adaptiveColors="auto">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Diagrama de secuencia - CDU08 Carga masiva de peliculas desde CSV" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=20;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="20" width="1100" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="actor" value="Administrador" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="105" y="80" width="30" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="vista" value="frmCargaMasivaCSV" style="shape=umlBoundary;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="345" y="75" width="50" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="control" value="ctrlCUCargaMasivaCSV" style="shape=umlControl;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="615" y="75" width="50" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="importacion" value="srvImportacionCSV" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="885" y="75" width="50" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="cartelera" value="srvCartelera" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="1175" y="75" width="50" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="bd" value="DB_Cartelera&lt;br&gt;PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalLabelPosition=bottom;verticalAlign=top;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="1415" y="70" width="130" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="life-admin" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="205" as="sourcePoint"/>
+                        <mxPoint x="120" y="1500" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-vista" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="155" as="sourcePoint"/>
+                        <mxPoint x="370" y="1500" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-control" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="640" y="155" as="sourcePoint"/>
+                        <mxPoint x="640" y="1500" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-importacion" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="910" y="155" as="sourcePoint"/>
+                        <mxPoint x="910" y="1500" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-cartelera" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1200" y="155" as="sourcePoint"/>
+                        <mxPoint x="1200" y="1500" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="life-bd" value="" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1480" y="155" as="sourcePoint"/>
+                        <mxPoint x="1480" y="1500" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="act-vista" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="362" y="230" width="16" height="1160" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-control" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="632" y="390" width="16" height="860" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-importacion" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="902" y="535" width="16" height="615" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-cartelera" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="1192" y="1060" width="16" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-bd" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="1472" y="1140" width="16" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="m1" value="1.0 ingresarCargaMasivaCSV()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="245" as="sourcePoint"/>
+                        <mxPoint x="362" y="245" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m2" value="1.1 mostrarSelectorCSV()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="362" y="315" as="sourcePoint"/>
+                        <mxPoint x="120" y="315" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m3" value="1.2 seleccionarArchivoCSV()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="405" as="sourcePoint"/>
+                        <mxPoint x="362" y="405" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m4" value="1.3 confirmarCarga()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="475" as="sourcePoint"/>
+                        <mxPoint x="362" y="475" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m5" value="1.4 enviarArchivoCSV(archivo)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="378" y="555" as="sourcePoint"/>
+                        <mxPoint x="632" y="555" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m6" value="1.5 validarTokenYRolAdmin()" style="endArrow=block;html=1;rounded=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="648" y="630" as="sourcePoint"/>
+                        <mxPoint x="648" y="690" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="755" y="630"/>
+                            <mxPoint x="755" y="690"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m7" value="1.6 importarCSV(archivo)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="648" y="760" as="sourcePoint"/>
+                        <mxPoint x="902" y="760" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m8" value="1.6.1 validarExtension()" style="endArrow=block;html=1;rounded=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="918" y="820" as="sourcePoint"/>
+                        <mxPoint x="918" y="875" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="1045" y="820"/>
+                            <mxPoint x="1045" y="875"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m9" value="1.6.2 validarEncabezadosYFilas()" style="endArrow=block;html=1;rounded=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="918" y="930" as="sourcePoint"/>
+                        <mxPoint x="918" y="985" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="1060" y="930"/>
+                            <mxPoint x="1060" y="985"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m10" value="1.7 registrarPeliculasValidas(filasValidas)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="918" y="1060" as="sourcePoint"/>
+                        <mxPoint x="1192" y="1060" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m11" value="1.7.1 guardarPeliculas(filasValidas)" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1208" y="1140" as="sourcePoint"/>
+                        <mxPoint x="1472" y="1140" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m12" value="1.7.2 resultadoPersistencia" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1472" y="1220" as="sourcePoint"/>
+                        <mxPoint x="1208" y="1220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m13" value="1.8 resumenImportacion" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1192" y="1290" as="sourcePoint"/>
+                        <mxPoint x="918" y="1290" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m14" value="1.9 resultadoCargaCSV" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="902" y="1350" as="sourcePoint"/>
+                        <mxPoint x="648" y="1350" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m15" value="1.10 resultadoCargaCSV" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="632" y="1410" as="sourcePoint"/>
+                        <mxPoint x="378" y="1410" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m16" value="1.11 mostrarResumenImportacion()" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="362" y="1480" as="sourcePoint"/>
+                        <mxPoint x="120" y="1480" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
