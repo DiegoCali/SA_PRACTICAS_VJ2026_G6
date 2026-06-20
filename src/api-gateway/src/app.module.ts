@@ -6,11 +6,12 @@ import { AuthModule } from './auth/auth.module';
 import { ComprasModule } from './compras/compras.module';
 import { SeleccionModule } from './seleccion/seleccion.module';
 import { AdminModule } from './admin/admin.module';
+import { ValidacionBoletosModule } from './validacion-boletos/validacion-boletos.module';
 import { AuthGuard } from './common/guards/auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 
 @Module({
-  imports: [AuthModule, UbicacionModule, PeliculasModule, ComprasModule, SeleccionModule, AdminModule],
+  imports: [AuthModule, UbicacionModule, PeliculasModule, ComprasModule, SeleccionModule, AdminModule, ValidacionBoletosModule],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

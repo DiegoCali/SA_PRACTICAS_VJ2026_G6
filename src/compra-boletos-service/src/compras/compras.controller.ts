@@ -29,4 +29,9 @@ export class ComprasController {
   async consultarCompra(data: { compraId: number }) {
     return this.comprasService.consultarCompra(data.compraId);
   }
+
+  @GrpcMethod('CompraBoletosService', 'ValidarBoleto')
+  async validarBoleto(data: { codigoQR: string }) {
+    return this.comprasService.validarBoleto(data.codigoQR);
+  }
 }

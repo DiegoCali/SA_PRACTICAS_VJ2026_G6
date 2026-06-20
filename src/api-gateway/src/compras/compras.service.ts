@@ -15,6 +15,7 @@ interface CompraBoletosGrpc {
   }): Observable<any>;
   ConsultarCompra(data: { compraId: number }): Observable<any>;
   CancelarCompra(data: { compraId: number }): Observable<any>;
+  ValidarBoleto(data: { codigoQR: string }): Observable<any>;
 }
 
 @Injectable()
@@ -58,5 +59,9 @@ export class ComprasService implements OnModuleInit {
 
   async cancelarCompra(compraId: number) {
     return firstValueFrom(this.grpc.CancelarCompra({ compraId }));
+  }
+
+  async validarBoleto(codigoQR: string) {
+    return firstValueFrom(this.grpc.ValidarBoleto({ codigoQR }));
   }
 }

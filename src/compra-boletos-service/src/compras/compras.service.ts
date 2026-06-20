@@ -94,14 +94,7 @@ export class ComprasService {
       return {
         success: true,
         compraId: savedCompra.id,
-        boletos: boletos.map((b) => ({
-          id: b.id,
-          idCompra: b.idCompra,
-          idAsiento: b.idAsiento,
-          idSala: b.idSala,
-          idFuncion: b.idFuncion,
-          codigoQR: b.codigoQR,
-        })),
+        boletos: boletos.map((b) => this.mapBoleto(b)),
         mensaje: 'Compra realizada exitosamente',
       };
     } catch (error: any) {
@@ -135,14 +128,44 @@ export class ComprasService {
       estado: compra.estado,
       total: Number(compra.total),
       fechaCompra: compra.fechaCompra.toISOString(),
-      boletos: (compra.boletos || []).map((b) => ({
-        id: b.id,
-        idCompra: b.idCompra,
-        idAsiento: b.idAsiento,
-        idSala: b.idSala,
-        idFuncion: b.idFuncion,
-        codigoQR: b.codigoQR,
-      })),
+      boletos: (compra.boletos || []).map((b) => this.mapBoleto(b)),
+    };
+  }
+
+  async validarBoleto(codigoQR: string) {
+    const boleto = await this.boletoRepo.findOne({ where: { codigoQR } });
+    if (!boleto) {
+      return { success: false, codigo: 'NO_ENCONTRADO', mensaje: 'Boleto no encontrado', boleto: null };
+    }
+    if (boleto.usado) {
+      return { success: false, codigo: 'YA_USADO', mensaje: 'Boleto ya fue utilizado', boleto: this.mapBoleto(boleto) };
+    }
+
+    const result = await this.boletoRepo
+      .createQueryBuilder()
+      .update(Boleto)
+      .set({ usado: true, fechaUso: () => 'CURRENT_TIMESTAMP' })
+      .where('codigoQR = :codigoQR AND usado = false', { codigoQR })
+      .execute();
+
+    if (result.affected !== 1) {
+      return { success: false, codigo: 'YA_USADO', mensaje: 'Boleto ya fue utilizado', boleto: null };
+    }
+
+    const actualizado = await this.boletoRepo.findOne({ where: { codigoQR } });
+    return { success: true, codigo: 'OK', mensaje: 'Boleto validado exitosamente', boleto: this.mapBoleto(actualizado!) };
+  }
+
+  private mapBoleto(b: Boleto) {
+    return {
+      id: b.id,
+      idCompra: b.idCompra,
+      idAsiento: b.idAsiento,
+      idSala: b.idSala,
+      idFuncion: b.idFuncion,
+      codigoQR: b.codigoQR,
+      usado: b.usado,
+      fechaUso: b.fechaUso ? b.fechaUso.toISOString() : '',
     };
   }
 

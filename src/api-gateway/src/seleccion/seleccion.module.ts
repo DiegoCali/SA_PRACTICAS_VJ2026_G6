@@ -21,5 +21,6 @@ import { SeleccionService } from './seleccion.service';
   ],
   controllers: [SeleccionController],
   providers: [SeleccionService],
+  exports: [SeleccionService],
 })
 export class SeleccionModule {}

@@ -7,6 +7,7 @@ service ReservaService {
   rpc ObtenerReserva (ObtenerReservaRequest) returns (ReservaResponse);
   rpc CancelarReserva (CancelarReservaRequest) returns (CancelarReservaResponse);
   rpc ObtenerMapa (MapaRequest) returns (MapaResponse);
+  rpc MarcarAsientoEnUso (MarcarAsientoEnUsoRequest) returns (MarcarAsientoEnUsoResponse);
 }
 
 message SeleccionarRequest {
@@ -61,4 +62,14 @@ message MapaResponse {
   string funcionId = 2;
   repeated string asientos_reservados = 3;
   string mensaje = 4;
+}
+
+message MarcarAsientoEnUsoRequest {
+  string funcionId = 1;
+  string asientoCodigo = 2;
+}
+
+message MarcarAsientoEnUsoResponse {
+  bool success = 1;
+  string mensaje = 2;
 }

@@ -6,6 +6,7 @@ service CompraBoletosService {
   rpc RealizarCompra (RealizarCompraRequest) returns (RealizarCompraResponse);
   rpc CancelarCompra (CancelarCompraRequest) returns (CancelarCompraResponse);
   rpc ConsultarCompra (ConsultarCompraRequest) returns (ConsultarCompraResponse);
+  rpc ValidarBoleto (ValidarBoletoRequest) returns (ValidarBoletoResponse);
 }
 
 message BoletoResponse {
@@ -15,6 +16,19 @@ message BoletoResponse {
   int32 idSala = 4;
   int32 idFuncion = 5;
   string codigoQR = 6;
+  bool usado = 7;
+  string fechaUso = 8;
+}
+
+message ValidarBoletoRequest {
+  string codigoQR = 1;
+}
+
+message ValidarBoletoResponse {
+  bool success = 1;
+  string codigo = 2;
+  string mensaje = 3;
+  BoletoResponse boleto = 4;
 }
 
 message RealizarCompraRequest {

@@ -507,3 +507,32 @@ export async function deleteFuncionAdmin(id: number, token: string): Promise<any
   }
   return data
 }
+
+export interface ValidarBoletoResult {
+  success: boolean
+  codigo: "OK" | "NO_ENCONTRADO" | "YA_USADO" | "ERROR"
+  mensaje: string
+  boleto: {
+    id: number
+    idCompra: number
+    idAsiento: number
+    idSala: number
+    idFuncion: number
+    codigoQR: string
+    usado: boolean
+    fechaUso: string
+  } | null
+}
+
+export async function validarBoletoAdmin(
+  codigoQR: string,
+  token: string,
+): Promise<ValidarBoletoResult> {
+  const res = await fetch(`${API_URL}/admin/boletos/validar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ codigoQR }),
+  })
+  // 404/409 son resultados de negocio esperados (no encontrado / ya usado), no errores de red
+  return res.json()
+}
