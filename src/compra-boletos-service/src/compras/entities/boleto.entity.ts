@@ -5,6 +5,9 @@ export class Boleto {
     @PrimaryGeneratedColumn()
     id: number;
 
+    @Column({ name: 'public_id', type: 'varchar', length: 36, nullable: true, unique: true })
+    publicId?: string | null;
+
     @Column({ name: 'idcompra' })
     idCompra: number;
 
