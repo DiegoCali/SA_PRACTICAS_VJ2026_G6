@@ -88,7 +88,7 @@ export interface Ticket {
 }
 
 export interface Boleto {
-  id: number
+  id: string
   idCompra: number
   idAsiento: number
   idSala: number

@@ -113,7 +113,7 @@ export interface ApiRealizarCompraRequest {
 }
 
 export interface ApiBoletoResponse {
-  id: number
+  id: string
   idCompra: number
   idAsiento: number
   idSala: number
@@ -513,7 +513,7 @@ export interface ValidarBoletoResult {
   codigo: "OK" | "NO_ENCONTRADO" | "YA_USADO" | "ERROR"
   mensaje: string
   boleto: {
-    id: number
+    id: string
     idCompra: number
     idAsiento: number
     idSala: number
@@ -521,7 +521,28 @@ export interface ValidarBoletoResult {
     codigoQR: string
     usado: boolean
     fechaUso: string
+    fechaCompra?: string
   } | null
+}
+
+export interface AdminBuscarBoletosItem {
+  id: string
+  idCompra: number
+  idAsiento: number
+  idSala: number
+  idFuncion: number
+  codigoQR: string
+  usado: boolean
+  fechaUso: string
+  fechaCompra: string
+  peliculaId: number
+  peliculaTitulo: string
+  horarioFuncion: string
+  asientoCodigo: string
+}
+
+export interface AdminBuscarBoletosResponse {
+  boletos: AdminBuscarBoletosItem[]
 }
 
 export async function validarBoletoAdmin(
@@ -534,5 +555,42 @@ export async function validarBoletoAdmin(
     body: JSON.stringify({ codigoQR }),
   })
   // 404/409 son resultados de negocio esperados (no encontrado / ya usado), no errores de red
+  return res.json()
+}
+
+export async function buscarBoletosAdmin(
+  filters: {
+    boletoId?: string
+    fechaInicio?: string
+    fechaFin?: string
+    peliculaId?: number
+  },
+  token: string,
+): Promise<AdminBuscarBoletosResponse> {
+  const qs = new URLSearchParams()
+  if (filters.boletoId) qs.set("boletoId", filters.boletoId)
+  if (filters.fechaInicio) qs.set("fechaInicio", filters.fechaInicio)
+  if (filters.fechaFin) qs.set("fechaFin", filters.fechaFin)
+  if (filters.peliculaId) qs.set("peliculaId", String(filters.peliculaId))
+
+  const res = await fetch(`${API_URL}/admin/boletos/buscar?${qs.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.mensaje ?? err?.message ?? "Error al buscar boletos")
+  }
+  return res.json()
+}
+
+export async function forzarValidacionBoletoAdmin(
+  boletoId: string,
+  token: string,
+): Promise<ValidarBoletoResult> {
+  const res = await fetch(`${API_URL}/admin/boletos/forzar-validacion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ boletoId }),
+  })
   return res.json()
 }

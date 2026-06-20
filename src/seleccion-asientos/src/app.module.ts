@@ -5,6 +5,7 @@ import { ReservaController } from './reserva.controller';
 import { ReservaModule } from './reserva/reserva.module';
 import { Reserva } from './reserva/entities/reserva.entity';
 import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
+import { SchemaInitService } from './schema-init.service';
 
 @Module({
   imports: [
@@ -28,6 +29,6 @@ import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
     RabbitMQModule,
   ],
   controllers: [ReservaController],
-  providers: [],
+  providers: [SchemaInitService],
 })
 export class AppModule {}

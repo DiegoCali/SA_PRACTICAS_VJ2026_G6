@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Compra } from './entities/compra.entity';
@@ -75,6 +76,7 @@ export class ComprasService {
           ? (match[1].charCodeAt(0) - 65) * 100 + parseInt(match[2])
           : Math.abs(asientoId.split('').reduce((h, c) => ((h << 5) - h) + c.charCodeAt(0), 0));
         const boleto = this.boletoRepo.create({
+          publicId: randomUUID(),
           idCompra: savedCompra.id,
           idAsiento: numAsiento,
           idSala: Number(data.salaId),
@@ -156,9 +158,87 @@ export class ComprasService {
     return { success: true, codigo: 'OK', mensaje: 'Boleto validado exitosamente', boleto: this.mapBoleto(actualizado!) };
   }
 
+  async validarBoletoPorId(boletoId: string) {
+    const boleto = await this.findBoletoByVisibleId(boletoId);
+    if (!boleto) {
+      return { success: false, codigo: 'NO_ENCONTRADO', mensaje: 'Boleto no encontrado', boleto: null };
+    }
+    if (boleto.usado) {
+      return { success: false, codigo: 'YA_USADO', mensaje: 'Boleto ya fue utilizado', boleto: this.mapBoleto(boleto) };
+    }
+
+    const result = await this.boletoRepo
+      .createQueryBuilder()
+      .update(Boleto)
+      .set({ usado: true, fechaUso: () => 'CURRENT_TIMESTAMP' })
+      .where('id = :internalId AND usado = false', { internalId: boleto.id })
+      .execute();
+
+    if (result.affected !== 1) {
+      return { success: false, codigo: 'YA_USADO', mensaje: 'Boleto ya fue utilizado', boleto: null };
+    }
+
+    const actualizado = await this.boletoRepo.findOne({ where: { id: boleto.id } });
+    return { success: true, codigo: 'OK', mensaje: 'Boleto validado exitosamente', boleto: this.mapBoleto(actualizado!) };
+  }
+
+  async buscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string }) {
+    const query = this.boletoRepo
+      .createQueryBuilder('boleto')
+      .innerJoin(Compra, 'compra', 'compra.id = boleto.idcompra')
+      .select([
+        'boleto.id AS internalId',
+        'boleto.public_id AS publicId',
+        'boleto.idcompra AS idCompra',
+        'boleto.idasiento AS idAsiento',
+        'boleto.idsala AS idSala',
+        'boleto.idfuncion AS idFuncion',
+        'boleto.codigoqr AS codigoQR',
+        'boleto.usado AS usado',
+        'boleto.fecha_uso AS fechaUso',
+        'compra.fecha AS fechaCompra',
+      ])
+      .orderBy('compra.fecha', 'DESC')
+      .addOrderBy('boleto.id', 'DESC');
+
+    if (data.boletoId) {
+      const numericBoletoId = Number(data.boletoId);
+      if (Number.isInteger(numericBoletoId) && String(numericBoletoId) === data.boletoId.trim()) {
+        query.andWhere('(boleto.public_id = :boletoId OR boleto.id = :numericBoletoId)', {
+          boletoId: data.boletoId,
+          numericBoletoId,
+        });
+      } else {
+        query.andWhere('boleto.public_id = :boletoId', { boletoId: data.boletoId });
+      }
+    }
+    if (data.fechaInicio) {
+      query.andWhere('compra.fecha >= :fechaInicio', { fechaInicio: `${data.fechaInicio}T00:00:00` });
+    }
+    if (data.fechaFin) {
+      query.andWhere('compra.fecha <= :fechaFin', { fechaFin: `${data.fechaFin}T23:59:59.999` });
+    }
+
+    const rows = await query.getRawMany();
+
+    return {
+      boletos: rows.map((row) => ({
+        id: row.publicid || String(row.internalid),
+        idCompra: Number(row.idcompra),
+        idAsiento: Number(row.idasiento),
+        idSala: Number(row.idsala),
+        idFuncion: Number(row.idfuncion),
+        codigoQR: row.codigoqr,
+        usado: row.usado,
+        fechaUso: row.fechauso ? new Date(row.fechauso).toISOString() : '',
+        fechaCompra: row.fechacompra ? new Date(row.fechacompra).toISOString() : '',
+      })),
+    };
+  }
+
   private mapBoleto(b: Boleto) {
     return {
-      id: b.id,
+      id: b.publicId || String(b.id),
       idCompra: b.idCompra,
       idAsiento: b.idAsiento,
       idSala: b.idSala,
@@ -166,7 +246,21 @@ export class ComprasService {
       codigoQR: b.codigoQR,
       usado: b.usado,
       fechaUso: b.fechaUso ? b.fechaUso.toISOString() : '',
+      fechaCompra: '',
     };
+  }
+
+  private async findBoletoByVisibleId(boletoId: string) {
+    const trimmedId = boletoId.trim();
+    const boletoPorPublicId = await this.boletoRepo.findOne({ where: { publicId: trimmedId } });
+    if (boletoPorPublicId) return boletoPorPublicId;
+
+    const numericBoletoId = Number(trimmedId);
+    if (Number.isInteger(numericBoletoId) && String(numericBoletoId) === trimmedId) {
+      return this.boletoRepo.findOne({ where: { id: numericBoletoId } });
+    }
+
+    return null;
   }
 
   private generarQR(compraId: number, asientoId: string): string {

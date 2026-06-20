@@ -16,6 +16,8 @@ interface CompraBoletosGrpc {
   ConsultarCompra(data: { compraId: number }): Observable<any>;
   CancelarCompra(data: { compraId: number }): Observable<any>;
   ValidarBoleto(data: { codigoQR: string }): Observable<any>;
+  ValidarBoletoPorId(data: { boletoId: string }): Observable<any>;
+  BuscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string }): Observable<any>;
 }
 
 @Injectable()
@@ -63,5 +65,13 @@ export class ComprasService implements OnModuleInit {
 
   async validarBoleto(codigoQR: string) {
     return firstValueFrom(this.grpc.ValidarBoleto({ codigoQR }));
+  }
+
+  async validarBoletoPorId(boletoId: string) {
+    return firstValueFrom(this.grpc.ValidarBoletoPorId({ boletoId }));
+  }
+
+  async buscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string }) {
+    return firstValueFrom(this.grpc.BuscarBoletos(data));
   }
 }

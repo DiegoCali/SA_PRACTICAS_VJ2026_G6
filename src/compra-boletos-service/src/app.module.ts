@@ -9,6 +9,7 @@ import { PagosModule } from './pagos/pagos.module';
 import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
 import { CacheModule } from './cache/cache.module';
 import { Consumer } from './rabbitmq/consumer';
+import { SchemaInitService } from './schema-init.service';
 
 @Module({
   imports: [
@@ -32,6 +33,6 @@ import { Consumer } from './rabbitmq/consumer';
     PagosModule,
     ComprasModule,
   ],
-  providers: [Consumer],
+  providers: [Consumer, SchemaInitService],
 })
 export class AppModule {}

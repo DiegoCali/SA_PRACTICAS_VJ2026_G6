@@ -21,5 +21,6 @@ import { resolveProtoPath } from '../utils/proto-resolver';
   ],
   controllers: [AdminController],
   providers: [AdminService],
+  exports: [AdminService],
 })
 export class AdminModule {}
