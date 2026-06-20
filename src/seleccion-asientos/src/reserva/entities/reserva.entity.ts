@@ -22,4 +22,7 @@ export class Reserva {
 
   @Column({ type: 'varchar', default: 'pending_payment' })
   estado: string; // 'pending_payment', 'confirmed', 'cancelled', 'expired'
+
+  @Column({ name: 'asientos_en_uso', type: 'jsonb', default: () => "'[]'" })
+  asientosEnUso: string[]; // códigos de asiento ya validados en taquilla
 }

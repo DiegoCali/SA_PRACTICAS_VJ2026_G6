@@ -18,6 +18,7 @@ import AdminOverviewPage from "@/pages/admin/AdminOverviewPage"
 import AdminCinemasPage from "@/pages/admin/AdminCinemasPage"
 import AdminMoviesPage from "@/pages/admin/AdminMoviesPage"
 import AdminShowtimesPage from "@/pages/admin/AdminShowtimesPage"
+import AdminTicketValidationPage from "@/pages/admin/AdminTicketValidationPage"
 
 export const appRouter = createBrowserRouter([
   {
@@ -51,6 +52,7 @@ export const appRouter = createBrowserRouter([
               { path: "cines", element: <AdminCinemasPage /> },
               { path: "peliculas", element: <AdminMoviesPage /> },
               { path: "funciones", element: <AdminShowtimesPage /> },
+              { path: "validar-boleto", element: <AdminTicketValidationPage /> },
             ],
           },
         ],

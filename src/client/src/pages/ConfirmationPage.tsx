@@ -1,10 +1,44 @@
+import * as React from "react"
 import { useLocation, useNavigate, Link } from "react-router-dom"
 import { motion } from "framer-motion"
-import { CheckCircle } from "lucide-react"
+import { CheckCircle, Download } from "lucide-react"
+import { QRCodeCanvas } from "qrcode.react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/contexts/AuthContext"
 import type { ApiRealizarCompraResponse } from "@/services/api"
+
+function TicketQRCode({ boletoId, codigoQR }: { boletoId: number; codigoQR: string }) {
+  const canvasRef = React.useRef<HTMLCanvasElement>(null)
+
+  function handleDownload() {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const url = canvas.toDataURL("image/png")
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `boleto-${boletoId}.png`
+    link.click()
+  }
+
+  return (
+    <div className="mb-3 flex flex-col items-center gap-2 text-center">
+      <p className="text-xs text-muted-foreground">Boleto #{boletoId}</p>
+      <div className="rounded-xl border border-border bg-white p-2">
+        <QRCodeCanvas
+          ref={canvasRef}
+          value={codigoQR}
+          size={260}
+          level="M"
+          marginSize={2}
+        />
+      </div>
+      <Button variant="outline" size="sm" onClick={handleDownload}>
+        <Download className="h-4 w-4" /> Descargar boleto
+      </Button>
+    </div>
+  )
+}
 
 interface ConfirmationState {
   compra: ApiRealizarCompraResponse
@@ -33,11 +67,6 @@ export default function ConfirmationPage() {
       </div>
     )
   }
-
-  const codigoVerificacion = compra.boletos
-    .map((b) => b.codigoQR)
-    .join("")
-    .slice(0, 8)
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background px-4 py-8">
@@ -125,25 +154,15 @@ export default function ConfirmationPage() {
 
             <Separator />
 
-            {/* QR code from server */}
+            {/* QR code descargable por boleto */}
             <div className="flex flex-col items-center py-2">
               {compra.boletos.map((boleto) => (
-                <div key={boleto.id} className="mb-2 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">
-                    Boleto #{boleto.id} — QR
-                  </p>
-                  <p className="font-mono text-sm tracking-widest text-foreground break-all">
-                    {boleto.codigoQR}
-                  </p>
-                </div>
+                <TicketQRCode
+                  key={boleto.id}
+                  boletoId={boleto.id}
+                  codigoQR={boleto.codigoQR}
+                />
               ))}
-              <Separator className="my-2" />
-              <p className="font-mono text-lg font-bold tracking-widest text-foreground">
-                {codigoVerificacion}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Código de verificación
-              </p>
             </div>
           </div>
         </div>
