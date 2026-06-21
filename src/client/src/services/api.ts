@@ -320,6 +320,14 @@ export async function cancelarCompra(
   if (!res.ok) throw new Error("Error al cancelar compra")
 }
 
+export async function obtenerMisBoletos(token: string): Promise<AdminBuscarBoletosResponse> {
+  const res = await fetch(`${API_URL}/compras`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error("Error al obtener boletos")
+  return res.json()
+}
+
 /* ── Auth ─────────────────────────────────────────────────── */
 
 export async function getProfile(

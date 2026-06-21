@@ -17,7 +17,7 @@ interface CompraBoletosGrpc {
   CancelarCompra(data: { compraId: number }): Observable<any>;
   ValidarBoleto(data: { codigoQR: string }): Observable<any>;
   ValidarBoletoPorId(data: { boletoId: string }): Observable<any>;
-  BuscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string }): Observable<any>;
+  BuscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string; nitCliente?: string }): Observable<any>;
 }
 
 @Injectable()
@@ -43,7 +43,7 @@ export class ComprasService implements OnModuleInit {
     asientosIds: string[];
     precioUnitario: number;
   }) {
-    this.logger.log(`realizarCompra: enviando a gRPC: ${JSON.stringify(data)}`);
+    this.logger.log(`realizarCompra: enviando a gRPC: ${JSON.stringify({ ...data, nitCliente: '[NIT]' })}`);
     try {
       const result = await firstValueFrom(this.grpc.RealizarCompra(data));
       this.logger.log(`realizarCompra: respuesta de gRPC: ${JSON.stringify(result)}`);
@@ -71,7 +71,11 @@ export class ComprasService implements OnModuleInit {
     return firstValueFrom(this.grpc.ValidarBoletoPorId({ boletoId }));
   }
 
-  async buscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string }) {
+  async buscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string; nitCliente?: string }) {
     return firstValueFrom(this.grpc.BuscarBoletos(data));
+  }
+
+  async buscarBoletosPorCliente(usuarioId: number) {
+    return firstValueFrom(this.grpc.BuscarBoletos({ nitCliente: String(usuarioId) }));
   }
 }
