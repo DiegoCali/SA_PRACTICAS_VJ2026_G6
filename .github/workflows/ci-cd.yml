@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - develop
-      - 'release-*'
   pull_request:
     branches: [main]
 
@@ -13,8 +12,19 @@ env:
 
 jobs:
   test:
-    name: Test Services
+    name: Test ${{ matrix.service }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - admin-service
+          - api-gateway
+          - auth
+          - compra-boletos-service
+          - peliculas-categoria-service
+          - seleccion-asientos
+          - ubicacion-funciones-service
     
     steps:
       - name: Checkout repository
@@ -31,7 +41,39 @@ jobs:
           node-version: '20'
       
       - name: Run service tests
-        run: chmod +x ./scripts/test-services.sh && ./scripts/test-services.sh
+        run: chmod +x ./scripts/test-single.sh && ./scripts/test-single.sh ${{ matrix.service }}
+      
+      - name: Upload test result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-result-${{ matrix.service }}
+          path: test-results/${{ matrix.service }}.json
+          retention-days: 1
+
+  test-report:
+    name: Generate Test Report
+    needs: test
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Download all test results
+        uses: actions/download-artifact@v4
+        with:
+          path: test-results
+          pattern: test-result-*
+          merge-multiple: true
+      
+      - name: Generate test report
+        run: |
+          chmod +x ./scripts/generate-report.sh
+          ./scripts/generate-report.sh test
+        env:
+          GITHUB_INPUT_DIR: ${{ github.workspace }}/test-results
       
       - name: Upload test report
         if: always()
@@ -40,12 +82,47 @@ jobs:
           name: test-results
           path: test-reports/test-results.html
           retention-days: 30
+      
+      - name: Check test validation
+        run: |
+          if [ ! -f test-reports/test-results.html ]; then
+            echo "Test report generation failed"
+            exit 1
+          fi
 
   build:
-    name: Build & Push Images
-    needs: test
+    name: Build ${{ matrix.name }}
+    needs: test-report
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: client
+            dockerfile: Dockerfile.client
+            build_args: "--build-arg VITE_API_URL=/api"
+          - name: api-gateway
+            dockerfile: src/api-gateway/Dockerfile
+            build_args: ""
+          - name: admin-service
+            dockerfile: src/admin-service/Dockerfile
+            build_args: ""
+          - name: ubicacion-funciones-service
+            dockerfile: src/ubicacion-funciones-service/Dockerfile
+            build_args: ""
+          - name: peliculas-categoria-service
+            dockerfile: src/peliculas-categoria-service/Dockerfile
+            build_args: ""
+          - name: auth-service
+            dockerfile: src/auth/Dockerfile
+            build_args: ""
+          - name: compra-boletos-service
+            dockerfile: src/compra-boletos-service/Dockerfile
+            build_args: ""
+          - name: seleccion-asientos-service
+            dockerfile: src/seleccion-asientos/Dockerfile
+            build_args: ""
     
     steps:
       - name: Checkout repository
@@ -57,13 +134,45 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
       
-      - name: Build and push containers
+      - name: Build and push container
         run: |
-          chmod +x ./scripts/build-containers.sh
-          ./scripts/build-containers.sh
+          chmod +x ./scripts/build-single.sh
+          ./scripts/build-single.sh ${{ matrix.name }} ${{ matrix.dockerfile }} "${{ matrix.build_args }}"
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           GITHUB_SHA: ${{ github.sha }}
+      
+      - name: Upload build result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-result-${{ matrix.name }}
+          path: build-results/${{ matrix.name }}.json
+          retention-days: 1
+
+  build-report:
+    name: Generate Build Report
+    needs: build
+    runs-on: ubuntu-latest
+    if: always() && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Download all build results
+        uses: actions/download-artifact@v4
+        with:
+          path: build-results
+          pattern: build-result-*
+          merge-multiple: true
+      
+      - name: Generate build report
+        run: |
+          chmod +x ./scripts/generate-report.sh
+          ./scripts/generate-report.sh build
+        env:
+          GITHUB_INPUT_DIR: ${{ github.workspace }}/build-results
       
       - name: Upload build report
         if: always()
@@ -72,10 +181,17 @@ jobs:
           name: build-results
           path: build-reports/build-results.html
           retention-days: 30
+      
+      - name: Check build validation
+        run: |
+          if [ ! -f build-reports/build-results.html ]; then
+            echo "Build report generation failed"
+            exit 1
+          fi
 
   deploy-local:
     name: Deploy Local (diego-desktop)
-    needs: build
+    needs: build-report
     runs-on: self-hosted
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     
@@ -96,115 +212,3 @@ jobs:
         run: |
           docker compose -f docker-compose.prod.yml pull
           docker compose -f docker-compose.prod.yml up -d --remove-orphans
-
-  deploy-presentation:
-    name: Deploy to VM1 (Presentation)
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release-')
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      
-      - name: Copy compose file to VM1
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VM1_HOST }}
-          username: ubuntu
-          key: ${{ secrets.VM_SSH_KEY }}
-          source: docker-compose.cloud.presentation.yml
-          target: ~/filmstars/
-          strip_components: 0
-      
-      - name: Deploy on VM1
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VM1_HOST }}
-          username: ubuntu
-          key: ${{ secrets.VM_SSH_KEY }}
-          envs: DOCKER_USERNAME,IMAGE_TAG,BUSINESS_VM_HOST
-          script: |
-            cd ~/filmstars
-            export DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
-            export IMAGE_TAG=${{ github.sha }}
-            export BUSINESS_VM_HOST=${{ secrets.VM2_HOST }}
-            docker compose -f docker-compose.cloud.presentation.yml pull
-            docker compose -f docker-compose.cloud.presentation.yml up -d --remove-orphans
-
-  deploy-business:
-    name: Deploy to VM2 (Business)
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release-')
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      
-      - name: Copy compose file to VM2
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VM2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.VM_SSH_KEY }}
-          source: docker-compose.cloud.business.yml
-          target: ~/filmstars/
-          strip_components: 0
-      
-      - name: Deploy on VM2
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VM2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.VM_SSH_KEY }}
-          envs: DOCKER_USERNAME,IMAGE_TAG,DATA_VM_HOST
-          script: |
-            cd ~/filmstars
-            export DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
-            export IMAGE_TAG=${{ github.sha }}
-            export DATA_VM_HOST=${{ secrets.VM3_HOST }}
-            docker compose -f docker-compose.cloud.business.yml pull
-            docker compose -f docker-compose.cloud.business.yml up -d --remove-orphans
-
-  deploy-data:
-    name: Deploy to VM3 (Data)
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release-')
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      
-      - name: Copy compose file to VM3
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VM3_HOST }}
-          username: ubuntu
-          key: ${{ secrets.VM_SSH_KEY }}
-          source: docker-compose.cloud.data.yml
-          target: ~/filmstars/
-          strip_components: 0
-      
-      - name: Copy DDL scripts to VM3
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VM3_HOST }}
-          username: ubuntu
-          key: ${{ secrets.VM_SSH_KEY }}
-          source: ddl-cloud
-          target: ~/filmstars/
-          strip_components: 0
-          overwrite: true
-      
-      - name: Deploy on VM3
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VM3_HOST }}
-          username: ubuntu
-          key: ${{ secrets.VM_SSH_KEY }}
-          script: |
-            cd ~/filmstars
-            docker compose -f docker-compose.cloud.data.yml pull
-            docker compose -f docker-compose.cloud.data.yml up -d --remove-orphans
