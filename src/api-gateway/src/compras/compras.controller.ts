@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Param, Body, ParseIntPipe, HttpStatus, Res, Logger } from '@nestjs/common';
+import { Controller, Post, Get, Param, Body, ParseIntPipe, HttpStatus, Res, Req, Logger } from '@nestjs/common';
 import { ComprasService } from './compras.service';
 import { Roles } from '../common/decorators/roles.decorator';
 
@@ -24,6 +24,19 @@ export class ComprasController {
       this.logger.error(`Error details: ${JSON.stringify({ message: error.message, details: error.details, response: error.response })}`);
       return res.status(HttpStatus.BAD_REQUEST).json({
         message: 'Error al realizar compra',
+        error: error.message || error.details,
+      });
+    }
+  }
+
+  @Get()
+  async listarMisCompras(@Req() req: any, @Res() res: any) {
+    try {
+      const data = await this.comprasService.buscarBoletosPorCliente(req.user.id);
+      return res.status(HttpStatus.OK).json(data);
+    } catch (error) {
+      return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+        message: 'Error al obtener boletos',
         error: error.message || error.details,
       });
     }

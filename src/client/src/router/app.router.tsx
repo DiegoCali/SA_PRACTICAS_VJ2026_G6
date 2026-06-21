@@ -8,6 +8,7 @@ import MovieDetailPage from "@/pages/MovieDetailPage"
 import SeatSelectionPage from "@/pages/SeatSelectionPage"
 import CheckoutPage from "@/pages/CheckoutPage"
 import ConfirmationPage from "@/pages/ConfirmationPage"
+import MisBoletosPage from "@/pages/MisBoletosPage"
 import LoginPage from "@/pages/LoginPage"
 import RegisterPage from "@/pages/RegisterPage"
 import ProfilePage from "@/pages/ProfilePage"
@@ -39,6 +40,7 @@ export const appRouter = createBrowserRouter([
           { path: "checkout", element: <CheckoutPage /> },
           { path: "confirmacion", element: <ConfirmationPage /> },
           { path: "perfil", element: <ProfilePage /> },
+          { path: "mis-boletos", element: <MisBoletosPage /> },
         ],
       },
       {

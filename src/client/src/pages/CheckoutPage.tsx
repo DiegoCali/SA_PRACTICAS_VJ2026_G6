@@ -60,7 +60,7 @@ export default function CheckoutPage() {
       const token = localStorage.getItem("filmstars-token") ?? ""
       const result = await realizarCompra(
         {
-          nitCliente: nit,
+          nitCliente: user?.id ?? nit,
           nombreCliente: nombreCliente,
           direccion: direccion,
           reservaId,

@@ -4,7 +4,6 @@ import { Pelicula } from './pelicula/entities/pelicula.entity';
 import { PeliculaModule } from './pelicula/pelicula.module';
 import { PeliculasCategoriaController } from './peliculas-categoria.controller';
 import { RabbitModule } from './rabbit/rabbit.module';
-import { RabbitConsumer } from './rabbit/rabbit-consumer.service';
 
 @Module({
   imports: [
@@ -21,6 +20,6 @@ import { RabbitConsumer } from './rabbit/rabbit-consumer.service';
     PeliculaModule,
     RabbitModule,
   ],
-  controllers: [PeliculasCategoriaController, RabbitConsumer],
+  controllers: [PeliculasCategoriaController],
 })
 export class AppModule {}

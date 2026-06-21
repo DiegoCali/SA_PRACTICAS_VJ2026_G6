@@ -42,6 +42,7 @@ message BuscarBoletosRequest {
   string boletoId = 1;
   string fechaInicio = 2;
   string fechaFin = 3;
+  string nitCliente = 4;
 }
 
 message BuscarBoletosResponse {

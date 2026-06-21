@@ -182,7 +182,7 @@ export class ComprasService {
     return { success: true, codigo: 'OK', mensaje: 'Boleto validado exitosamente', boleto: this.mapBoleto(actualizado!) };
   }
 
-  async buscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string }) {
+  async buscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string; nitCliente?: string }) {
     const query = this.boletoRepo
       .createQueryBuilder('boleto')
       .innerJoin(Compra, 'compra', 'compra.id = boleto.idcompra')
@@ -217,6 +217,9 @@ export class ComprasService {
     }
     if (data.fechaFin) {
       query.andWhere('compra.fecha <= :fechaFin', { fechaFin: `${data.fechaFin}T23:59:59.999` });
+    }
+    if (data.nitCliente) {
+      query.andWhere('compra.nitcliente = :nitCliente', { nitCliente: data.nitCliente });
     }
 
     const rows = await query.getRawMany();
