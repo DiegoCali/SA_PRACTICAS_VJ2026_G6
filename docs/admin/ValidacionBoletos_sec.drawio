@@ -1,0 +1,442 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Diagrama de Secuencia" id="TZTAhEXjgoBNFtCwdy-i">
+    <mxGraphModel dx="2353" dy="1262" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2336" pageHeight="1654" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-1" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=20;strokeColor=none;fillColor=none;" value="Diagrama de secuencia - CDU09 Validación de Boletos en Taquilla&lt;br&gt;&lt;span style=&quot;font-size:14px;font-weight:normal;&quot;&gt;Sección 1: Validación automática por QR (flujo ideal)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="1400" x="300" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-2" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" value="Administrador" vertex="1">
+          <mxGeometry height="60" width="30" x="105" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-3" parent="1" style="shape=umlBoundary;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="frmValidacionBoletos" vertex="1">
+          <mxGeometry height="50" width="50" x="345" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-4" parent="1" style="shape=umlControl;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="ApiGateway&lt;br&gt;(ValidacionBoletosService)" vertex="1">
+          <mxGeometry height="50" width="50" x="615" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-5" parent="1" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="srvCompraBoletos" vertex="1">
+          <mxGeometry height="50" width="50" x="885" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-6" parent="1" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="srvSeleccionAsientos" vertex="1">
+          <mxGeometry height="50" width="50" x="1175" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-7" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalLabelPosition=bottom;verticalAlign=top;strokeColor=#000000;fillColor=#ffffff;" value="DB_Boletos&lt;br&gt;PostgreSQL" vertex="1">
+          <mxGeometry height="70" width="130" x="1445" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-8" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalLabelPosition=bottom;verticalAlign=top;strokeColor=#000000;fillColor=#ffffff;" value="DB_Reservas&lt;br&gt;PostgreSQL" vertex="1">
+          <mxGeometry height="70" width="130" x="1715" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-9" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="205" as="sourcePoint" />
+            <mxPoint x="120" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-10" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="155" as="sourcePoint" />
+            <mxPoint x="370" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-11" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="155" as="sourcePoint" />
+            <mxPoint x="640" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-12" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="155" as="sourcePoint" />
+            <mxPoint x="910" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-13" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1200" y="155" as="sourcePoint" />
+            <mxPoint x="1200" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-14" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1510" y="155" as="sourcePoint" />
+            <mxPoint x="1510" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-15" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1780" y="155" as="sourcePoint" />
+            <mxPoint x="1780" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="170" width="16" x="362" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="362" y="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="80" width="16" x="632" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="632" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="110" width="16" x="632" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="902" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="902" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="1192" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="70" width="16" x="1192" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="1502" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="1772" y="840" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-27" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="1.0 subirImagenQR(archivo)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="245" as="sourcePoint" />
+            <mxPoint x="362" y="245" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-28" edge="1" parent="1" style="endArrow=block;html=1;rounded=1;strokeWidth=1;" value="1.1 decodificarQR(archivo) → codigoQR">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="470" y="300" />
+              <mxPoint x="470" y="350" />
+            </Array>
+            <mxPoint x="378" y="300" as="sourcePoint" />
+            <mxPoint x="378" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-29" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="1.2 POST /admin/boletos/validar { codigoQR }">
+          <mxGeometry relative="1" x="-0.0394" y="-15" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="378" y="405" as="sourcePoint" />
+            <mxPoint x="632" y="405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-30" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="1.3 ValidarBoleto(codigoQR) [gRPC]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="648" y="475" as="sourcePoint" />
+            <mxPoint x="902" y="475" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-31" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="1.4 UPDATE boleto SET usado=true, fecha_uso=NOW()&#xa;WHERE codigoQR=:qr AND usado=false">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="918" y="550" as="sourcePoint" />
+            <mxPoint x="1502" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-32" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="1.5 filas afectadas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1502" y="625" as="sourcePoint" />
+            <mxPoint x="918" y="625" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-33" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="1.6 { codigo: OK | YA_USADO | NO_ENCONTRADO, boleto }">
+          <mxGeometry relative="1" x="-0.1181" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="902" y="700" as="sourcePoint" />
+            <mxPoint x="648" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-34" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="1.7 MarcarAsientoEnUso(funcionId, asientoCodigo) [gRPC]&#xa;(solo si codigo == OK; asientoCodigo decodificado del mismo codigoQR)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="648" y="775" as="sourcePoint" />
+            <mxPoint x="1192" y="775" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-35" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="1.8 UPDATE reservas SET asientos_en_uso = asientos_en_uso || asiento&#xa;WHERE funcion_id=:f AND estado=&#39;confirmed&#39;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1208" y="850" as="sourcePoint" />
+            <mxPoint x="1772" y="850" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-36" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="1.9 ok">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1772" y="925" as="sourcePoint" />
+            <mxPoint x="1208" y="925" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-37" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="1.10 { success } (best-effort: si falla solo se loguea)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1192" y="985" as="sourcePoint" />
+            <mxPoint x="648" y="985" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-38" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="1.11 respuesta HTTP (200 OK / 404 NO_ENCONTRADO / 409 YA_USADO)">
+          <mxGeometry relative="1" x="-0.0394" y="-30" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="632" y="1080" as="sourcePoint" />
+            <mxPoint x="378" y="1080" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-39" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="1.12 mostrarResultado()&#xa;[Acceso autorizado / Ingreso no autorizado / Boleto no encontrado]">
+          <mxGeometry relative="1" x="0.0083" y="25" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="362" y="1155" as="sourcePoint" />
+            <mxPoint x="120" y="1155" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-40" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=20;strokeColor=none;fillColor=none;" value="Sección 2: Contingencia manual (búsqueda de boleto + forzar validación)" vertex="1">
+          <mxGeometry height="40" width="1400" x="300" y="1380" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-41" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" value="Administrador" vertex="1">
+          <mxGeometry height="60" width="30" x="105" y="1440" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-42" parent="1" style="shape=umlBoundary;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="frmValidacionBoletos" vertex="1">
+          <mxGeometry height="50" width="50" x="345" y="1435" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-43" parent="1" style="shape=umlControl;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="ApiGateway&lt;br&gt;(ValidacionBoletosService)" vertex="1">
+          <mxGeometry height="50" width="50" x="615" y="1435" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-44" parent="1" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="srvCompraBoletos" vertex="1">
+          <mxGeometry height="50" width="50" x="885" y="1435" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-45" parent="1" style="shape=umlEntity;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;strokeColor=#000000;fillColor=#ffffff;" value="srvSeleccionAsientos" vertex="1">
+          <mxGeometry height="50" width="50" x="1175" y="1435" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-46" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalLabelPosition=bottom;verticalAlign=top;strokeColor=#000000;fillColor=#ffffff;" value="DB_Boletos&lt;br&gt;PostgreSQL" vertex="1">
+          <mxGeometry height="70" width="130" x="1445" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-47" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalLabelPosition=bottom;verticalAlign=top;strokeColor=#000000;fillColor=#ffffff;" value="DB_Reservas&lt;br&gt;PostgreSQL" vertex="1">
+          <mxGeometry height="70" width="130" x="1715" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-48" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="1565" as="sourcePoint" />
+            <mxPoint x="120" y="3060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-49" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="1515" as="sourcePoint" />
+            <mxPoint x="370" y="3060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-50" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="1515" as="sourcePoint" />
+            <mxPoint x="640" y="3060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-51" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="1515" as="sourcePoint" />
+            <mxPoint x="910" y="3060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-52" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1200" y="1515" as="sourcePoint" />
+            <mxPoint x="1200" y="3060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-53" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1510" y="1515" as="sourcePoint" />
+            <mxPoint x="1510" y="3060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-54" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1780" y="1515" as="sourcePoint" />
+            <mxPoint x="1780" y="3060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-55" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="362" y="1600" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-56" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="100" width="16" x="362" y="2100" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="362" y="2260" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-58" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="362" y="2910" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-59" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="632" y="1670" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-60" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="170" width="16" x="632" y="1960" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-61" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="100" width="16" x="632" y="2330" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-62" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="632" y="2620" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-63" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="80" width="16" x="632" y="2840" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="902" y="1750" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="70" width="16" x="902" y="1900" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="902" y="2410" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="80" width="16" x="902" y="2570" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-68" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="70" width="16" x="1192" y="2690" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-69" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="70" width="16" x="1192" y="2790" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-70" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="1502" y="1820" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-71" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="90" width="16" x="1502" y="2490" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-72" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="70" width="16" x="1772" y="2740" as="geometry" />
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-73" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.0 ingresarBoletoIdYBuscar(boletoId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="1605" as="sourcePoint" />
+            <mxPoint x="362" y="1605" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-74" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.1 GET /admin/boletos/buscar?boletoId=...">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="378" y="1680" as="sourcePoint" />
+            <mxPoint x="632" y="1680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-75" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.2 BuscarBoletos(boletoId) [gRPC]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="648" y="1755" as="sourcePoint" />
+            <mxPoint x="902" y="1755" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-76" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.3 SELECT ... WHERE public_id=:id OR id=:id">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="918" y="1830" as="sourcePoint" />
+            <mxPoint x="1502" y="1830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-77" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.4 filas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1502" y="1905" as="sourcePoint" />
+            <mxPoint x="918" y="1905" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-78" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.5 lista de boletos">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="902" y="1965" as="sourcePoint" />
+            <mxPoint x="648" y="1965" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-79" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.6 tabla de boletos enriquecida con título de película/horario&#xa;(estado DISPONIBLE / YA USADO)">
+          <mxGeometry relative="1" x="-0.1181" y="30" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="632" y="2120" as="sourcePoint" />
+            <mxPoint x="378" y="2120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-80" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.7 mostrarResultadosBusqueda()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="362" y="2195" as="sourcePoint" />
+            <mxPoint x="120" y="2195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-81" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.8 click &#39;Validar boleto&#39; (sobre fila disponible)">
+          <mxGeometry relative="1" x="-0.0083" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="120" y="2270" as="sourcePoint" />
+            <mxPoint x="362" y="2270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-82" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.9 POST /admin/boletos/forzar-validacion { boletoId }">
+          <mxGeometry relative="1" x="-0.0394" y="-15" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="378" y="2345" as="sourcePoint" />
+            <mxPoint x="632" y="2345" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-83" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.10 ValidarBoletoPorId(boletoId) [gRPC]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="648" y="2420" as="sourcePoint" />
+            <mxPoint x="902" y="2420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-84" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.11 UPDATE boleto SET usado=true, fecha_uso=NOW()&#xa;WHERE id=:internalId AND usado=false">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="918" y="2495" as="sourcePoint" />
+            <mxPoint x="1502" y="2495" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-85" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.12 filas afectadas">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1502" y="2570" as="sourcePoint" />
+            <mxPoint x="918" y="2570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-86" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.13 { codigo: OK | YA_USADO | NO_ENCONTRADO, boleto }">
+          <mxGeometry relative="1" x="-0.0394" y="-20" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="902" y="2630" as="sourcePoint" />
+            <mxPoint x="648" y="2630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-87" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.14 MarcarAsientoEnUso(funcionId, asientoCodigo) [gRPC]&#xa;(solo si codigo == OK)">
+          <mxGeometry relative="1" y="-30" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="648" y="2700" as="sourcePoint" />
+            <mxPoint x="1192" y="2700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-88" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.14.1 UPDATE reservas SET asientos_en_uso = asientos_en_uso || asiento">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1208" y="2750" as="sourcePoint" />
+            <mxPoint x="1772" y="2750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-89" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.14.2 ok">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1772" y="2800" as="sourcePoint" />
+            <mxPoint x="1208" y="2800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-90" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.14.3 { success } (best-effort: si falla solo se loguea)">
+          <mxGeometry relative="1" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="1192" y="2850" as="sourcePoint" />
+            <mxPoint x="648" y="2850" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-91" edge="1" parent="1" style="endArrow=open;html=1;rounded=0;dashed=1;strokeWidth=1;" value="2.15 respuesta HTTP">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="632" y="2915" as="sourcePoint" />
+            <mxPoint x="378" y="2915" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lAm_V9AxMdpBmekXCkaZ-92" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;strokeWidth=1;" value="2.16 mostrarResultado() [banner Acceso autorizado / Ingreso no autorizado / No encontrado]">
+          <mxGeometry relative="1" x="0.0083" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="362" y="2990" as="sourcePoint" />
+            <mxPoint x="120" y="2990" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
