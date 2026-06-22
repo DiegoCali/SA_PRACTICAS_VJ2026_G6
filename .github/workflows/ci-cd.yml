@@ -284,10 +284,16 @@ jobs:
           helm upgrade --install filmstars ./k3s-deploy/ \
             --namespace filmstars-prod \
             --create-namespace \
+            --values ./k3s-deploy/values-prod.yaml \
             --set global.image.tag="${{ needs.version.outputs.image_tag }}" \
             --set global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
             --set global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
             --set global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
+            --set global.postgresql.user="${{ secrets.DB_USER }}" \
+            --set global.postgresql.password="${{ secrets.DB_PASSWORD }}" \
+            --set global.rabbitmq.user="${{ secrets.RABBITMQ_USER }}" \
+            --set global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD }}" \
+            --set global.jwt.secret="${{ secrets.JWT_SECRET }}" \
             --wait \
             --timeout 300s \
             --rollback-on-failure

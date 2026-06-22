@@ -34,7 +34,7 @@ metadata:
     app.kubernetes.io/component: auth-service
 data:
   DB_HOST: {{ .Values.global.postgresql.auth.host | default "auth-db.filmstars-prod.svc.cluster.local" | quote }}
-  DB_PORT: {{ .Values.global.postgresql.auth.port | default 5432 | quote }}
+  DB_PORT: {{ .Values.global.postgresql.auth.port | default 5434 | quote }}
   DB_NAME: {{ .Values.global.postgresql.auth.database | default "filmstars_auth_db" | quote }}
   GRPC_PORT: {{ .Values.global.services.auth-service.grpcPort | default 50052 | quote }}
   HTTP_PORT: {{ .Values.global.services.auth-service.httpPort | default 3002 | quote }}
