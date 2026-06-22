@@ -304,12 +304,22 @@ jobs:
             --set secrets.global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --set secrets.global.jwt.secret="${{ secrets.JWT_SECRET }}" \
             --wait \
-            --timeout 300s \
+            --timeout 900s \
             --rollback-on-failure
 
       - name: Verify rollout
         run: |
-          kubectl rollout status deployment/ -n filmstars-prod --timeout=120s || true
+          set +e
+          kubectl rollout status deployment \
+            -l app.kubernetes.io/instance=filmstars \
+            -n filmstars-prod \
+            --timeout=180s
+          rc=$?
+          set -e
+          echo "rollout status rc=${rc}"
+          if [ $rc -ne 0 ]; then
+            echo "::warning::One or more deployments did not become ready within timeout"
+          fi
           kubectl get pods -n filmstars-prod
           kubectl get svc -n filmstars-prod
           kubectl get ingress -n filmstars-prod

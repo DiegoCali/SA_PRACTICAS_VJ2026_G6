@@ -69,6 +69,8 @@ data:
   DB_NAME: {{ .Values.global.postgresql.ubicacion.database | default "ubicacion_funciones_db" | quote }}
   GRPC_PORT: {{ (index .Values.global.services "ubicacion-funciones").grpcPort | default 50051 | quote }}
   HTTP_PORT: {{ (index .Values.global.services "ubicacion-funciones").httpPort | default 3001 | quote }}
+  PELICULAS_CATEGORIA_SERVICE_HOST: "peliculas-categoria.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
+  PELICULAS_CATEGORIA_SERVICE_GRPC_PORT: {{ (index .Values.global.services "peliculas-categoria").grpcPort | default 50053 | quote }}
 ---
 apiVersion: v1
 kind: ConfigMap
