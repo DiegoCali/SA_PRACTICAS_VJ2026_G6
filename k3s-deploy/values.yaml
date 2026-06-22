@@ -53,8 +53,8 @@ global:
 
     ubicacion-funciones:
       image: filmstars/ubicacion-funciones
-      httpPort: 3003
-      grpcPort: 50053
+      httpPort: 3001
+      grpcPort: 50051
       replicas: 2
       resources:
         requests:
@@ -66,8 +66,8 @@ global:
 
     peliculas-categoria:
       image: filmstars/peliculas-categoria
-      httpPort: 3005
-      grpcPort: 50055
+      httpPort: 3002
+      grpcPort: 50053
       replicas: 2
       resources:
         requests:
@@ -79,7 +79,7 @@ global:
 
     compra-boletos:
       image: filmstars/compra-boletos
-      httpPort: 3003
+      httpPort: 3004
       grpcPort: 50054
       replicas: 2
       resources:
@@ -92,8 +92,8 @@ global:
 
     seleccion-asientos:
       image: filmstars/seleccion-asientos
-      httpPort: 3006
-      grpcPort: 50056
+      httpPort: 3001
+      grpcPort: 50051
       replicas: 2
       resources:
         requests:
@@ -119,27 +119,27 @@ global:
     host: postgresql.filmstars-prod.svc.cluster.local
     port: 5432
     auth:
-      host: postgresql-auth.filmstars-prod.svc.cluster.local
+      host: auth-db.filmstars-prod.svc.cluster.local
       port: 5432
-      database: auth_db
+      database: filmstars_auth_db
     admin:
-      host: postgresql-admin.filmstars-prod.svc.cluster.local
+      host: ubicacion-funciones-db.filmstars-prod.svc.cluster.local
       port: 5432
-      database: admin_db
+      database: ubicacion_funciones_db
     ubicacion:
-      host: postgresql-ubicacion.filmstars-prod.svc.cluster.local
+      host: ubicacion-funciones-db.filmstars-prod.svc.cluster.local
       port: 5432
       database: ubicacion_funciones_db
     peliculas:
-      host: postgresql-peliculas.filmstars-prod.svc.cluster.local
+      host: peliculas-categoria-db.filmstars-prod.svc.cluster.local
       port: 5432
       database: peliculas_categoria_db
     compra:
-      host: postgresql-compra.filmstars-prod.svc.cluster.local
+      host: compra-boletos-db.filmstars-prod.svc.cluster.local
       port: 5432
       database: compra_boletos_db
     seleccion:
-      host: postgresql-seleccion.filmstars-prod.svc.cluster.local
+      host: seleccion-asientos-db.filmstars-prod.svc.cluster.local
       port: 5432
       database: seleccion_asientos_db
     user: filmstars
@@ -168,3 +168,19 @@ global:
     minReplicas: 2
     maxReplicas: 5
     targetCPUUtilization: 70
+
+secrets:
+  global:
+    namespace: filmstars-prod
+    postgresql:
+      user: filmstars
+      password: "CHANGE_ME_DB_PASSWORD"
+    rabbitmq:
+      user: filmstars
+      password: "CHANGE_ME_RABBITMQ_PASSWORD"
+    harbor:
+      server: harbor.filmstars.local
+      username: admin
+      password: "CHANGE_ME_HARBOR_PASSWORD"
+    jwt:
+      secret: "CHANGE_ME_JWT_SECRET_MIN_32_CHARS"

@@ -16,11 +16,11 @@ data:
   UBICACION_FUNCIONES_SERVICE_HOST: "ubicacion-funciones.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
   UBICACION_FUNCIONES_SERVICE_GRPC_PORT: {{ (index .Values.global.services "ubicacion-funciones").grpcPort | default 50051 | quote }}
   PELICULAS_CATEGORIA_SERVICE_HOST: "peliculas-categoria.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
-  PELICULAS_CATEGORIA_SERVICE_GRPC_PORT: {{ (index .Values.global.services "peliculas-categoria").grpcPort | default 50055 | quote }}
+  PELICULAS_CATEGORIA_SERVICE_GRPC_PORT: {{ (index .Values.global.services "peliculas-categoria").grpcPort | default 50053 | quote }}
   COMPRA_BOLETOS_SERVICE_HOST: "compra-boletos.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
   COMPRA_BOLETOS_SERVICE_GRPC_PORT: {{ (index .Values.global.services "compra-boletos").grpcPort | default 50054 | quote }}
   SELECCION_ASIENTOS_HOST: "seleccion-asientos.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
-  SELECCION_ASIENTOS_GRPC_PORT: {{ (index .Values.global.services "seleccion-asientos").grpcPort | default 50056 | quote }}
+  SELECCION_ASIENTOS_GRPC_PORT: {{ (index .Values.global.services "seleccion-asientos").grpcPort | default 50051 | quote }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -33,7 +33,7 @@ metadata:
     app.kubernetes.io/component: auth-service
 data:
   DB_HOST: {{ .Values.global.postgresql.auth.host | default "auth-db.filmstars-prod.svc.cluster.local" | quote }}
-  DB_PORT: {{ .Values.global.postgresql.auth.port | default 5434 | quote }}
+  DB_PORT: {{ .Values.global.postgresql.auth.port | default 5432 | quote }}
   DB_NAME: {{ .Values.global.postgresql.auth.database | default "filmstars_auth_db" | quote }}
   AUTH_SERVICE_GRPC_PORT: {{ (index .Values.global.services "auth-service").grpcPort | default 50052 | quote }}
   AUTH_SERVICE_HTTP_PORT: {{ (index .Values.global.services "auth-service").httpPort | default 3002 | quote }}
@@ -81,7 +81,7 @@ metadata:
     app.kubernetes.io/component: peliculas-categoria
 data:
   DB_HOST: {{ .Values.global.postgresql.peliculas.host | default "peliculas-categoria-db.filmstars-prod.svc.cluster.local" | quote }}
-  DB_PORT: {{ .Values.global.postgresql.peliculas.port | default 5433 | quote }}
+  DB_PORT: {{ .Values.global.postgresql.peliculas.port | default 5432 | quote }}
   DB_NAME: {{ .Values.global.postgresql.peliculas.database | default "peliculas_categoria_db" | quote }}
   GRPC_PORT: {{ (index .Values.global.services "peliculas-categoria").grpcPort | default 50053 | quote }}
   HTTP_PORT: {{ (index .Values.global.services "peliculas-categoria").httpPort | default 3002 | quote }}
@@ -99,10 +99,10 @@ metadata:
     app.kubernetes.io/component: compra-boletos
 data:
   DB_HOST: {{ .Values.global.postgresql.compra.host | default "compra-boletos-db.filmstars-prod.svc.cluster.local" | quote }}
-  DB_PORT: {{ .Values.global.postgresql.compra.port | default 5435 | quote }}
+  DB_PORT: {{ .Values.global.postgresql.compra.port | default 5432 | quote }}
   DB_NAME: {{ .Values.global.postgresql.compra.database | default "compra_boletos_db" | quote }}
   GRPC_PORT: {{ (index .Values.global.services "compra-boletos").grpcPort | default 50054 | quote }}
-  HTTP_PORT: {{ (index .Values.global.services "compra-boletos").httpPort | default 3003 | quote }}
+  HTTP_PORT: {{ (index .Values.global.services "compra-boletos").httpPort | default 3004 | quote }}
   RABBITMQ_HOST: {{ .Values.global.rabbitmq.host | default "rabbitmq.filmstars-prod.svc.cluster.local" | quote }}
   RABBITMQ_PORT: {{ .Values.global.rabbitmq.port | default 5672 | quote }}
 ---
@@ -117,7 +117,7 @@ metadata:
     app.kubernetes.io/component: seleccion-asientos
 data:
   DB_HOST: {{ .Values.global.postgresql.seleccion.host | default "seleccion-asientos-db.filmstars-prod.svc.cluster.local" | quote }}
-  DB_PORT: {{ .Values.global.postgresql.seleccion.port | default 5436 | quote }}
+  DB_PORT: {{ .Values.global.postgresql.seleccion.port | default 5432 | quote }}
   DB_NAME: {{ .Values.global.postgresql.seleccion.database | default "seleccion_asientos_db" | quote }}
   GRPC_PORT: {{ (index .Values.global.services "seleccion-asientos").grpcPort | default 50051 | quote }}
   HTTP_PORT: {{ (index .Values.global.services "seleccion-asientos").httpPort | default 3001 | quote }}

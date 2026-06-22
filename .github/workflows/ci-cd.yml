@@ -294,6 +294,14 @@ jobs:
             --set global.rabbitmq.user="${{ secrets.RABBITMQ_USER }}" \
             --set global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --set global.jwt.secret="${{ secrets.JWT_SECRET }}" \
+            --set secrets.global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
+            --set secrets.global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
+            --set secrets.global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
+            --set secrets.global.postgresql.user="${{ secrets.DB_USER }}" \
+            --set secrets.global.postgresql.password="${{ secrets.DB_PASSWORD }}" \
+            --set secrets.global.rabbitmq.user="${{ secrets.RABBITMQ_USER }}" \
+            --set secrets.global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD }}" \
+            --set secrets.global.jwt.secret="${{ secrets.JWT_SECRET }}" \
             --wait \
             --timeout 300s \
             --rollback-on-failure
