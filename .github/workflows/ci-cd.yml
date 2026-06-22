@@ -25,6 +25,7 @@ jobs:
 
           if [[ "$BRANCH_NAME" == release-* ]]; then
             VERSION="${BRANCH_NAME#release-}"
+            VERSION="${VERSION,,}"
             echo "tag=${VERSION}" >> $GITHUB_OUTPUT
             echo "is_release=true" >> $GITHUB_OUTPUT
             echo "registry=harbor" >> $GITHUB_OUTPUT

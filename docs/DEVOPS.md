@@ -139,13 +139,13 @@ sudo cat /etc/rancher/k3s/k3s.yaml
 | Rama | Tag generado | Ejemplo | Registry |
 |------|-------------|---------|----------|
 | `develop` | `<full-sha>` | `a1b2c3d4e5f6...` | Docker Hub: `<user>/filmstars-api-gateway:<sha>` |
-| `release-V1.0.0` | `V1.0.0` | `V1.0.0` | Harbor: `<server>/filmstars/api-gateway:V1.0.0` |
+| `release-V1.0.0` | `v1.0.0` | `v1.0.0` | Harbor: `<server>/filmstars/api-gateway:v1.0.0` |
 
 **PROHIBIDO:** tag `latest`
 
 ### Reglas
-- El tag semantico `vX.Y.Z` SOLO se genera cuando la rama es `release-*`
-- El tag se extrae automaticamente del nombre de la rama: `release-V1.0.0` → `V1.0.0`
+- El tag semantico se genera SOLO cuando la rama es `release-*`, convertido a minusculas
+- El tag se extrae del nombre de rama y se pasa a minusculas: `release-V1.0.0` → `v1.0.0`
 - Para develop, se usa directamente el SHA completo del commit (`github.sha`)
 
 ## Flujo del Pipeline
@@ -165,7 +165,7 @@ sudo cat /etc/rancher/k3s/k3s.yaml
 4. Se despliega en **diego-desktop** (self-hosted runner) con `docker-compose.prod.yml`
 
 ### En push a `release-*` (ej: `release-V1.0.0`):
-1. Se extrae version: `V1.0.0` del nombre de rama
+1. Se extrae version y se convierte a minusculas: `release-V1.0.0` → `v1.0.0`
 2. Se ejecutan tests de todos los servicios
 3. Se buildean imagenes y se suben a Harbor (proyecto `filmstars`)
 4. Se despliega en K3s via Helm con `--wait --atomic`
@@ -209,7 +209,7 @@ k3s-deploy/
 helm upgrade --install filmstars ./k3s-deploy/ \
   --namespace filmstars-prod \
   --create-namespace \
-  --set global.image.tag="V1.0.0" \
+  --set global.image.tag="v1.0.0" \
   --set global.harbor.server="https://harbor.example.com" \
   --wait --timeout 300s --atomic
 
