@@ -91,9 +91,21 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RF-53 | Consulta de géneros de películas | El sistema debe exponer la lista de géneros activos para alimentar los filtros de la cartelera sin duplicar datos en el frontend. | Media |
 | RF-54 | Carga masiva de películas desde CSV | El panel administrativo debe permitir cargar un archivo `.csv` con múltiples películas normalizadas, validarlas y persistirlas en el servicio de cartelera. | Alta |
 | RF-55 | Dualidad de carga de películas | El administrador debe poder mantener la carga manual de películas y usar la carga masiva CSV como alternativa para catálogos grandes. | Alta |
-| RF-56 | Pipeline CI/CD secuencial | El repositorio debe ejecutar un flujo automatizado de pruebas, construcción/publicación de imágenes y despliegue por Docker Compose al impactar las ramas configuradas. | Alta |
-| RF-57 | Publicación de imágenes en Docker Hub | El pipeline debe construir las imágenes del frontend y servicios backend y publicarlas en Docker Hub con tag del commit y `latest`. | Alta |
-| RF-58 | Despliegue por pull en VM | El despliegue de cloud debe descargar imágenes precompiladas desde Docker Hub y levantar contenedores con `docker compose pull` y `docker compose up -d`. | Alta |
+| RF-56 | Descarga inmediata de boleto | Al finalizar con éxito una transacción, la interfaz debe permitir de forma inmediata la descarga del boleto generado en un formato legible como PDF o imagen. | Alta |
+| RF-57 | Código único de acceso en boleto | El boleto descargable debe incluir un código QR o de barras único que contenga o encripte el identificador del boleto emitido. | Alta |
+| RF-58 | Historial de compras del cliente | El sistema debe ofrecer al cliente una sección de `Historial de Compras` para consultar los boletos generados en compras anteriores. | Alta |
+| RF-59 | Re-descarga de boletos históricos | Desde el historial, el cliente debe poder volver a descargar cualquiera de sus boletos emitidos previamente. | Alta |
+| RF-60 | Validación administrativa de boletos | El panel de administración debe incluir una funcionalidad de validación de boletos mediante escaneo o carga de código de acceso. | Alta |
+| RF-61 | Marcado irreversible de boleto usado | Cuando un boleto válido sea procesado correctamente, el sistema debe marcarlo de manera irreversible como `USADO/INVALIDO` para impedir su reutilización. | Alta |
+| RF-62 | Cambio de asiento a EN USO | Al validar exitosamente un boleto, el sistema debe actualizar de inmediato el estado del asiento asociado a `EN USO` en la función correspondiente. | Alta |
+| RF-63 | Rechazo de boleto inválido | El sistema debe alertar al administrador cuando el boleto escaneado ya haya sido usado o no exista. | Alta |
+| RF-64 | Búsqueda avanzada de boletos | Ante una contingencia de lectura, el panel administrativo debe permitir buscar boletos por ID, rango de fechas y película. | Alta |
+| RF-65 | Validación manual por contingencia | Si el registro del boleto existe en el sistema y el cliente presenta un boleto físico verídico, el administrador debe poder forzar manualmente la validación del boleto. | Alta |
+| RF-66 | Pipeline CI/CD por ramas | El repositorio debe ejecutar flujos automatizados diferenciados para `develop` y `release`, incluyendo pruebas, publicación de imágenes y despliegue según el entorno destino. | Alta |
+| RF-67 | Despliegue develop por Docker Compose | Ante un push a la rama `develop`, el pipeline debe compilar imágenes, publicarlas en un registro privado y desplegarlas en una VM remota o local usando `docker compose pull` y `docker compose up -d`, sin `build` local en destino. | Alta |
+| RF-68 | Despliegue release en K3s sobre AWS | Ante un push a la rama `release`, el pipeline debe ejecutar pruebas unitarias con cobertura mínima del 75%, publicar imágenes inmutables en un registro privado y desplegarlas automáticamente sobre un clúster K3s montado en AWS. | Alta |
+| RF-69 | Exposición centralizada por Ingress | El entorno productivo debe exponer frontend y APIs mediante un recurso de Ingress que centralice la entrada de tráfico al clúster. | Alta |
+| RF-70 | Configuración por ConfigMaps y Secrets | La configuración estática debe gestionarse mediante ConfigMaps y la información sensible mediante Secrets nativos de Kubernetes, evitando variables embebidas en los Deployments. | Alta |
 
 ## Requisitos No Funcionales (RNF)
 
@@ -129,8 +141,38 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RNF-28 | Validación de datos de administración | El sistema debe validar los datos ingresados en las operaciones CRUD del panel de administración antes de persistirlos en la base de datos. | Seguridad | Alta |
 | RNF-29 | Tiempo de respuesta de operaciones administrativas | Las operaciones CRUD del panel de administración deben completarse en un tiempo máximo de 2 segundos bajo condiciones normales de operación. | Rendimiento | Media |
 | RNF-30 | Rendimiento de consultas paginadas | Las consultas paginadas de cartelera deben responder en menos de 3 segundos bajo condiciones normales y no deben transferir el catálogo completo al cliente. | Rendimiento | Alta |
-| RNF-31 | Inmutabilidad de imágenes productivas | Los compose de cloud usados en producción no deben contener `build`; deben referenciar imágenes publicadas en Docker Hub. | DevOps | Alta |
-| RNF-32 | Trazabilidad de imágenes | Cada imagen publicada debe conservar un tag asociado al commit (`github.sha`) y el tag `latest` para despliegue controlado. | DevOps | Alta |
+| RNF-31 | Inmutabilidad de imágenes productivas | Los artefactos de staging y producción no deben recompilarse en el entorno destino; deben referenciar imágenes ya publicadas en el registro privado del equipo. | DevOps | Alta |
+| RNF-32 | Trazabilidad de imágenes | Cada imagen publicada en el registro privado debe conservar un tag asociado al commit o release promovida para garantizar despliegues trazables y reversibles. | DevOps | Alta |
 | RNF-33 | Gate de cobertura | El pipeline debe detener la construcción y el despliegue si las pruebas unitarias o el umbral de cobertura configurado fallan. | Calidad | Alta |
 | RNF-34 | Seguridad de endpoints administrativos | Los endpoints administrativos del API Gateway deben exigir JWT válido y rol `admin` antes de delegar operaciones al `admin-service`. | Seguridad | Alta |
 | RNF-35 | Validación de CSV | La carga masiva CSV debe validar formato, columnas obligatorias y categorías permitidas antes de persistir registros. | Seguridad | Alta |
+| RNF-36 | Legibilidad del boleto digital | El archivo descargable del boleto debe ser legible en dispositivos móviles y escritorio, mostrando claramente película, función, asientos y código de acceso. | Usabilidad | Alta |
+| RNF-37 | Acceso persistente al historial | El historial de compras debe mantenerse disponible para el cliente autenticado mientras los boletos sigan vigentes en el sistema. | Disponibilidad | Media |
+| RNF-38 | Unicidad del código de acceso | Cada boleto emitido debe poseer un identificador de acceso único e irrepetible para evitar colisiones durante la validación. | Seguridad | Alta |
+| RNF-39 | Prevención de reutilización de boleto | El sistema debe impedir que un mismo boleto autorizado sea reutilizado en un segundo intento de ingreso. | Confiabilidad | Alta |
+| RNF-40 | Consistencia entre boleto y asiento en acceso | La validación exitosa de un boleto debe mantener consistencia entre el estado `USADO/INVALIDO` del boleto y el estado `EN USO` del asiento asociado. | Confiabilidad | Alta |
+| RNF-41 | Tiempos de respuesta en control de accesos | La validación automática de boletos debe resolverse en un tiempo apto para operación en taquilla, idealmente menor a 2 segundos bajo condiciones normales. | Rendimiento | Alta |
+| RNF-42 | Contingencia operativa en validación | El panel administrativo debe permitir continuar el proceso mediante búsqueda manual cuando falle la lectura automática, sin reiniciar la sesión ni perder contexto. | Usabilidad | Media |
+| RNF-43 | Auditoría de validaciones | El sistema debe registrar eventos de validación automática, rechazos y validaciones manuales para fines de trazabilidad operativa. | Observabilidad | Alta |
+| RNF-44 | Registro privado obligatorio | Las imágenes de despliegue para staging y producción deben almacenarse y consumirse desde un registro privado administrado por el equipo. | DevOps | Alta |
+| RNF-45 | Inmutabilidad de imágenes de release | Las imágenes promovidas a producción deben ser inmutables y reutilizables sin recompilación en el entorno destino. | DevOps | Alta |
+| RNF-46 | Orquestación productiva en K3s | El entorno de producción en nube debe ejecutarse sobre un clúster K3s desplegado en AWS. | Arquitectura | Alta |
+| RNF-47 | Entrada centralizada por Ingress | El acceso público al clúster debe centralizarse mediante un Ingress Controller y recursos de Ingress con dominios o rutas lógicas estructuradas. | Arquitectura | Alta |
+| RNF-48 | Configuración desacoplada del código | Los Deployments no deben contener variables sensibles o estáticas embebidas; dichas configuraciones deben resolverse mediante ConfigMaps y Secrets. | Seguridad | Alta |
+| RNF-49 | Protección de secretos en Kubernetes | Credenciales de base de datos, contraseñas de broker y llaves de firma JWT deben orquestarse mediante Secrets nativos de Kubernetes. | Seguridad | Alta |
+| RNF-50 | Flujo develop por pull remoto | El entorno de réplica local o staging debe desplegar exclusivamente imágenes descargadas desde el registro privado, evitando `build` local en la VM destino. | DevOps | Alta |
+| RNF-51 | Gate obligatorio de cobertura en release | El flujo `release` no debe desplegar si la suite de pruebas unitarias no alcanza una cobertura mínima del 75%. | Calidad | Alta |
+
+## Requisitos de Arquitectura e Infraestructura
+
+| ID | Nombre | Descripción | Prioridad |
+|---|---|---|---|
+| RAI-01 | Clúster K3s en AWS | La plataforma debe contar con un entorno productivo desplegado en un clúster K3s provisionado sobre infraestructura AWS. | Alta |
+| RAI-02 | Ingress Controller | El clúster debe incorporar un Ingress Controller para centralizar la entrada de tráfico y exponer frontend y APIs bajo dominios o rutas lógicas controladas. | Alta |
+| RAI-03 | Uso obligatorio de Ingress | Los servicios públicos no deben exponerse directamente de forma ad hoc; deben publicarse a través de recursos de Ingress definidos por el equipo. | Alta |
+| RAI-04 | ConfigMaps obligatorios | Toda configuración estática como URLs, nombres de colas, puertos y parámetros no sensibles debe gestionarse mediante ConfigMaps. | Alta |
+| RAI-05 | Secrets obligatorios | Toda información sensible como credenciales de bases de datos, contraseñas del broker y llaves de firma JWT debe gestionarse mediante Secrets de Kubernetes. | Alta |
+| RAI-06 | Prohibición de configuración en duro | Queda prohibido inyectar variables de entorno sensibles o estáticas directamente en los manifiestos de Deployment. | Alta |
+| RAI-07 | Flujo develop con Docker Compose | Un push a `develop` debe desplegar el entorno de réplica local o staging en una VM remota o local mediante Docker Compose consumiendo imágenes del registro privado por `pull`. | Alta |
+| RAI-08 | Flujo release con promoción controlada | Un push a `release` debe ejecutar pruebas, validar cobertura, publicar imágenes inmutables en Harbor o Zot y desplegar automáticamente en K3s sobre AWS. | Alta |
+| RAI-09 | Registro privado del equipo | El equipo debe operar un registro privado de contenedores, como Harbor o Zot, para almacenar y distribuir imágenes de staging y producción. | Alta |
