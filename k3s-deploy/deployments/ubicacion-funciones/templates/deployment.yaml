@@ -30,30 +30,30 @@ spec:
           image: "{{ .Values.global.harbor.server }}/{{ .Values.global.harbor.project }}/{{ .Values.image.name }}:{{ .Values.global.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: Always
           ports:
-            - containerPort: 3001
+            - containerPort: 3003
               name: http
               protocol: TCP
-            - containerPort: 50051
+            - containerPort: 50053
               name: grpc
               protocol: TCP
           readinessProbe:
             httpGet:
               path: /ready
-              port: 3001
+              port: 3003
             initialDelaySeconds: 10
             periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
-              port: 3001
+              port: 3003
             initialDelaySeconds: 15
             periodSeconds: 10
           resources:
             requests:
-              cpu: 100m
+              cpu: 80m
               memory: 128Mi
             limits:
-              cpu: 500m
+              cpu: 250m
               memory: 256Mi
           envFrom:
             - configMapRef:

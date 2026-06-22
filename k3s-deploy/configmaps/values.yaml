@@ -4,20 +4,20 @@ global:
     api-gateway:
       port: 3000
     auth-service:
-      httpPort: 3001
-      grpcPort: 50051
-    admin-service:
       httpPort: 3002
       grpcPort: 50052
-    ubicacion-funciones:
-      httpPort: 3003
-      grpcPort: 50053
-    peliculas-categoria:
+    admin-service:
       httpPort: 3004
-      grpcPort: 50054
-    compra-boletos:
+      grpcPort: 50056
+    ubicacion-funciones:
+      httpPort: 3001
+      grpcPort: 50051
+    peliculas-categoria:
       httpPort: 3005
       grpcPort: 50055
+    compra-boletos:
+      httpPort: 3003
+      grpcPort: 50054
     seleccion-asientos:
       httpPort: 3006
       grpcPort: 50056
