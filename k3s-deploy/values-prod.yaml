@@ -1,6 +1,30 @@
 global:
   image:
     pullPolicy: Always
+  postgresql:
+    auth:
+      host: auth-db.filmstars-prod.svc.cluster.local
+      port: 5434
+      database: filmstars_auth_db
+    ubicacion:
+      host: ubicacion-funciones-db.filmstars-prod.svc.cluster.local
+      port: 5432
+      database: ubicacion_funciones_db
+    peliculas:
+      host: peliculas-categoria-db.filmstars-prod.svc.cluster.local
+      port: 5433
+      database: peliculas_categoria_db
+    compra:
+      host: compra-boletos-db.filmstars-prod.svc.cluster.local
+      port: 5435
+      database: compra_boletos_db
+    seleccion:
+      host: seleccion-asientos-db.filmstars-prod.svc.cluster.local
+      port: 5436
+      database: seleccion_asientos_db
+  rabbitmq:
+    host: rabbitmq.filmstars-prod.svc.cluster.local
+    port: 5672
   services:
     api-gateway:
       resources:

@@ -88,20 +88,46 @@ flowchart TD
 
 ## GitHub Secrets
 
+### Secrets de Registros (externos)
+
 | Secret | Descripcion | Donde se obtiene | Como se genera | Jobs que lo usan |
 |--------|-------------|-------------------|----------------|------------------|
 | `DOCKER_USERNAME` | Usuario Docker Hub | hub.docker.com | Cuenta Docker Hub | `build` (develop), `deploy-local` |
 | `DOCKER_PASSWORD` | Token Docker Hub | hub.docker.com > Account Settings > Security | Generate Access Token (Read/Write) | `build` (develop), `deploy-local` |
-| `HARBOR_USERNAME` | Usuario Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*) |
-| `HARBOR_PASSWORD` | Password Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*) |
-| `HARBOR_SERVER` | URL Harbor (ej: `https://harbor.example.com`) | Admin de Harbor | URL base del registry Harbor | `build` (release-*) |
+| `HARBOR_USERNAME` | Usuario Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*), `deploy-k3s` |
+| `HARBOR_PASSWORD` | Password Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*), `deploy-k3s` |
+| `HARBOR_SERVER` | URL Harbor (ej: `https://harbor.example.com`) | Admin de Harbor | URL base del registry Harbor | `build` (release-*), `deploy-k3s` |
 | `KUBE_CONFIG` | Kubeconfig del cluster K3s | `cat ~/.kube/config` en la EC2 master | Generado al instalar K3s en la EC2 | `deploy-k3s` |
+
+### Secrets de Aplicacion (generados por ti)
+
+Estos valores los defines tu y se inyectan en PostgreSQL, RabbitMQ y los servicios al desplegar:
+
+| Secret | Descripcion | Ejemplo | Jobs que lo usan |
+|--------|-------------|---------|------------------|
+| `DB_USER` | Usuario para todas las bases de datos PostgreSQL | `filmstars` | `deploy-k3s` |
+| `DB_PASSWORD` | Password para las bases de datos PostgreSQL | `MiPasswordSeguro123!` | `deploy-k3s` |
+| `RABBITMQ_USER` | Usuario para RabbitMQ | `filmstars` | `deploy-k3s` |
+| `RABBITMQ_PASSWORD` | Password para RabbitMQ | `OtroPasswordSeguro456!` | `deploy-k3s` |
+| `JWT_SECRET` | Secreto para firmar tokens JWT | Cadena aleatoria larga | `deploy-k3s` |
+
+> **Nota:** Los secrets de aplicacion pueden ser cualquier valor que tu definas. No son credenciales de servicios externos, sino valores que tu generas y se usan al inicializar PostgreSQL y RabbitMQ.
 
 ### Configurar Secrets en GitHub
 
 1. Ve a tu repositorio en GitHub
 2. Click en **Settings** > **Secrets and variables** > **Actions**
-3. Click en **New repository secret** para cada uno de los 6 secrets
+3. Click en **New repository secret** para cada uno de los **11 secrets**
+
+**Secrets de Registros (6):**
+- `DOCKER_USERNAME`, `DOCKER_PASSWORD`
+- `HARBOR_USERNAME`, `HARBOR_PASSWORD`, `HARBOR_SERVER`
+- `KUBE_CONFIG`
+
+**Secrets de Aplicacion (5):**
+- `DB_USER`, `DB_PASSWORD`
+- `RABBITMQ_USER`, `RABBITMQ_PASSWORD`
+- `JWT_SECRET`
 
 ### Obtener KUBE_CONFIG
 
@@ -118,8 +144,8 @@ sudo cat /etc/rancher/k3s/k3s.yaml
 | ConfigMap | Servicio | Variables |
 |-----------|----------|-----------|
 | `api-gateway-config` | api-gateway | PORT, CORS_ORIGINS, gRPC hosts/ports |
-| `auth-config` | auth-service | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
-| `admin-config` | admin-service | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
+| `auth-service-config` | auth-service | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
+| `admin-service-config` | admin-service | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
 | `ubicacion-funciones-config` | ubicacion-funciones | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
 | `peliculas-categoria-config` | peliculas-categoria | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT, RABBITMQ_HOST |
 | `compra-boletos-config` | compra-boletos | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT, RABBITMQ_HOST |

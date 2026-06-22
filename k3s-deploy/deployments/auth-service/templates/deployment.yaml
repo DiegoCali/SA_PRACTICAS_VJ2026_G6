@@ -57,7 +57,7 @@ spec:
               memory: 256Mi
           envFrom:
             - configMapRef:
-                name: auth-config
+                name: auth-service-config
             - secretRef:
                 name: db-credentials
             - secretRef:
