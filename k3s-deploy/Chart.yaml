@@ -41,3 +41,6 @@ dependencies:
   - name: secrets
     version: 0.1.0
     repository: "file://secrets"
+  - name: ingress
+    version: 0.1.0
+    repository: "file://ingress"
