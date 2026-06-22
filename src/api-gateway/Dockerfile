@@ -2,12 +2,14 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY src/api-gateway/package*.json ./
-RUN npm ci
+RUN corepack enable && corepack prepare pnpm@10.12.4 --activate
+
+COPY src/api-gateway/package.json src/api-gateway/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY src/api-gateway/ .
 
-RUN npm run build
+RUN pnpm build
 
 FROM node:20-alpine
 
@@ -15,8 +17,10 @@ RUN apk add --no-cache wget
 
 WORKDIR /app
 
-COPY src/api-gateway/package*.json ./
-RUN npm ci --omit=dev
+RUN corepack enable && corepack prepare pnpm@10.12.4 --activate
+
+COPY src/api-gateway/package.json src/api-gateway/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/dist ./dist
 COPY src/protobufs/ubicacion-funciones-service.proto /app/dist/proto/ubicacion-funciones-service.proto
