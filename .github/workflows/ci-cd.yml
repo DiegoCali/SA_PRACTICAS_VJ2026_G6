@@ -276,6 +276,9 @@ jobs:
       - name: Setup Helm
         uses: azure/setup-helm@v4
 
+      - name: Build Helm dependencies
+        run: helm dependency build ./k3s-deploy/
+
       - name: Deploy with Helm
         run: |
           helm upgrade --install filmstars ./k3s-deploy/ \
@@ -287,7 +290,7 @@ jobs:
             --set global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
             --wait \
             --timeout 300s \
-            --atomic
+            --rollback-on-failure
 
       - name: Verify rollout
         run: |
