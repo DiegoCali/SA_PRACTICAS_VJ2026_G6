@@ -62,3 +62,6 @@ spec:
                 name: db-credentials
             - secretRef:
                 name: rabbitmq-credentials
+          env:
+            - name: RABBITMQ_URL
+              value: "amqp://$(RABBITMQ_USER):$(RABBITMQ_PASS)@rabbitmq.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local:{{ .Values.global.rabbitmq.port | default 5672 }}"
