@@ -285,6 +285,7 @@ jobs:
             --namespace filmstars-prod \
             --create-namespace \
             --values ./k3s-deploy/values-prod.yaml \
+            --take-ownership \
             --set global.image.tag="${{ needs.version.outputs.image_tag }}" \
             --set global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
             --set global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
