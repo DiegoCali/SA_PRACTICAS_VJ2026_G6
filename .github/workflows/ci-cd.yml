@@ -312,6 +312,7 @@ jobs:
             --set global.rabbitmq.user="${{ secrets.RABBITMQ_USER }}" \
             --set global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --set global.jwt.secret="${{ secrets.JWT_SECRET }}" \
+            --set global.services.client.apiGatewayUpstream="${{ secrets.API_GATEWAY_UPSTREAM }}" \
             --wait \
             --timeout 300s \
             --rollback-on-failure

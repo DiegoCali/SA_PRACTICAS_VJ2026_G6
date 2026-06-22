@@ -107,6 +107,7 @@ global:
       image: filmstars/client
       port: 80
       replicas: 2
+      apiGatewayUpstream: "http://api-gateway:3000/"
       resources:
         requests:
           cpu: 50m
