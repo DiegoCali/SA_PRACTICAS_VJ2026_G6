@@ -189,6 +189,8 @@ services:
     image: ${DOCKER_USERNAME}/filmstars-client:${IMAGE_TAG}
     ports:
       - "5173:80"
+    environment:
+      - API_GATEWAY_UPSTREAM=http://api-gateway:3000/
     depends_on:
       api-gateway:
         condition: service_started

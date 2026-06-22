@@ -129,27 +129,35 @@ jobs:
           - name: client
             dockerfile: Dockerfile.client
             build_args: "--build-arg VITE_API_URL=/api"
+            api_gateway_upstream: "http://api-gateway:3000/"
           - name: api-gateway
             dockerfile: src/api-gateway/Dockerfile
             build_args: ""
+            api_gateway_upstream: ""
           - name: admin-service
             dockerfile: src/admin-service/Dockerfile
             build_args: ""
+            api_gateway_upstream: ""
           - name: ubicacion-funciones-service
             dockerfile: src/ubicacion-funciones-service/Dockerfile
             build_args: ""
+            api_gateway_upstream: ""
           - name: peliculas-categoria-service
             dockerfile: src/peliculas-categoria-service/Dockerfile
             build_args: ""
+            api_gateway_upstream: ""
           - name: auth-service
             dockerfile: src/auth/Dockerfile
             build_args: ""
+            api_gateway_upstream: ""
           - name: compra-boletos-service
             dockerfile: src/compra-boletos-service/Dockerfile
             build_args: ""
+            api_gateway_upstream: ""
           - name: seleccion-asientos-service
             dockerfile: src/seleccion-asientos/Dockerfile
             build_args: ""
+            api_gateway_upstream: ""
 
     steps:
       - name: Checkout repository
@@ -179,7 +187,17 @@ jobs:
           else
             export IMAGE_PREFIX="${{ secrets.DOCKER_USERNAME }}/filmstars-"
           fi
-          ./scripts/build-single.sh ${{ matrix.name }} ${{ matrix.dockerfile }} "${{ matrix.build_args }}"
+          if [ "${{ matrix.name }}" = "client" ]; then
+            if [ "${{ needs.version.outputs.is_release }}" = "true" ]; then
+              export API_GATEWAY_UPSTREAM="${{ secrets.API_GATEWAY_UPSTREAM }}"
+            else
+              export API_GATEWAY_UPSTREAM="http://api-gateway:3000/"
+            fi
+            export BUILD_ARGS="${{ matrix.build_args }} --build-arg API_GATEWAY_UPSTREAM=${API_GATEWAY_UPSTREAM}"
+          else
+            export BUILD_ARGS="${{ matrix.build_args }}"
+          fi
+          ./scripts/build-single.sh ${{ matrix.name }} ${{ matrix.dockerfile }} "${BUILD_ARGS}"
         env:
           GITHUB_SHA: ${{ github.sha }}
 

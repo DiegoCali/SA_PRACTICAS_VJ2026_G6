@@ -38,6 +38,9 @@ spec:
             - containerPort: 80
               name: http
               protocol: TCP
+          env:
+            - name: API_GATEWAY_UPSTREAM
+              value: {{ .Values.client.apiGatewayUpstream | default "http://api-gateway:3000/" | quote }}
           readinessProbe:
             httpGet:
               path: /
