@@ -10,8 +10,8 @@ global:
       httpPort: 3004
       grpcPort: 50056
     ubicacion-funciones:
-      httpPort: 3001
-      grpcPort: 50051
+      httpPort: 3003
+      grpcPort: 50053
     peliculas-categoria:
       httpPort: 3005
       grpcPort: 50055
