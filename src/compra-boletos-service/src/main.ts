@@ -19,7 +19,7 @@ async function bootstrap() {
 
   await app.startAllMicroservices();
 
-  const httpPort = process.env.HTTP_PORT ?? 3003;
+  const httpPort = process.env.HTTP_PORT ?? 3004;
   await app.listen(httpPort);
   console.log(`Compra-Boletos running on HTTP port ${httpPort}, gRPC port ${grpcPort}`);
 }
