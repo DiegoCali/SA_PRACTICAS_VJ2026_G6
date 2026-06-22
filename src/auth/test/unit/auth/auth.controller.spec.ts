@@ -1,6 +1,6 @@
 import { AuthController } from '../../../src/auth/auth.controller';
 
-jest.mock('bcrypt', () => ({
+jest.mock('bcryptjs', () => ({
   hash: jest.fn(),
   compare: jest.fn(),
 }));
