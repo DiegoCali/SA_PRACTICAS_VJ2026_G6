@@ -1,0 +1,19 @@
+{{- $services := list "api-gateway" "auth-service" "admin-service" "ubicacion-funciones" "peliculas-categoria" "compra-boletos" "seleccion-asientos" "client" }}
+{{- range $service := $services }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $service }}-pdb
+  namespace: {{ $.Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: {{ $service }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/component: {{ $service }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $service }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+---
+{{- end }}

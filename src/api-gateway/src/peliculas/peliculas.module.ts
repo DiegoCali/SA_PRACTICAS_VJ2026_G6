@@ -22,5 +22,6 @@ import { resolveProtoPath } from '../utils/proto-resolver';
   ],
   controllers: [PeliculasController, AdminPeliculasController],
   providers: [PeliculasService],
+  exports: [PeliculasService],
 })
 export class PeliculasModule {}

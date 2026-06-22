@@ -149,3 +149,82 @@ Cancela y revierte el proceso de compra, ya sea por el rechazo de la pasarela de
 - El estado de la `Compra` es "Cancelada".
 - Los asientos son liberados y quedan disponibles para otros usuarios.
 - No se genera ningún `Boleto`.
+
+### CU-005: Visualización de Boletos Comprados
+
+**Código:** CU-005  
+**Actor Principal:** Usuario  
+**Actores Secundarios:** Ninguno  
+
+**Descripción:**  
+Permite al usuario visualizar todos los boletos que ha comprado previamente, organizados por compra, con la posibilidad de aplicar filtros y ver el detalle de cada boleto (incluyendo el código QR para validación).
+
+**Precondiciones:**  
+- El usuario debe haber realizado al menos una compra exitosa.
+- El usuario debe estar autenticado en el sistema.
+
+**Flujo Principal (Básico):**  
+
+1. El Usuario selecciona la opción "Ver mis boletos" desde la interfaz.
+2. El Sistema solicita al Servicio de Compra de Boletos la lista de boletos del usuario.
+3. El Servicio de Compra de Boletos consulta la Base de Datos:
+4. La Base de Datos retorna los boletos encontrados.
+5. El Sistema retorna al Usuario el listado de compras con sus respectivos boletos.
+6. El Usuario visualiza el listado con la siguiente información:
+   - Número de compra
+   - Fecha de compra
+   - Estado de la compra
+   - Lista de asientos comprados
+   - Código QR de cada boleto
+   - Estado de uso (usado/no usado)
+
+**Flujos Alternativos (Excepciones):**  
+
+- **3a. Usuario sin compras:**
+  1. La consulta a la Base de Datos retorna 0 resultados.
+  2. El Sistema muestra un mensaje: "No tienes boletos comprados aún".
+
+- **6a. Error de conexión con la Base de Datos:**
+  1. El Servicio de Compra de Boletos captura la excepción.
+  2. El Sistema muestra un mensaje de error: "No se pudo recuperar la información de tus boletos. Intenta nuevamente más tarde."
+
+  **Postcondiciones:**  
+- El usuario visualiza correctamente la información de sus boletos.
+- No se realizan modificaciones en la Base de Datos.
+- El usuario puede verificar el estado de sus boletos y el código QR para validación en el evento.
+
+### CU-006: Descarga de Boletos Comprados
+
+**Código:** CU-006  
+**Actor Principal:** Usuario  
+**Actores Secundarios:** Servicio de Generación de PNG  
+
+**Descripción:**  
+Permite al usuario descargar sus boletos comprados en formato PNG, ya sea inmediatamente después de la compra o desde el listado de boletos en su perfil.
+
+**Precondiciones:**  
+- El usuario debe tener boletos comprados y disponibles.
+- El usuario debe estar autenticado en el sistema.
+- Los boletos deben estar en estado "COMPLETADA" (pago aprobado).
+
+**Flujo Principal (Básico):**  
+
+1. El Usuario accede a sus boletos (desde el resultado de compra o desde su perfil).
+2. El Usuario selecciona la opción de descarga.
+3. El Sistema envía los boletos seleccionados al Servicio de Generación de PNG.
+4. El Servicio de Generación de PNG crea un archivo PNG con:
+   - Información de la compra (número, fecha, total)
+   - Datos del cliente
+   - Código QR de cada boleto
+   - Detalle de asiento, sala y función
+   - Estado de uso del boleto
+5. El Sistema retorna el archivo PNG al Usuario.
+6. El Usuario descarga el archivo a su dispositivo.
+
+**Flujos Alternativos (Excepciones):**  
+
+- **4a. Error al generar el PNG:**
+  1. El Servicio de Generación de PNG captura la excepción.
+  2. El Sistema muestra un mensaje de error: "No se pudo generar el PNG. Intenta nuevamente más tarde."
+
+

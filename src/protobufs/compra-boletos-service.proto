@@ -6,15 +6,47 @@ service CompraBoletosService {
   rpc RealizarCompra (RealizarCompraRequest) returns (RealizarCompraResponse);
   rpc CancelarCompra (CancelarCompraRequest) returns (CancelarCompraResponse);
   rpc ConsultarCompra (ConsultarCompraRequest) returns (ConsultarCompraResponse);
+  rpc ValidarBoleto (ValidarBoletoRequest) returns (ValidarBoletoResponse);
+  rpc ValidarBoletoPorId (ValidarBoletoPorIdRequest) returns (ValidarBoletoResponse);
+  rpc BuscarBoletos (BuscarBoletosRequest) returns (BuscarBoletosResponse);
 }
 
 message BoletoResponse {
-  int32 id = 1;
+  string id = 1;
   int32 idCompra = 2;
   int32 idAsiento = 3;
   int32 idSala = 4;
   int32 idFuncion = 5;
   string codigoQR = 6;
+  bool usado = 7;
+  string fechaUso = 8;
+  string fechaCompra = 9;
+}
+
+message ValidarBoletoRequest {
+  string codigoQR = 1;
+}
+
+message ValidarBoletoPorIdRequest {
+  string boletoId = 1;
+}
+
+message ValidarBoletoResponse {
+  bool success = 1;
+  string codigo = 2;
+  string mensaje = 3;
+  BoletoResponse boleto = 4;
+}
+
+message BuscarBoletosRequest {
+  string boletoId = 1;
+  string fechaInicio = 2;
+  string fechaFin = 3;
+  string nitCliente = 4;
+}
+
+message BuscarBoletosResponse {
+  repeated BoletoResponse boletos = 1;
 }
 
 message RealizarCompraRequest {

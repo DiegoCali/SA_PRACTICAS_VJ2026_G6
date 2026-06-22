@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Menu,
   X,
+  ScanLine,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,12 @@ const NAV_ITEMS = [
     to: "/admin/funciones",
     label: "Horarios y Funciones",
     icon: CalendarClock,
+    end: false,
+  },
+  {
+    to: "/admin/validar-boleto",
+    label: "Validar Boletos",
+    icon: ScanLine,
     end: false,
   },
 ]

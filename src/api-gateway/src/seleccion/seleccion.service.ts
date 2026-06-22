@@ -12,6 +12,7 @@ interface SeleccionAsientosGrpc {
   ObtenerReserva(data: { reservaId: string }): Observable<any>;
   CancelarReserva(data: { reservaId: string }): Observable<any>;
   ObtenerMapa(data: { salaId: string; funcionId: string }): Observable<any>;
+  MarcarAsientoEnUso(data: { funcionId: string; asientoCodigo: string }): Observable<any>;
 }
 
 @Injectable()
@@ -38,5 +39,9 @@ export class SeleccionService implements OnModuleInit {
 
   async obtenerMapa(salaId: string, funcionId: string) {
     return firstValueFrom(this.grpc.ObtenerMapa({ salaId, funcionId }));
+  }
+
+  async marcarAsientoEnUso(funcionId: string, asientoCodigo: string) {
+    return firstValueFrom(this.grpc.MarcarAsientoEnUso({ funcionId, asientoCodigo }));
   }
 }

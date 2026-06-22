@@ -1,0 +1,127 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: api-gateway
+data:
+  PORT: {{ (index .Values.global.services "api-gateway").port | default 3000 | quote }}
+  CORS_ORIGINS: "https://{{ .Values.global.ingress.host | default "52.0.180.142.nip.io" }}"
+  AUTH_SERVICE_HOST: "auth-service.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
+  AUTH_SERVICE_GRPC_PORT: {{ (index .Values.global.services "auth-service").grpcPort | default 50052 | quote }}
+  ADMIN_SERVICE_URL: "admin-service.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local:{{ (index .Values.global.services "admin-service").grpcPort | default 50056 }}"
+  UBICACION_FUNCIONES_SERVICE_HOST: "ubicacion-funciones.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
+  UBICACION_FUNCIONES_SERVICE_GRPC_PORT: {{ (index .Values.global.services "ubicacion-funciones").grpcPort | default 50051 | quote }}
+  PELICULAS_CATEGORIA_SERVICE_HOST: "peliculas-categoria.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
+  PELICULAS_CATEGORIA_SERVICE_GRPC_PORT: {{ (index .Values.global.services "peliculas-categoria").grpcPort | default 50053 | quote }}
+  COMPRA_BOLETOS_SERVICE_HOST: "compra-boletos.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
+  COMPRA_BOLETOS_SERVICE_GRPC_PORT: {{ (index .Values.global.services "compra-boletos").grpcPort | default 50054 | quote }}
+  SELECCION_ASIENTOS_HOST: "seleccion-asientos.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
+  SELECCION_ASIENTOS_GRPC_PORT: {{ (index .Values.global.services "seleccion-asientos").grpcPort | default 50051 | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: auth-service
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: auth-service
+data:
+  DB_HOST: {{ .Values.global.postgresql.auth.host | default "auth-db.filmstars-prod.svc.cluster.local" | quote }}
+  DB_PORT: {{ .Values.global.postgresql.auth.port | default 5432 | quote }}
+  DB_NAME: {{ .Values.global.postgresql.auth.database | default "filmstars_auth_db" | quote }}
+  AUTH_SERVICE_GRPC_PORT: {{ (index .Values.global.services "auth-service").grpcPort | default 50052 | quote }}
+  AUTH_SERVICE_HTTP_PORT: {{ (index .Values.global.services "auth-service").httpPort | default 3002 | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: admin-service-config
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: admin-service
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: admin-service
+data:
+  DB_HOST: {{ .Values.global.postgresql.ubicacion.host | default "ubicacion-funciones-db.filmstars-prod.svc.cluster.local" | quote }}
+  DB_PORT: {{ .Values.global.postgresql.ubicacion.port | default 5432 | quote }}
+  DB_NAME: {{ .Values.global.postgresql.ubicacion.database | default "ubicacion_funciones_db" | quote }}
+  GRPC_PORT: {{ (index .Values.global.services "admin-service").grpcPort | default 50056 | quote }}
+  HTTP_PORT: {{ (index .Values.global.services "admin-service").httpPort | default 3004 | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ubicacion-funciones-config
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: ubicacion-funciones
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: ubicacion-funciones
+data:
+  DB_HOST: {{ .Values.global.postgresql.ubicacion.host | default "ubicacion-funciones-db.filmstars-prod.svc.cluster.local" | quote }}
+  DB_PORT: {{ .Values.global.postgresql.ubicacion.port | default 5432 | quote }}
+  DB_NAME: {{ .Values.global.postgresql.ubicacion.database | default "ubicacion_funciones_db" | quote }}
+  GRPC_PORT: {{ (index .Values.global.services "ubicacion-funciones").grpcPort | default 50051 | quote }}
+  HTTP_PORT: {{ (index .Values.global.services "ubicacion-funciones").httpPort | default 3001 | quote }}
+  PELICULAS_CATEGORIA_SERVICE_HOST: "peliculas-categoria.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
+  PELICULAS_CATEGORIA_SERVICE_GRPC_PORT: {{ (index .Values.global.services "peliculas-categoria").grpcPort | default 50053 | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: peliculas-categoria-config
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: peliculas-categoria
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: peliculas-categoria
+data:
+  DB_HOST: {{ .Values.global.postgresql.peliculas.host | default "peliculas-categoria-db.filmstars-prod.svc.cluster.local" | quote }}
+  DB_PORT: {{ .Values.global.postgresql.peliculas.port | default 5432 | quote }}
+  DB_NAME: {{ .Values.global.postgresql.peliculas.database | default "peliculas_categoria_db" | quote }}
+  GRPC_PORT: {{ (index .Values.global.services "peliculas-categoria").grpcPort | default 50053 | quote }}
+  HTTP_PORT: {{ (index .Values.global.services "peliculas-categoria").httpPort | default 3002 | quote }}
+  RABBITMQ_HOST: {{ .Values.global.rabbitmq.host | default "rabbitmq.filmstars-prod.svc.cluster.local" | quote }}
+  RABBITMQ_PORT: {{ .Values.global.rabbitmq.port | default 5672 | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: compra-boletos-config
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: compra-boletos
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: compra-boletos
+data:
+  DB_HOST: {{ .Values.global.postgresql.compra.host | default "compra-boletos-db.filmstars-prod.svc.cluster.local" | quote }}
+  DB_PORT: {{ .Values.global.postgresql.compra.port | default 5432 | quote }}
+  DB_NAME: {{ .Values.global.postgresql.compra.database | default "compra_boletos_db" | quote }}
+  GRPC_PORT: {{ (index .Values.global.services "compra-boletos").grpcPort | default 50054 | quote }}
+  HTTP_PORT: {{ (index .Values.global.services "compra-boletos").httpPort | default 3004 | quote }}
+  RABBITMQ_HOST: {{ .Values.global.rabbitmq.host | default "rabbitmq.filmstars-prod.svc.cluster.local" | quote }}
+  RABBITMQ_PORT: {{ .Values.global.rabbitmq.port | default 5672 | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: seleccion-asientos-config
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: seleccion-asientos
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: seleccion-asientos
+data:
+  DB_HOST: {{ .Values.global.postgresql.seleccion.host | default "seleccion-asientos-db.filmstars-prod.svc.cluster.local" | quote }}
+  DB_PORT: {{ .Values.global.postgresql.seleccion.port | default 5432 | quote }}
+  DB_NAME: {{ .Values.global.postgresql.seleccion.database | default "seleccion_asientos_db" | quote }}
+  GRPC_PORT: {{ (index .Values.global.services "seleccion-asientos").grpcPort | default 50051 | quote }}
+  HTTP_PORT: {{ (index .Values.global.services "seleccion-asientos").httpPort | default 3001 | quote }}
+  RABBITMQ_HOST: {{ .Values.global.rabbitmq.host | default "rabbitmq.filmstars-prod.svc.cluster.local" | quote }}
+  RABBITMQ_PORT: {{ .Values.global.rabbitmq.port | default 5672 | quote }}

@@ -100,4 +100,36 @@ describe('ReservaService', () => {
     await expect(service.cancelarReserva('r404')).rejects.toBeInstanceOf(HttpException);
     await expect(service.obtenerReserva('r404')).rejects.toBeInstanceOf(HttpException);
   });
+
+  it('marca un asiento confirmado como en uso', async () => {
+    const reserva = { id: 'r1', funcionId: 'f1', estado: 'confirmed', asientos: ['A1', 'A2'], asientosEnUso: ['A1'] };
+    repo.find.mockResolvedValue([reserva]);
+
+    await expect(service.marcarAsientoEnUso('f1', 'A2')).resolves.toEqual({
+      success: true,
+      mensaje: 'Asiento marcado como en uso',
+    });
+    expect(repo.save).toHaveBeenCalledWith({
+      ...reserva,
+      asientosEnUso: ['A1', 'A2'],
+    });
+  });
+
+  it('no guarda de nuevo un asiento ya marcado como en uso', async () => {
+    repo.find.mockResolvedValue([
+      { id: 'r1', funcionId: 'f1', estado: 'confirmed', asientos: ['A1'], asientosEnUso: ['A1'] },
+    ]);
+
+    await expect(service.marcarAsientoEnUso('f1', 'A1')).resolves.toEqual({
+      success: true,
+      mensaje: 'Asiento marcado como en uso',
+    });
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('rechaza marcar un asiento no encontrado en reservas confirmadas', async () => {
+    repo.find.mockResolvedValue([{ id: 'r1', asientos: ['A1'], asientosEnUso: [] }]);
+
+    await expect(service.marcarAsientoEnUso('f1', 'B2')).rejects.toBeInstanceOf(HttpException);
+  });
 });

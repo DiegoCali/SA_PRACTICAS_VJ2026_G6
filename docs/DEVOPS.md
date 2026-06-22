@@ -5,89 +5,401 @@
 ```mermaid
 graph LR
     Dev["GitHub<br/>push develop/release-*"] --> Actions["GitHub Actions<br/>CI/CD"]
-    Actions --> Hub["Docker Hub<br/>filmstars-*:<br/>SHA + latest"]
-    Hub --> VM1
-    Hub --> VM2
-    Hub --> VM3
+
+    subgraph Registries
+        Hub["Docker Hub<br/>filmstars-*:<br/>develop-SHA"]
+        Harbor["Harbor<br/>filmstars/*:<br/>vX.Y.Z"]
+    end
+
+    Actions --> Hub
+    Actions --> Harbor
+
     Hub --> Local["diego-desktop<br/>(self-hosted runner)"]
 
-    subgraph AWS["AWS Cloud - FilmStars (release-*)"]
-        subgraph VM1["VM1 - Presentation :80,3000"]
-            Client["Client<br/>(nginx:80)"]
-            GW1["api-gateway<br/>(3000)"]
-            Client --> GW1
-        end
+    subgraph K3s["K3s Cluster - AWS EC2 (release-*)"]
+        subgraph NS["Namespace: filmstars-prod"]
+            Ingress["Traefik Ingress<br/>IP.nip.io + TLS"]
+            Client["client:80"]
+            GW["api-gateway:3000"]
+            AuthSvc["auth-service:3002/50052"]
+            AdminSvc["admin-service:3004/50056"]
+            UbicFunc["ubicacion-funciones:3001/50051"]
+            PelCat["peliculas-categoria:3002/50053"]
+            CompBol["compra-boletos:3003/50054"]
+            SelAsi["seleccion-asientos:3001/50051"]
+            RabbitMQ["rabbitmq:5672/15672"]
 
-        subgraph VM2["VM2 - Business :50051-50056, 5672, 15672"]
-            GW2["api-gateway<br/>(3000)"]
-            AuthSvc["auth-service:50052"]
-            UbicFunc["ubicacion-func:50051"]
-            PelCat["peliculas-cat:50053"]
-            CompBol["compra-boletos:50054"]
-            SelAsi["seleccion-asientos:50055"]
-            AdminSvc["admin-service:50056"]
-            RabbitMQ["rabbitmq:5672,15672"]
+            DB1["auth-db:5434"]
+            DB2["ubicacion-funciones-db:5432"]
+            DB3["peliculas-categoria-db:5433"]
+            DB4["compra-boletos-db:5435"]
+            DB5["seleccion-asientos-db:5436"]
         end
-
-        subgraph VM3["VM3 - Data :5432-5436"]
-            DB1["ubicacion-funciones<br/>db:5432"]
-            DB2["peliculas-categoria<br/>db:5433"]
-            DB3["auth-db<br/>:5434"]
-            DB4["compra-boletos<br/>db:5435"]
-            DB5["seleccion-asientos<br/>db:5436"]
-        end
-
-        GW1 --> GW2
-        GW2 --> AuthSvc
-        GW2 --> UbicFunc
-        GW2 --> PelCat
-        GW2 --> CompBol
-        GW2 --> SelAsi
-        GW2 --> AdminSvc
-        UbicFunc --> DB1
-        PelCat --> DB2
-        AuthSvc --> DB3
-        CompBol --> DB4
-        SelAsi --> DB5
     end
+
+    Ingress --> Client
+    Ingress --> GW
+    GW --> AuthSvc
+    GW --> UbicFunc
+    GW --> PelCat
+    GW --> CompBol
+    GW --> SelAsi
+    GW --> AdminSvc
+    UbicFunc --> DB2
+    PelCat --> DB3
+    AuthSvc --> DB1
+    CompBol --> DB4
+    SelAsi --> DB5
+    CompBol --> RabbitMQ
+    SelAsi --> RabbitMQ
+    PelCat --> RabbitMQ
 
     subgraph Staging["Staging - diego-desktop (develop)"]
         LocalCompose["docker-compose.prod.yml<br/>pull-only desde Docker Hub"]
     end
 ```
 
-El flujo productivo usa imagenes construidas y publicadas en Docker Hub. Los archivos de despliegue por capa son:
-
-- `docker-compose.cloud.presentation.yml` (VM1 - AWS)
-- `docker-compose.cloud.business.yml` (VM2 - AWS)
-- `docker-compose.cloud.data.yml` (VM3 - AWS)
-- `docker-compose.prod.yml` (diego-desktop - staging local)
-
 ## Diagrama de Flujo CI/CD
 
 ```mermaid
 flowchart TD
     Push["Push a GitHub<br/>(develop / release-*)"]
-    Push --> Test
+    Push --> Version
 
-    Test["Fase 1: Test<br/>- Checkout<br/>- Setup Node 20<br/>- Setup pnpm<br/>- test-services.sh<br/>- Coverage >= 75%<br/>- Upload artifact"]
-    Test --> BuildPush
+    Version["Job: version<br/>develop → develop-SHA<br/>release-* → vX.Y.Z"]
+    Version --> Test
 
-    BuildPush["Fase 2: Build & Push<br/>- Login Docker Hub<br/>- build-containers.sh<br/>- Push 8 imagenes<br/>- Tags SHA y latest<br/>- Upload build report"]
-    BuildPush --> CondBranch{"Que rama?"}
+    Test["Job: test (matrix x7)<br/>- pnpm install<br/>- test:cov<br/>- Coverage >= 75%"]
+    Test --> TestReport
 
-    CondBranch -->|"develop"| DeployLocal["Deploy Local (staging)<br/>- Runner: self-hosted (diego-desktop)<br/>- docker compose pull<br/>- docker compose up -d<br/>- Archivo: docker-compose.prod.yml"]
+    TestReport["Job: test-report<br/>- HTML report<br/>- Validar coverage"]
+    TestReport --> Build
 
-    CondBranch -->|"release-*"| DeployVM1["Deploy VM1 - Presentation<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
-    CondBranch -->|"release-*"| DeployVM2["Deploy VM2 - Business<br/>- SCP compose<br/>- SSH docker compose pull<br/>- SSH up -d"]
-    CondBranch -->|"release-*"| DeployVM3["Deploy VM3 - Data<br/>- SCP compose<br/>- SCP ddl-cloud<br/>- SSH docker compose pull<br/>- SSH up -d"]
+    Build["Job: build (matrix x8)<br/>develop → Docker Hub<br/>release-* → Harbor<br/>Tag: sin latest"]
+    Build --> BuildReport
+
+    BuildReport["Job: build-report<br/>- HTML report"]
+    BuildReport --> CondBranch{"Que rama?"}
+
+    CondBranch -->|"develop"| DeployLocal["deploy-local<br/>self-hosted runner<br/>docker compose pull + up"]
+
+    CondBranch -->|"release-*"| DeployK3s["deploy-k3s<br/>- helm upgrade --install<br/>- --wait --atomic<br/>- rollback si falla"]
 ```
+
+## GitHub Secrets
+
+### Secrets de Registros (externos)
+
+| Secret | Descripcion | Donde se obtiene | Como se genera | Jobs que lo usan |
+|--------|-------------|-------------------|----------------|------------------|
+| `DOCKER_USERNAME` | Usuario Docker Hub | hub.docker.com | Cuenta Docker Hub | `build` (develop), `deploy-local` |
+| `DOCKER_PASSWORD` | Token Docker Hub | hub.docker.com > Account Settings > Security | Generate Access Token (Read/Write) | `build` (develop), `deploy-local` |
+| `HARBOR_USERNAME` | Usuario Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*), `deploy-k3s` |
+| `HARBOR_PASSWORD` | Password Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*), `deploy-k3s` |
+| `HARBOR_SERVER` | Host Harbor (ej: `harbor.example.com`) | Admin de Harbor | Host base del registry Harbor, sin credenciales | `build` (release-*), `deploy-k3s` |
+| `KUBE_CONFIG` | Kubeconfig del cluster K3s | `cat ~/.kube/config` en la EC2 master | Generado al instalar K3s en la EC2 | `deploy-k3s` |
+
+### Secrets de Aplicacion (generados por ti)
+
+Estos valores los defines tu y se inyectan en PostgreSQL, RabbitMQ y los servicios al desplegar:
+
+| Secret | Descripcion | Ejemplo | Jobs que lo usan |
+|--------|-------------|---------|------------------|
+| `DB_USER` | Usuario para todas las bases de datos PostgreSQL | `filmstars` | `deploy-k3s` |
+| `DB_PASSWORD` | Password para las bases de datos PostgreSQL | `<DB_PASSWORD_SEGURA>` | `deploy-k3s` |
+| `RABBITMQ_USER` | Usuario para RabbitMQ | `filmstars` | `deploy-k3s` |
+| `RABBITMQ_PASSWORD` | Password para RabbitMQ | `<RABBITMQ_PASSWORD_SEGURA>` | `deploy-k3s` |
+| `JWT_SECRET` | Secreto para firmar tokens JWT | `<JWT_SECRET_LARGO_ALEATORIO>` | `deploy-k3s` |
+
+> **Nota:** Los secrets de aplicacion pueden ser cualquier valor que tu definas. No son credenciales de servicios externos, sino valores que tu generas y se usan al inicializar PostgreSQL y RabbitMQ.
+
+### Harbor como registry privado
+
+Harbor se usa como registry privado para las imagenes del flujo `release-*`. GitHub Actions construye las imagenes, las publica en el proyecto `filmstars` y luego K3s las descarga durante el despliegue con Helm.
+
+Los datos reales de Harbor se guardan en GitHub Secrets:
+
+```text
+HARBOR_SERVER=harbor.example.com
+HARBOR_USERNAME=<HARBOR_USER>
+HARBOR_PASSWORD=<HARBOR_PASSWORD_O_TOKEN>
+```
+
+En Kubernetes, Helm usa estos valores para crear el secret `harbor-credentials` de tipo `.dockerconfigjson`. Ese secret funciona como `imagePullSecret` para que los pods puedan descargar imagenes privadas.
+
+La guia segura de instalacion esta en [guia-harbor.md](./harbor/guia-harbor.md).
+
+### Configurar Secrets en GitHub
+
+1. Ve a tu repositorio en GitHub
+2. Click en **Settings** > **Secrets and variables** > **Actions**
+3. Click en **New repository secret** para cada uno de los **11 secrets**
+
+**Secrets de Registros (6):**
+- `DOCKER_USERNAME`, `DOCKER_PASSWORD`
+- `HARBOR_USERNAME`, `HARBOR_PASSWORD`, `HARBOR_SERVER`
+- `KUBE_CONFIG`
+
+**Secrets de Aplicacion (5):**
+- `DB_USER`, `DB_PASSWORD`
+- `RABBITMQ_USER`, `RABBITMQ_PASSWORD`
+- `JWT_SECRET`
+
+### Obtener KUBE_CONFIG
+
+```bash
+# En la maquina EC2 con K3s master
+sudo cat /etc/rancher/k3s/k3s.yaml
+# Copia TODO el contenido y pegalo como valor de KUBE_CONFIG en GitHub Secrets
+```
+
+## ConfigMaps vs Secrets
+
+### ConfigMaps (configuracion no sensible)
+
+| ConfigMap | Servicio | Variables |
+|-----------|----------|-----------|
+| `api-gateway-config` | api-gateway | PORT, CORS_ORIGINS, gRPC hosts/ports |
+| `auth-service-config` | auth-service | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
+| `admin-service-config` | admin-service | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
+| `ubicacion-funciones-config` | ubicacion-funciones | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT |
+| `peliculas-categoria-config` | peliculas-categoria | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT, RABBITMQ_HOST |
+| `compra-boletos-config` | compra-boletos | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT, RABBITMQ_HOST |
+| `seleccion-asientos-config` | seleccion-asientos | DB_HOST, DB_PORT, DB_NAME, GRPC_PORT, HTTP_PORT, RABBITMQ_HOST |
+
+### Secrets (datos sensibles)
+
+| Secret | Contenido | Uso |
+|--------|-----------|-----|
+| `db-credentials` | DB_USER, DB_PASSWORD | Todos los servicios con DB |
+| `jwt-secret` | JWT_SECRET | auth-service, api-gateway |
+| `rabbitmq-credentials` | RABBITMQ_USER, RABBITMQ_PASS | peliculas-categoria, compra-boletos, seleccion-asientos |
+| `harbor-credentials` | .dockerconfigjson | imagePullSecret para todas las imagenes |
+
+## Versionamiento de Imagenes
+
+| Rama | Tag generado | Ejemplo | Registry |
+|------|-------------|---------|----------|
+| `develop` | `<full-sha>` | `a1b2c3d4e5f6...` | Docker Hub: `<user>/filmstars-api-gateway:<sha>` |
+| `release-V1.0.0` | `v1.0.0` | `v1.0.0` | Harbor: `<server>/filmstars/api-gateway:v1.0.0` |
+
+**PROHIBIDO:** tag `latest`
+
+### Reglas
+- El tag semantico se genera SOLO cuando la rama es `release-*`, convertido a minusculas
+- El tag se extrae del nombre de rama y se pasa a minusculas: `release-V1.0.0` → `v1.0.0`
+- Para develop, se usa directamente el SHA completo del commit (`github.sha`)
+
+## Flujo del Pipeline
+
+### Ramas y comportamientos
+
+| Rama | Test | Build & Push | Deploy | Destino | Registry |
+|---|---|---|---|---|---|
+| `develop` | Si | Si | `deploy-local` | diego-desktop (self-hosted) | Docker Hub |
+| `release-*` | Si | Si | `deploy-k3s` | K3s (AWS EC2) | Harbor |
+| Otras / PRs | Si | No | No | Solo validacion | N/A |
+
+### En push a `develop`:
+1. Se extrae tag: SHA completo del commit (`github.sha`)
+2. Se ejecutan tests de todos los servicios
+3. Se buildean imagenes y se suben a Docker Hub
+4. Se despliega en **diego-desktop** (self-hosted runner) con `docker-compose.prod.yml`
+
+### En push a `release-*` (ej: `release-V1.0.0`):
+1. Se extrae version y se convierte a minusculas: `release-V1.0.0` → `v1.0.0`
+2. Se ejecutan tests de todos los servicios
+3. Se buildean imagenes y se suben a Harbor (proyecto `filmstars`)
+4. Se despliega en K3s via Helm con `--wait --atomic`
+5. Si falla: rollback automatico
+
+## Deploy K3s (Kubernetes)
+
+### Estructura de archivos
+
+```
+k3s-deploy/
+├── Chart.yaml                    # Umbrella chart
+├── values.yaml                   # Valores default
+├── values-prod.yaml              # Overrides produccion
+├── namespaces/
+│   └── filmstars-prod.yaml
+├── ingress/                      # Traefik Ingress (nip.io + Let's Encrypt)
+├── configmaps/                   # Configuracion no sensible
+├── secrets/                      # Credenciales sensibles
+├── hpa/                          # Horizontal Pod Autoscaler
+├── pdb/                          # Pod Disruption Budget
+├── deployments/
+│   ├── api-gateway/
+│   ├── auth-service/
+│   ├── admin-service/
+│   ├── ubicacion-funciones/
+│   ├── peliculas-categoria/
+│   ├── compra-boletos/
+│   ├── seleccion-asientos/
+│   ├── client/
+│   ├── postgresql/               # 5 StatefulSets (una DB por servicio)
+│   └── rabbitmq/                 # StatefulSet
+└── services/
+    └── external-services.yaml
+```
+
+### Comandos Helm
+
+```bash
+# Deploy inicial
+helm upgrade --install filmstars ./k3s-deploy/ \
+  --namespace filmstars-prod \
+  --create-namespace \
+  --set global.image.tag="v1.0.0" \
+  --set global.harbor.server="https://harbor.example.com" \
+  --wait --timeout 300s --atomic
+
+# Upgrade (nueva version)
+helm upgrade filmstars ./k3s-deploy/ \
+  --namespace filmstars-prod \
+  --set global.image.tag="V1.1.0" \
+  --wait --timeout 300s --atomic
+
+# Rollback manual global
+helm rollback filmstars <revision> --namespace filmstars-prod
+
+# Rollback a revision anterior
+helm history filmstars --namespace filmstars-prod
+helm rollback filmstars 2 --namespace filmstars-prod
+
+# Rollback por servicio
+kubectl rollout undo deployment/filmstars-api-gateway -n filmstars-prod
+
+# Ver estado
+kubectl get pods -n filmstars-prod
+kubectl get svc -n filmstars-prod
+kubectl get ingress -n filmstars-prod
+helm history filmstars --namespace filmstars-prod
+```
+
+### Rollback automatico
+
+El pipeline incluye `--atomic` en el helm upgrade, lo que garantiza:
+- Si cualquier pod entra en CrashLoopBackOff → rollback automatico
+- Si readiness probe falla despues del timeout → rollback automatico
+- Si health check no pasa → rollback automatico
+
+### Ingress con Traefik + nip.io + Let's Encrypt
+
+El Ingress usa Traefik (incluido por defecto en K3s) con:
+- Host: `<IP_PUBLICA>.nip.io` (resolucion DNS automatica)
+- TLS: cert-manager con Let's Encrypt (ClusterIssuer: `letsencrypt-prod`)
+- Rutas:
+  - `/` → client (frontend)
+  - `/api` → api-gateway
+
+### Instalar cert-manager en K3s
+
+**Paso 1: Instalar cert-manager**
+
+```bash
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.14.0/cert-manager.yaml
+```
+
+**Paso 2: Verificar instalacion**
+
+```bash
+kubectl get pods -n cert-manager
+```
+
+Debes ver 3 pods corriendo:
+```
+cert-manager-xxx          1/1  Running
+cert-manager-cainjector-xxx  1/1  Running
+cert-manager-webhook-xxx    1/1  Running
+```
+
+Espera a que todos esten `Running` antes de continuar (puede tardar 1-2 minutos).
+
+**Paso 3: Crear ClusterIssuer para Let's Encrypt**
+
+Edita el email en `k3s-deploy/cert-manager/cluster-issuer.yaml` con tu email real, luego:
+
+```bash
+kubectl apply -f k3s-deploy/cert-manager/cluster-issuer.yaml
+```
+
+**Paso 4: Verificar ClusterIssuer**
+
+```bash
+kubectl get clusterissuer letsencrypt-prod
+```
+
+Debe mostrar `READY: True`.
+
+**Paso 5: Verificar que Traefik esta corriendo**
+
+```bash
+kubectl get pods -n kube-system | grep traefik
+```
+
+### Contenido del ClusterIssuer
+
+Archivo: `k3s-deploy/cert-manager/cluster-issuer.yaml`
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: diegocali123@gmail.com
+    privateKeySecretRef:
+      name: letsencrypt-prod-account-key
+    solvers:
+      - http01:
+          ingress:
+            class: traefik
+```
+
+> **IMPORTANTE:** El email configurado es `diegocali123@gmail.com`. Let's Encrypt lo usa para notificaciones de expiracion.
+
+### Obtener la IP publica para nip.io
+
+```bash
+kubectl get svc -n kube-system traefik -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+```
+
+La IP se usa en el Ingress como: `52.0.180.142.nip.io`
+
+## Health Checks
+
+Todos los servicios tienen dos endpoints HTTP:
+
+| Endpoint | Tipo | Descripcion |
+|----------|------|-------------|
+| `GET /health` | Liveness | Verifica que el proceso esta vivo (memory check) |
+| `GET /health/ready` | Readiness | Verifica conectividad a dependencias (DB) |
+
+En Kubernetes:
+- `readinessProbe` → `GET /health/ready` (period: 5s, initialDelay: 10s)
+- `livenessProbe` → `GET /health` (period: 10s, initialDelay: 15s)
+
+### Servicios con HTTP + gRPC (dual transport)
+
+| Servicio | HTTP Port | gRPC Port |
+|----------|-----------|-----------|
+| api-gateway | 3000 | N/A |
+| auth-service | 3002 | 50052 |
+| admin-service | 3004 | 50056 |
+| ubicacion-funciones | 3001 | 50051 |
+| peliculas-categoria | 3002 | 50053 |
+| compra-boletos | 3003 | 50054 |
+| seleccion-asientos | 3001 | 50051 |
 
 ## Testing CI/CD
 
 ### Script de Tests
 
-El script `scripts/test-services.sh` ejecuta tests unitarios y valida cobertura para los 7 microservicios backend:
+El script `scripts/test-single.sh` ejecuta tests unitarios y valida cobertura para los 7 microservicios backend:
 
 - admin-service
 - api-gateway
@@ -104,133 +416,34 @@ El script `scripts/test-services.sh` ejecuta tests unitarios y valida cobertura 
 
 **Salida:**
 - Reporte en consola con tabla de resultados
-- Reporte HTML en `test-reports/test-results.html` (generado desde `templates/report.html`)
+- Reporte HTML en `test-reports/test-results.html`
 - Artifact `test-results` subido a GitHub Actions (retencion 30 dias)
 
-### Reportes HTML con Template
+### Ejecucion local
 
-Ambos scripts (`test-services.sh` y `build-containers.sh`) generan reportes HTML usando un template generico compartido en `templates/report.html`. El template usa placeholders (`{{PLACEHOLDER}}`) que cada script reemplaza con sus datos especificos:
+```bash
+./scripts/test-single.sh <service-name>
+```
 
-| Placeholder | Descripcion |
+## Self-Hosted Runner (Staging Local)
+
+El runner `diego-desktop` funciona como entorno de staging para la rama `develop`.
+
+| Propiedad | Valor |
 |---|---|
-| `{{PIPELINE_TITLE}}` | Titulo del reporte |
-| `{{TIMESTAMP}}` | Fecha de generacion |
-| `{{SUMMARY_CARDS}}` | Tarjetas de resumen (HTML) |
-| `{{TABLE_COLUMNS}}` | Encabezados de tabla |
-| `{{TABLE_ROWS}}` | Filas de resultados (HTML) |
-| `{{VALIDATION_CLASS}}` | Clase CSS: `pass` o `fail` |
-| `{{VALIDATION_STATUS}}` | Texto de validacion final |
+| Nombre | `diego-desktop` |
+| Labels | `self-hosted`, `Linux`, `X64`, `docker`, `develop` |
+| Tipo | GitHub Actions self-hosted runner |
 
-Este enfoque permite reutilizar el mismo estilo y estructura para cualquier fase del pipeline (tests, build, deploy) sin duplicar codigo HTML.
+### Como funciona el deploy local
 
-**Prerrequisitos:**
-- Node.js 18+
-- pnpm
-
-**Ejecucion local:**
-```bash
-./scripts/test-services.sh
-```
-
-## Configuracion de GitHub Secrets
-
-Para que el pipeline funcione, configura los siguientes secrets en tu repositorio:
-
-### Paso a paso
-
-1. Ve a tu repositorio en GitHub
-2. Click en **Settings** > **Secrets and variables** > **Actions**
-3. Click en **New repository secret** para cada uno:
-
-| Secret | Valor | Descripcion |
-|--------|-------|-------------|
-| `DOCKER_USERNAME` | `tu-usuario-dockerhub` | Usuario de Docker Hub |
-| `DOCKER_PASSWORD` | `token-acceso-dockerhub` | Token/contraseña de Docker Hub |
-| `VM1_HOST` | `xx.xx.xx.xx` | IP publica de vm1-presentation |
-| `VM2_HOST` | `xx.xx.xx.xx` | IP publica de vm2-business |
-| `VM3_HOST` | `xx.xx.xx.xx` | IP publica de vm3-data |
-| `VM_SSH_KEY` | (contenido de .pem) | Llave privada SSH para las 3 VMs |
-
-### Obtener la llave SSH
-
-```bash
-# Si tu archivo se llama filmstars-key.pem
-cat filmstars-key.pem
-# Copia TODO el contenido incluyendo las lineas BEGIN/END
-```
-
-El formato debe ser:
-```
------BEGIN OPENSSH PRIVATE KEY-----
-...contenido...
------END OPENSSH PRIVATE KEY-----
-```
-
-### Configuracion de las VMs (AWS EC2)
-
-Cada VM debe tener:
-1. **Ubuntu 22.04+** instalado
-2. **Docker y Docker Compose v2** instalados
-3. **Acceso SSH** con usuario `ubuntu` y la llave configurada
-4. **Security Group** con puertos abiertos segun corresponda:
-
-**VM1 - Presentation:**
-- Puertos: 22 (SSH), 80 (HTTP), 3000 (API Gateway)
-
-**VM2 - Business:**
-- Puertos: 22 (SSH), 50051-50056 (gRPC servicios), 5672 (RabbitMQ), 15672 (RabbitMQ Management)
-
-**VM3 - Data:**
-- Puertos: 22 (SSH), 5432-5436 (PostgreSQL)
-
-> **Nota:** Los puertos internos entre VMs deben estar habilitados en los Security Groups para permitir comunicacion entre ellas.
-
-### Inicializacion de Bases de Datos (VM3)
-
-El pipeline CI/CD copia automaticamente los scripts DDL del directorio `ddl-cloud/` a VM3 durante el deploy. Estos scripts se montan como `/docker-entrypoint-initdb.d` en cada contenedor PostgreSQL, lo que significa que se ejecutan automaticamente la **primera vez** que el contenedor se inicia con un volumen de datos vacio.
-
-**Estructura en VM3 despues del deploy:**
-```
-~/filmstars/
-  docker-compose.cloud.data.yml
-  ddl-cloud/
-    ubicacion-funciones/init.sql
-    peliculas-categoria/init.sql
-    compra-boletos/init.sql
-    seleccion-asientos/init.sql
-```
-
-**Bases de datos inicializadas:**
-
-| DB | Puerto | Script DDL |
-|---|---|---|
-| ubicacion-funciones-db | 5432 | `ddl-cloud/ubicacion-funciones/init.sql` |
-| peliculas-categoria-db | 5433 | `ddl-cloud/peliculas-categoria/init.sql` |
-| auth-db | 5434 | No requiere (el servicio gestiona su esquema) |
-| compra-boletos-db | 5435 | `ddl-cloud/compra-boletos/init.sql` |
-| seleccion-asientos-db | 5436 | `ddl-cloud/seleccion-asientos/init.sql` |
-
-> **Importante:** Si necesitas reinicializar una base de datos (por ejemplo, despues de actualizar los scripts DDL), debes detener los contenedores y eliminar sus volumenes de datos:
-> ```bash
-> docker compose -f docker-compose.cloud.data.yml down -v
-> docker compose -f docker-compose.cloud.data.yml up -d
-> ```
-> Esto eliminara todos los datos existentes y recreara las tablas desde cero.
-
-### Instalacion de Docker en las VMs
-
-Ejecuta en cada VM:
-
-```bash
-sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-v2
-sudo usermod -aG docker ubuntu
-# Cerrar sesion y volver a entrar para aplicar el grupo
-```
+1. El workflow detecta push a `develop`
+2. El runner hace checkout del repositorio
+3. Hace login a Docker Hub
+4. Ejecuta `docker compose -f docker-compose.prod.yml pull` con `IMAGE_TAG=develop-<sha>`
+5. Ejecuta `docker compose -f docker-compose.prod.yml up -d --remove-orphans`
 
 ## Imagenes Docker
-
-El script `scripts/build-containers.sh` genera y sube las siguientes imagenes:
 
 | Imagen | Descripcion |
 |--------|-------------|
@@ -243,235 +456,89 @@ El script `scripts/build-containers.sh` genera y sube las siguientes imagenes:
 | `filmstars-compra-boletos-service` | Servicio compra boletos (gRPC) |
 | `filmstars-seleccion-asientos-service` | Servicio seleccion asientos (gRPC) |
 
-Las imagenes se tagean con:
-- `SHA del commit` (ej: `abc1234`)
-- `latest`
+## Variables de Entorno
 
-### Reporte de Build
+### Desarrollo local
 
-El script `build-containers.sh` genera un reporte HTML en `build-reports/build-results.html` que muestra:
-- Estado de cada imagen (PUSHED / FAIL_BUILD / FAIL_PUSH)
-- Total de imagenes pusheadas vs fallidas
-- Tag del commit
-- Badge de validacion final
+Cada servicio tiene su archivo `.env.example` en `src/<service>/.env.example`.
+Los archivos `.env` estan excluidos por `.gitignore` (nunca commitear).
 
-El script continua procesando todas las imagenes aunque algunas fallen (no usa `set -e`), y reporta los resultados al final. El reporte se sube como artifact `build-results` en GitHub Actions.
+### K3s (produccion)
 
-## Flujo del Pipeline
+- Configuracion no sensible → ConfigMaps
+- Credenciales → Secrets
+- Todo se inyecta via `envFrom` en cada Deployment
 
-### Ramas y comportamientos
+## Seguridad
 
-| Rama | Test | Build & Push | Deploy | Destino |
-|---|---|---|---|---|
-| `develop` | Si | Si | `deploy-local` | diego-desktop (self-hosted) |
-| `release-V*.*.*` | Si | Si | `deploy-presentation`, `deploy-business`, `deploy-data` | AWS (3 VMs) |
-| Otras / PRs | Si | No | No | Solo validacion de tests |
+### PROHIBIDO
 
-### En push a `develop`:
-1. Se ejecutan los tests de todos los servicios
-2. Se buildean y suben las imagenes a Docker Hub
-3. Se despliega en **diego-desktop** (runner self-hosted) usando `docker-compose.prod.yml`
-4. El runner ejecuta `docker compose pull && docker compose up -d` directamente (sin SSH/SCP)
+- Hardcodear passwords, API keys, JWT secrets, URLs con credenciales
+- Usar tag `latest`
+- Commitear archivos `.env`
+- Exponer puertos de DB directamente (solo via ClusterIP)
 
-### En push a `release-V*.*.*` (ej: `release-V2.2.0`):
-1. Se ejecutan los tests de todos los servicios
-2. Se buildean y suben las imagenes a Docker Hub
-3. Se despliega a las 3 VMs de AWS en paralelo
+### Practicas obligatorias
 
-### Orden de deploy recomendado (AWS):
-1. **VM3 (Data)** primero - las bases de datos deben estar listas
-2. **VM2 (Business)** segundo - los servicios necesitan las BDs
-3. **VM1 (Presentation)** ultimo - el gateway necesita los servicios
-
-El deploy se ejecuta en paralelo. Para un orden estricto, `deploy-business` debe depender de `deploy-data` y `deploy-presentation` debe depender de `deploy-business`.
+- ConfigMaps para config no sensible
+- Secrets para datos sensibles
+- Requests/Limits en todos los pods
+- Probes (readiness + liveness) en todos los servicios
+- Ingress como unico punto de entrada (NO NodePort/LoadBalancer directo)
+- Namespace obligatorio (`filmstars-prod`)
 
 ## Archivos del Pipeline
 
 ```
 .github/
   workflows/
-    ci-cd.yml              # Workflow principal CI/CD
+    ci-cd.yml                       # Workflow CI/CD principal
 
 scripts/
-  test-services.sh         # Tests de microservicios
-  build-containers.sh      # Build y push a Docker Hub
+  test-single.sh                    # Tests de microservicios
+  build-single.sh                   # Build y push de una imagen
+  generate-report.sh                # Generar reportes HTML
 
 templates/
-  report.html              # Template HTML generico para reportes
+  report.html                       # Template HTML para reportes
 
-cloud-envs/
-  .env.presentation.example  # Ejemplo .env VM1
-  .env.business.example      # Ejemplo .env VM2
-  .env.data.example          # Ejemplo .env VM3
+k3s-deploy/                         # Helm charts para K3s
+  Chart.yaml                        # Umbrella chart
+  values.yaml / values-prod.yaml
+  ingress/                          # Traefik + TLS
+  configmaps/                       # Config no sensible
+  secrets/                          # Credenciales
+  hpa/                              # Autoscaling
+  pdb/                              # Pod Disruption Budgets
+  deployments/                      # Subcharts por servicio
+  namespaces/                       # Namespace manifests
+  services/                         # External services
 
-docker-compose.local.yml           # Desarrollo local (con build:)
-docker-compose.prod.yml            # Deploy (pull-only, sin build:)
-docker-compose.cloud.presentation.yml  # VM1 - Presentation
-docker-compose.cloud.business.yml      # VM2 - Business
-docker-compose.cloud.data.yml          # VM3 - Data
-
-ddl-cloud/                             # Scripts DDL para inicializacion de BDs en VM3
-  ubicacion-funciones/init.sql
-  peliculas-categoria/init.sql
-  compra-boletos/init.sql
-  seleccion-asientos/init.sql
-
-test-reports/                          # Reporte de tests (generado, gitignored)
-build-reports/                         # Reporte de build (generado, gitignored)
-```
-
-## Variables de Entorno Cloud
-
-### Archivos .env por VM
-
-Los archivos `.env` deben estar en `~/filmstars/` de cada VM antes de hacer deploy.
-
-Ejemplos disponibles en `cloud-envs/`:
-
-### VM1 - Presentation (`~/filmstars/.env`)
-
-```env
-# API Gateway
-PORT=3000
-CORS_ORIGINS=http://VM1_PUBLIC_IP
-
-# Client build
-VITE_API_URL=/api
-
-# Business VM (para API Gateway -> servicios backend)
-BUSINESS_VM_HOST=10.0.x.x
-
-# Docker
-DOCKER_USERNAME=tu-usuario-dockerhub
-IMAGE_TAG=latest
-```
-
-> **IMPORTANTE:** `CORS_ORIGINS` debe ser la IP publica de VM1 o tu dominio.
-
-### VM2 - Business (`~/filmstars/.env`)
-
-```env
-# Data VM (IP privada de VM3)
-DATA_VM_HOST=10.0.x.x
-
-# Docker
-DOCKER_USERNAME=tu-usuario-dockerhub
-IMAGE_TAG=latest
-
-# Database credentials (deben coincidir con VM3)
-DB_USER=postgres
-DB_PASSWORD=change-me-in-production
-
-# Auth Service
-JWT_SECRET=change-me-super-secret-min-32-chars-long
-
-# RabbitMQ
-RABBITMQ_USER=guest
-RABBITMQ_PASS=guest
-```
-
-> **IMPORTANTE:** `JWT_SECRET` debe ser una cadena segura de minimo 32 caracteres.
-
-### VM3 - Data (`~/filmstars/.env`)
-
-```env
-# Database credentials (deben coincidir con VM2)
-DB_USER=postgres
-DB_PASSWORD=change-me-in-production
-```
-
-> **IMPORTANTE:** `DB_PASSWORD` debe ser identico al de VM2.
-
-### Variables Criticas Sincronizadas
-
-| Variable | VM2 (Business) | VM3 (Data) |
-|----------|----------------|------------|
-| `DB_PASSWORD` | Debe coincidir | Debe coincidir |
-| `DB_USER` | Debe coincidir | Debe coincidir |
-
-### Configuracion CORS
-
-El API Gateway usa `CORS_ORIGINS` para restringir origenes:
-
-```env
-# Desarrollo (abierto)
-CORS_ORIGINS=*
-
-# Produccion (restringido a IP/dominio del frontend)
-CORS_ORIGINS=http://VM1_PUBLIC_IP,http://tudominio.com
-```
-
-El frontend usa URL relativa `/api` para requests, nginx hace proxy al gateway internamente.
-
-## Self-Hosted Runner (Staging Local)
-
-El runner `diego-desktop` funciona como entorno de staging para la rama `develop`. Permite probar despliegues reales en una maquina local antes de llegar a produccion.
-
-### Configuracion del Runner
-
-| Propiedad | Valor |
-|---|---|
-| Nombre | `diego-desktop` |
-| Labels | `self-hosted`, `Linux`, `X64`, `docker`, `develop` |
-| Tipo | GitHub Actions self-hosted runner |
-| Sistema | Linux (desktop del integrante) |
-
-### Como funciona el deploy local
-
-1. El workflow detecta push a `develop` y asigna el job `deploy-local` al runner `self-hosted`
-2. El runner hace checkout del repositorio
-3. Hace login a Docker Hub
-4. Ejecuta `docker compose -f docker-compose.prod.yml pull` para descargar las imagenes
-5. Ejecuta `docker compose -f docker-compose.prod.yml up -d --remove-orphans` para desplegar
-
-### Requisitos del runner
-
-- Docker y Docker Compose v2 instalados
-- El runner debe estar registrado como self-hosted en el repositorio
-- Acceso a Docker Hub (las imagenes se descargan, no se construyen localmente)
-
-### Archivo de deploy
-
-El deploy local usa `docker-compose.prod.yml` que cumple la restriccion de la practica: **no contiene `build:`**, solo `image:` apuntando a Docker Hub. Esto garantiza el principio de *no builds in production*.
-
-```yaml
-# Ejemplo de servicio en docker-compose.prod.yml
-api-gateway:
-  image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG:-latest}
-  ports:
-    - "3000:3000"
-```
-
-### Comandos utiles (staging local)
-
-```bash
-# Ver logs
-docker compose -f docker-compose.prod.yml logs -f
-
-# Reiniciar servicios
-docker compose -f docker-compose.prod.yml restart
-
-# Detener servicios
-docker compose -f docker-compose.prod.yml down
-
-# Forzar pull de nuevas imagenes
-docker compose -f docker-compose.prod.yml pull
+docker-compose.prod.yml             # Deploy develop (self-hosted)
+Dockerfile.client                   # Frontend
+src/<service>/Dockerfile            # Backend services
 ```
 
 ## Comandos Utiles
 
 ```bash
-# Ver logs en una VM
-ssh -i filmstars-key.pem ubuntu@<IP>
-cd ~/filmstars
-docker compose -f docker-compose.cloud.<tier>.yml logs -f
+# Tests locales
+./scripts/test-single.sh auth
+./scripts/test-single.sh api-gateway
 
-# Reiniciar servicios en una VM
-docker compose -f docker-compose.cloud.<tier>.yml restart
+# Build local de una imagen
+export DOCKER_USERNAME=tu-usuario
+export IMAGE_TAG=develop-test
+./scripts/build-single.sh api-gateway src/api-gateway/Dockerfile
 
-# Detener servicios
-docker compose -f docker-compose.cloud.<tier>.yml down
+# K3s - Ver estado
+kubectl get pods -n filmstars-prod
+kubectl get svc -n filmstars-prod
+kubectl get ingress -n filmstars-prod
+kubectl logs -f deployment/filmstars-api-gateway -n filmstars-prod
 
-# Ver estado
-docker compose -f docker-compose.cloud.<tier>.yml ps
+# K3s - Rollback
+helm history filmstars -n filmstars-prod
+helm rollback filmstars <rev> -n filmstars-prod
+kubectl rollout undo deployment/<name> -n filmstars-prod
 ```

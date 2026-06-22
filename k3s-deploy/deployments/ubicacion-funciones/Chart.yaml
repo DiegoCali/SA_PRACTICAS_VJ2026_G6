@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ubicacion-funciones
+description: FilmStars Ubicacion Funciones Service subchart
+type: application
+version: 0.1.0
+appVersion: "latest"

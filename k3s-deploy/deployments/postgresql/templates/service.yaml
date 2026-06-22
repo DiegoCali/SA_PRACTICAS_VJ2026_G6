@@ -1,0 +1,35 @@
+{{- /* Headless service: solo para DNS estable del StatefulSet. NO enruta tráfico. */ -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql-headless
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/component: postgresql-headless
+spec:
+  clusterIP: None
+  selector:
+    tier: database
+  ports: []
+---
+{{- range .Values.databases }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: {{ .name }}
+    app.kubernetes.io/component: postgresql
+    tier: database
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .name }}
+  ports:
+    - name: postgres
+      port: {{ .port }}
+      targetPort: {{ .port }}
+      protocol: TCP
+---
+{{- end }}

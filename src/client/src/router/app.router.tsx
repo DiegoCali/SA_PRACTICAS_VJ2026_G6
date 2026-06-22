@@ -8,6 +8,7 @@ import MovieDetailPage from "@/pages/MovieDetailPage"
 import SeatSelectionPage from "@/pages/SeatSelectionPage"
 import CheckoutPage from "@/pages/CheckoutPage"
 import ConfirmationPage from "@/pages/ConfirmationPage"
+import MisBoletosPage from "@/pages/MisBoletosPage"
 import LoginPage from "@/pages/LoginPage"
 import RegisterPage from "@/pages/RegisterPage"
 import ProfilePage from "@/pages/ProfilePage"
@@ -18,6 +19,7 @@ import AdminOverviewPage from "@/pages/admin/AdminOverviewPage"
 import AdminCinemasPage from "@/pages/admin/AdminCinemasPage"
 import AdminMoviesPage from "@/pages/admin/AdminMoviesPage"
 import AdminShowtimesPage from "@/pages/admin/AdminShowtimesPage"
+import AdminTicketValidationPage from "@/pages/admin/AdminTicketValidationPage"
 
 export const appRouter = createBrowserRouter([
   {
@@ -38,6 +40,7 @@ export const appRouter = createBrowserRouter([
           { path: "checkout", element: <CheckoutPage /> },
           { path: "confirmacion", element: <ConfirmationPage /> },
           { path: "perfil", element: <ProfilePage /> },
+          { path: "mis-boletos", element: <MisBoletosPage /> },
         ],
       },
       {
@@ -51,6 +54,7 @@ export const appRouter = createBrowserRouter([
               { path: "cines", element: <AdminCinemasPage /> },
               { path: "peliculas", element: <AdminMoviesPage /> },
               { path: "funciones", element: <AdminShowtimesPage /> },
+              { path: "validar-boleto", element: <AdminTicketValidationPage /> },
             ],
           },
         ],

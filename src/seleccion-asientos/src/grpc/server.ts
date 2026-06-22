@@ -33,6 +33,7 @@ export class GrpcServer {
       ObtenerReserva: this.obtenerReserva.bind(this),
       CancelarReserva: this.cancelarReserva.bind(this),
       ObtenerMapa: this.obtenerMapa.bind(this),
+      MarcarAsientoEnUso: this.marcarAsientoEnUso.bind(this),
     });
 
     return new Promise((resolve, reject) => {
@@ -100,6 +101,16 @@ export class GrpcServer {
         call.request.salaId,
         call.request.funcionId
       );
+      callback(null, result);
+    } catch (error) {
+      callback(error, null);
+    }
+  }
+
+  private async marcarAsientoEnUso(call: any, callback: any) {
+    try {
+      const { funcionId, asientoCodigo } = call.request;
+      const result = await this.reservaService.marcarAsientoEnUso(funcionId, asientoCodigo);
       callback(null, result);
     } catch (error) {
       callback(error, null);

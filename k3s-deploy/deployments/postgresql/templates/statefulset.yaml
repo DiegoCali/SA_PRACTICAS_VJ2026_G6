@@ -1,0 +1,81 @@
+{{- /* Define a fullname helper so the StatefulSet and ConfigMaps agree on the naming. */ -}}
+{{- define "postgresql.fullname" -}}
+{{- default "postgresql" .Values.fullnameOverride | default (printf "%s-postgresql" .Release.Name) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{- range $idx, $db := .Values.databases }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $db.name }}
+  namespace: {{ $.Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app: {{ $db.name }}
+    tier: database
+    app.kubernetes.io/component: postgresql
+    app.kubernetes.io/name: {{ $db.name }}
+spec:
+  serviceName: {{ $db.name }}-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ $db.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $db.name }}
+        tier: database
+    spec:
+      containers:
+        - name: postgres
+          image: {{ $db.image }}
+          ports:
+            - containerPort: {{ $db.port }}
+              protocol: TCP
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: DB_PASSWORD
+            - name: POSTGRES_DB
+              value: {{ $db.database }}
+            - name: PGPORT
+              value: "{{ $db.port }}"
+          resources:
+            requests:
+              cpu: {{ $.Values.resources.requests.cpu }}
+              memory: {{ $.Values.resources.requests.memory }}
+            limits:
+              cpu: {{ $.Values.resources.limits.cpu }}
+              memory: {{ $.Values.resources.limits.memory }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: initdb
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: initdb
+          projected:
+            defaultMode: 0555
+            sources:
+              - configMap:
+                  name: {{ include "postgresql.fullname" $ }}-initdb-{{ $db.name }}
+                  items:
+                    - key: init.sql
+                      path: init.sql
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ $db.storage }}
+{{- end }}

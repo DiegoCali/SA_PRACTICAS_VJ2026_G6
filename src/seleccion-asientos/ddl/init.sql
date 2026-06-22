@@ -17,9 +17,10 @@ CREATE TABLE reservas (
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     fecha_expiracion TIMESTAMP NOT NULL,
     estado VARCHAR(20) NOT NULL DEFAULT 'pending_payment',
+    asientos_en_uso JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    
+
     CONSTRAINT chk_estado_reserva CHECK (estado IN ('pending_payment', 'confirmed', 'cancelled', 'expired'))
 );
 

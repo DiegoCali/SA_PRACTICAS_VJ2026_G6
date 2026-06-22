@@ -29,4 +29,19 @@ export class ComprasController {
   async consultarCompra(data: { compraId: number }) {
     return this.comprasService.consultarCompra(data.compraId);
   }
+
+  @GrpcMethod('CompraBoletosService', 'ValidarBoleto')
+  async validarBoleto(data: { codigoQR: string }) {
+    return this.comprasService.validarBoleto(data.codigoQR);
+  }
+
+  @GrpcMethod('CompraBoletosService', 'ValidarBoletoPorId')
+  async validarBoletoPorId(data: { boletoId: string }) {
+    return this.comprasService.validarBoletoPorId(data.boletoId);
+  }
+
+  @GrpcMethod('CompraBoletosService', 'BuscarBoletos')
+  async buscarBoletos(data: { boletoId?: string; fechaInicio?: string; fechaFin?: string }) {
+    return this.comprasService.buscarBoletos(data);
+  }
 }

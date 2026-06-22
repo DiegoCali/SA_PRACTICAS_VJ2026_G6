@@ -1,0 +1,27 @@
+{{- $services := list "api-gateway" "auth-service" "admin-service" "ubicacion-funciones" "peliculas-categoria" "compra-boletos" "seleccion-asientos" "client" }}
+{{- range $service := $services }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $service }}-hpa
+  namespace: {{ $.Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: {{ $service }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/component: {{ $service }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $.Release.Name }}-{{ $service }}
+  minReplicas: {{ $.Values.global.hpa.minReplicas | default 2 }}
+  maxReplicas: {{ $.Values.global.hpa.maxReplicas | default 5 }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $.Values.global.hpa.targetCPUUtilization | default 70 }}
+---
+{{- end }}

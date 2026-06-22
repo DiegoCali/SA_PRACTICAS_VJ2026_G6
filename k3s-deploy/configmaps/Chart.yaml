@@ -1,0 +1,10 @@
+apiVersion: v2
+name: configmaps
+description: FilmStars ConfigMaps for all services
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+
+# NOTE: this subchart reads ALL values from .Values.global.* (services, postgresql,
+# rabbitmq, ingress) which are passed in from the parent chart's values.yaml.
+# Do NOT duplicate those sections here — the root is the single source of truth.

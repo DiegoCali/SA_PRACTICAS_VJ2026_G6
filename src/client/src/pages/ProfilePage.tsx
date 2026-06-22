@@ -1,8 +1,10 @@
 import * as React from "react"
+import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import { Ticket } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function ProfilePage() {
@@ -187,6 +189,23 @@ export default function ProfilePage() {
               {loadingPass ? "Actualizando..." : "Actualizar contraseña"}
             </Button>
           </form>
+        </div>
+        <Separator className="my-6" />
+
+        {/* Mis boletos */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <h2 className="mb-2 text-base font-semibold text-foreground">
+            Boletos comprados
+          </h2>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Revisa tus boletos anteriores y descárgalos nuevamente.
+          </p>
+          <Button variant="outline" asChild className="w-full">
+            <Link to="/mis-boletos">
+              <Ticket className="mr-2 h-4 w-4" />
+              Ver mis boletos
+            </Link>
+          </Button>
         </div>
       </motion.div>
     </div>

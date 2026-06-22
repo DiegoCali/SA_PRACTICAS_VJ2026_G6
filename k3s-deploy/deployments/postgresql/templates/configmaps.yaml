@@ -1,0 +1,16 @@
+{{- /* Render one ConfigMap per database with its init.sql seed */ -}}
+{{- range $db := .Values.databases }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "postgresql.fullname" $ }}-initdb-{{ $db.name }}
+  namespace: {{ $.Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: {{ $db.name }}
+    app.kubernetes.io/component: postgres-init
+    tier: database
+data:
+  init.sql: |
+{{ $db.initScript | indent 4 }}
+---
+{{- end }}

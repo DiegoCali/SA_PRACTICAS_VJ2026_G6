@@ -1,9 +1,9 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { AuthService } from '../../../src/auth/auth.service';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
-jest.mock('bcrypt', () => ({
+jest.mock('bcryptjs', () => ({
   hash: jest.fn(),
   compare: jest.fn(),
 }));

@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-peliculas-categoria
+  namespace: {{ .Values.global.namespace | default "filmstars-prod" }}
+  labels:
+    app.kubernetes.io/name: peliculas-categoria
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: peliculas-categoria
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: peliculas-categoria
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "2"
+          - name: single-request-reopen
+      imagePullSecrets:
+        - name: {{ .Values.global.harbor.imagePullSecretName | default "harbor-credentials" }}
+      containers:
+        - name: peliculas-categoria
+          image: "{{ .Values.global.harbor.server }}/{{ .Values.global.harbor.project }}/{{ .Values.image.name }}:{{ .Values.global.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3002
+              name: http
+              protocol: TCP
+            - containerPort: 50053
+              name: grpc
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3002
+            initialDelaySeconds: 45
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 8
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 8
+          resources:
+            requests:
+              cpu: 80m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          envFrom:
+            - configMapRef:
+                name: peliculas-categoria-config
+            - secretRef:
+                name: db-credentials
+            - secretRef:
+                name: rabbitmq-credentials
+          env:
+            - name: RABBITMQ_URL
+              value: "amqp://$(RABBITMQ_USER):$(RABBITMQ_PASS)@rabbitmq.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local:{{ .Values.global.rabbitmq.port | default 5672 }}"

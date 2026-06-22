@@ -1,0 +1,49 @@
+apiVersion: v2
+name: filmstars-platform
+description: FilmStars microservices platform
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies:
+  - name: api-gateway
+    version: 0.1.0
+    repository: "file://deployments/api-gateway"
+  - name: auth-service
+    version: 0.1.0
+    repository: "file://deployments/auth-service"
+  - name: admin-service
+    version: 0.1.0
+    repository: "file://deployments/admin-service"
+  - name: ubicacion-funciones
+    version: 0.1.0
+    repository: "file://deployments/ubicacion-funciones"
+  - name: peliculas-categoria
+    version: 0.1.0
+    repository: "file://deployments/peliculas-categoria"
+  - name: compra-boletos
+    version: 0.1.0
+    repository: "file://deployments/compra-boletos"
+  - name: seleccion-asientos
+    version: 0.1.0
+    repository: "file://deployments/seleccion-asientos"
+  - name: client
+    version: 0.1.0
+    repository: "file://deployments/client"
+  - name: postgresql
+    version: 0.1.0
+    repository: "file://deployments/postgresql"
+  - name: rabbitmq
+    version: 0.1.0
+    repository: "file://deployments/rabbitmq"
+  - name: configmaps
+    version: 0.1.0
+    repository: "file://configmaps"
+  - name: secrets
+    version: 0.1.0
+    repository: "file://secrets"
+  - name: ingress
+    version: 0.1.0
+    repository: "file://ingress"
+  - name: cert-manager
+    version: 0.1.0
+    repository: "file://cert-manager"

@@ -100,4 +100,26 @@ export class ReservaService {
     }
     return reserva;
   }
+
+  async marcarAsientoEnUso(funcionId: string, asientoCodigo: string) {
+    const reservasConfirmadas = await this.reservaRepo.find({
+      where: { funcionId, estado: 'confirmed' },
+    });
+
+    const reservaObjetivo = reservasConfirmadas.find(r => r.asientos.includes(asientoCodigo));
+
+    if (!reservaObjetivo) {
+      throw new HttpException(
+        'Asiento no encontrado en ninguna reserva confirmada de esta función',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    if (!reservaObjetivo.asientosEnUso.includes(asientoCodigo)) {
+      reservaObjetivo.asientosEnUso = [...reservaObjetivo.asientosEnUso, asientoCodigo];
+      await this.reservaRepo.save(reservaObjetivo);
+    }
+
+    return { success: true, mensaje: 'Asiento marcado como en uso' };
+  }
 }

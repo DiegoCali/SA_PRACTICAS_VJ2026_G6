@@ -1,10 +1,138 @@
+import * as React from "react"
 import { useLocation, useNavigate, Link } from "react-router-dom"
 import { motion } from "framer-motion"
-import { CheckCircle } from "lucide-react"
+import { CheckCircle, Download } from "lucide-react"
+import { QRCodeCanvas } from "qrcode.react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/contexts/AuthContext"
-import type { ApiRealizarCompraResponse } from "@/services/api"
+import type { ApiBoletoResponse, ApiRealizarCompraResponse } from "@/services/api"
+
+function TicketsQRCodeBundle({
+  compraId,
+  boletos,
+}: {
+  compraId: number
+  boletos: ApiBoletoResponse[]
+}) {
+  const canvasRefs = React.useRef<Record<string, HTMLCanvasElement | null>>({})
+
+  function setCanvasRef(id: string | number) {
+    return (node: HTMLCanvasElement | null) => {
+      canvasRefs.current[String(id)] = node
+    }
+  }
+
+  function drawWrappedText(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    x: number,
+    y: number,
+    maxWidth: number,
+    lineHeight: number,
+    maxLines: number,
+  ) {
+    let line = ""
+    let lineNumber = 0
+
+    for (const char of text) {
+      const testLine = `${line}${char}`
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        ctx.fillText(line, x, y + lineNumber * lineHeight)
+        line = char
+        lineNumber += 1
+        if (lineNumber >= maxLines) return
+      } else {
+        line = testLine
+      }
+    }
+
+    if (line && lineNumber < maxLines) {
+      ctx.fillText(line, x, y + lineNumber * lineHeight)
+    }
+  }
+
+  function downloadTicketImage(boleto: ApiBoletoResponse, index: number) {
+    const qrSize = 270
+    const width = 440
+    const height = 560
+    const output = document.createElement("canvas")
+    output.width = width
+    output.height = height
+
+    const ctx = output.getContext("2d")
+    if (!ctx) return
+
+    ctx.fillStyle = "#ffffff"
+    ctx.fillRect(0, 0, width, height)
+
+    ctx.strokeStyle = "#e5e7eb"
+    ctx.lineWidth = 1
+    ctx.strokeRect(28, 28, width - 56, height - 56)
+
+    ctx.fillStyle = "#111827"
+    ctx.textAlign = "center"
+    ctx.font = "bold 30px sans-serif"
+    ctx.fillText("FilmStars", width / 2, 68)
+
+    ctx.font = "bold 20px sans-serif"
+    ctx.fillText(`Boleto ${index + 1} de ${boletos.length}`, width / 2, 104)
+
+    ctx.font = "15px sans-serif"
+    ctx.fillText(`Compra #${compraId}`, width / 2, 132)
+    ctx.fillText(`Asiento #${boleto.idAsiento} · Funcion #${boleto.idFuncion}`, width / 2, 158)
+
+    const qrCanvas = canvasRefs.current[String(boleto.id)]
+    if (qrCanvas) {
+      ctx.drawImage(qrCanvas, (width - qrSize) / 2, 190, qrSize, qrSize)
+    }
+
+    ctx.fillStyle = "#374151"
+    ctx.font = "bold 12px sans-serif"
+    ctx.fillText("ID verificable", width / 2, 494)
+    ctx.font = "12px monospace"
+    drawWrappedText(ctx, String(boleto.id), width / 2, 514, width - 76, 15, 2)
+
+    const url = output.toDataURL("image/png")
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `boleto-${compraId}-${index + 1}.png`
+    link.click()
+  }
+
+  function handleDownloadAll() {
+    boletos.forEach((boleto, index) => {
+      const qrCanvas = canvasRefs.current[String(boleto.id)]
+      if (!qrCanvas) return
+      downloadTicketImage(boleto, index)
+    })
+  }
+
+  return (
+    <div className="flex w-full flex-col items-center gap-4 text-center">
+      <Button variant="outline" size="sm" onClick={handleDownloadAll}>
+        <Download className="h-4 w-4" />
+        {boletos.length === 1 ? "Descargar boleto" : "Descargar boletos"}
+      </Button>
+      <div className="grid w-full gap-5">
+        {boletos.map((boleto) => (
+          <div key={boleto.id} className="flex flex-col items-center gap-2">
+            <p className="text-xs text-muted-foreground">Boleto #{boleto.id}</p>
+            <div className="rounded-xl border border-border bg-white p-2">
+              <QRCodeCanvas
+                ref={setCanvasRef(boleto.id)}
+                value={boleto.codigoQR}
+                size={260}
+                level="M"
+                marginSize={2}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 interface ConfirmationState {
   compra: ApiRealizarCompraResponse
@@ -33,11 +161,6 @@ export default function ConfirmationPage() {
       </div>
     )
   }
-
-  const codigoVerificacion = compra.boletos
-    .map((b) => b.codigoQR)
-    .join("")
-    .slice(0, 8)
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background px-4 py-8">
@@ -125,25 +248,12 @@ export default function ConfirmationPage() {
 
             <Separator />
 
-            {/* QR code from server */}
+            {/* QR codes descargables como imagenes separadas */}
             <div className="flex flex-col items-center py-2">
-              {compra.boletos.map((boleto) => (
-                <div key={boleto.id} className="mb-2 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">
-                    Boleto #{boleto.id} — QR
-                  </p>
-                  <p className="font-mono text-sm tracking-widest text-foreground break-all">
-                    {boleto.codigoQR}
-                  </p>
-                </div>
-              ))}
-              <Separator className="my-2" />
-              <p className="font-mono text-lg font-bold tracking-widest text-foreground">
-                {codigoVerificacion}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Código de verificación
-              </p>
+              <TicketsQRCodeBundle
+                compraId={compra.compraId}
+                boletos={compra.boletos}
+              />
             </div>
           </div>
         </div>
