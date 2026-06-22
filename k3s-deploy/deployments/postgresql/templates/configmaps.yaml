@@ -1,0 +1,13 @@
+{{- range .Values.databases }}
+{{- if .initScript }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .initConfigMap }}
+  namespace: {{ $.Values.namespace }}
+data:
+  init.sql: |
+{{ .initScript | indent 4 }}
+---
+{{- end }}
+{{- end }}
