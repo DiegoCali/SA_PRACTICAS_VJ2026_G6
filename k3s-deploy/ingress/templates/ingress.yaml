@@ -11,6 +11,7 @@ metadata:
     {{- range $key, $value := .Values.global.ingress.annotations }}
     {{ $key }}: {{ $value | quote }}
     {{- end }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ .Values.global.namespace | default "filmstars-prod" }}-strip-api@traefikio
 spec:
   ingressClassName: {{ .Values.global.ingress.className | default "traefik" }}
   {{- if .Values.global.ingress.tls.enabled }}
