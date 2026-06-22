@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram name="Componentes PIM" id="jrmOSrtWpB4RRRmyl9sZ">
-        <mxGraphModel dx="1518" dy="662" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1760" background="#FFFFFF" math="0" shadow="0">
+        <mxGraphModel dx="990" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1760" background="#FFFFFF" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -331,9 +331,6 @@
                 <mxCell id="devops-lane" value="DevOps / Deploy dual" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;verticalAlign=top;align=left;" parent="1" vertex="1">
                     <mxGeometry x="50" y="1470" width="2040" height="240" as="geometry"/>
                 </mxCell>
-                <mxCell id="devops-actions" value="&lt;&lt;Component&gt;&gt;&#xa;GitHub Actions&#xa;test / build / deploy" style="shape=component;align=center;spacingLeft=36;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontSize=13;fontStyle=1;verticalAlign=middle;" parent="1" vertex="1">
-                    <mxGeometry x="160" y="1535" width="250" height="75" as="geometry"/>
-                </mxCell>
                 <mxCell id="devops-dockerhub" value="&lt;&lt;Registry&gt;&gt;&#xa;Docker Hub&#xa;develop: SHA" style="shape=component;align=center;spacingLeft=36;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontSize=13;fontStyle=1;verticalAlign=middle;" parent="1" vertex="1">
                     <mxGeometry x="500" y="1505" width="230" height="75" as="geometry"/>
                 </mxCell>
@@ -352,13 +349,7 @@
                 <mxCell id="devops-config" value="&lt;&lt;Config&gt;&gt;&#xa;ConfigMaps + Secrets&#xa;harbor-credentials" style="shape=component;align=center;spacingLeft=36;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontSize=13;fontStyle=1;verticalAlign=middle;" parent="1" vertex="1">
                     <mxGeometry x="1560" y="1610" width="280" height="75" as="geometry"/>
                 </mxCell>
-                <mxCell id="devops-e1" value="develop" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" parent="1" source="devops-actions" target="devops-dockerhub" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
                 <mxCell id="devops-e2" value="pull-only" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" parent="1" source="devops-dockerhub" target="devops-runner" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="devops-e3" value="release-*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" parent="1" source="devops-actions" target="devops-harbor" edge="1">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
                 <mxCell id="devops-e4" value="imagenes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" parent="1" source="devops-harbor" target="devops-helm" edge="1">
