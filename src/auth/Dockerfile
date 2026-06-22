@@ -2,12 +2,14 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY src/auth/package*.json ./
-RUN npm ci
+RUN corepack enable && corepack prepare pnpm@10.12.4 --activate
+
+COPY src/auth/package.json src/auth/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY src/auth/ .
 
-RUN npm run build
+RUN pnpm build
 
 FROM node:20-alpine
 
@@ -15,8 +17,10 @@ RUN apk add --no-cache wget
 
 WORKDIR /app
 
-COPY src/auth/package*.json ./
-RUN npm ci --omit=dev
+RUN corepack enable && corepack prepare pnpm@10.12.4 --activate
+
+COPY src/auth/package.json src/auth/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/dist ./dist
 COPY src/protobufs/auth-service.proto /app/dist/proto/auth-service.proto

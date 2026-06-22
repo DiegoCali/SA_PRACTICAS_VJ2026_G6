@@ -2,12 +2,14 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY src/ubicacion-funciones-service/package*.json ./
-RUN npm ci
+RUN corepack enable && corepack prepare pnpm@10.12.4 --activate
+
+COPY src/ubicacion-funciones-service/package.json src/ubicacion-funciones-service/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY src/ubicacion-funciones-service/ .
 
-RUN npm run build
+RUN pnpm build
 
 FROM node:20-alpine
 
@@ -15,8 +17,10 @@ RUN apk add --no-cache wget
 
 WORKDIR /app
 
-COPY src/ubicacion-funciones-service/package*.json ./
-RUN npm ci --omit=dev
+RUN corepack enable && corepack prepare pnpm@10.12.4 --activate
+
+COPY src/ubicacion-funciones-service/package.json src/ubicacion-funciones-service/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/dist ./dist
 COPY src/protobufs/ubicacion-funciones-service.proto ./dist/proto/ubicacion-funciones-service.proto
