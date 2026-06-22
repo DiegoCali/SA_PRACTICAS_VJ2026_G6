@@ -7,7 +7,7 @@ global:
   image:
     tag: ""
 
-replicaCount: 2
+replicaCount: 1
 
 image:
   name: seleccion-asientos-service

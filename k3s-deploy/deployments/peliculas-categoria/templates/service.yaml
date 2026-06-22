@@ -9,12 +9,12 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-    - port: 3002
-      targetPort: 3002
+    - port: 3005
+      targetPort: 3005
       name: http
       protocol: TCP
-    - port: 50053
-      targetPort: 50053
+    - port: 50055
+      targetPort: 50055
       name: grpc
       protocol: TCP
   selector:
