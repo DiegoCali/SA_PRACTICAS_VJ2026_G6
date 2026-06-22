@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net">
-  <diagram name="Página-1" id="u7Z5qXXyAPoMQoZyIck9">
-    <mxGraphModel dx="3088" dy="1425" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+  <diagram name="Página-1" id="pHXRTV_tMrLFxY6MZAps">
+    <mxGraphModel dx="2490" dy="1425" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -32,25 +32,25 @@
         <mxCell id="10" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="90" y="792" as="sourcePoint" />
-            <mxPoint x="90" y="2347" as="targetPoint" />
+            <mxPoint x="90" y="2684" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="11" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="310" y="742" as="sourcePoint" />
-            <mxPoint x="310" y="2335" as="targetPoint" />
+            <mxPoint x="310" y="2687" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="12" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="540" y="742" as="sourcePoint" />
-            <mxPoint x="540" y="2342" as="targetPoint" />
+            <mxPoint x="540" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="13" edge="1" parent="1" source="50" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="780" y="742" as="sourcePoint" />
-            <mxPoint x="780" y="2334" as="targetPoint" />
+            <mxPoint x="780" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="14" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
@@ -62,13 +62,13 @@
         <mxCell id="15" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1340" y="742" as="sourcePoint" />
-            <mxPoint x="1340" y="2338" as="targetPoint" />
+            <mxPoint x="1340" y="2676" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="16" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1590" y="742" as="sourcePoint" />
-            <mxPoint x="1590" y="2337" as="targetPoint" />
+            <mxPoint x="1590" y="2690" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" value="" vertex="1">
@@ -197,7 +197,7 @@
         <mxCell id="39" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;dashed=1;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1050" y="742" as="sourcePoint" />
-            <mxPoint x="1050" y="2333" as="targetPoint" />
+            <mxPoint x="1054" y="2682" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="40" parent="1" style="html=1;whiteSpace=wrap;" value="CDU05-Ver boletos Comprados" vertex="1">
@@ -262,6 +262,48 @@
         <mxCell id="53" edge="1" parent="1" source="51" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" target="50" value="BoletosEncontrados">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="974" y="2181" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="54" parent="1" style="html=1;whiteSpace=wrap;" value="CDU06- Descarga boletos" vertex="1">
+          <mxGeometry height="25" width="1499" x="89" y="2334" as="geometry" />
+        </mxCell>
+        <mxCell id="55" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="204" width="10" x="308" y="2393" as="geometry" />
+        </mxCell>
+        <mxCell id="56" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" target="55" value="Descargar">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="2398" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="57" edge="1" parent="1" source="55" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" value="Boletos descargados">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="89" y="2592" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="58" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="145" width="10" x="535" y="2414" as="geometry" />
+        </mxCell>
+        <mxCell id="59" edge="1" parent="1" source="55" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" target="58" value="DescargarBoletos()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="2419" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="60" edge="1" parent="1" source="58" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" target="55" value="Retorna BoletosDescargados(boleto)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="2489" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="61" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="112" width="10" x="775" y="2426" as="geometry" />
+        </mxCell>
+        <mxCell id="62" edge="1" parent="1" source="58" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" target="61" value="DescargarBoletos()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="2431" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="63" edge="1" parent="1" source="61" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=-5;" target="58" value="Retorna BoletosDescarga(boleto)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="2501" as="targetPoint" />
           </mxGeometry>
         </mxCell>
       </root>

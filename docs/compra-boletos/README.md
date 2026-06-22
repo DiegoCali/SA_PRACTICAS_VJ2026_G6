@@ -192,3 +192,39 @@ Permite al usuario visualizar todos los boletos que ha comprado previamente, org
 - El usuario visualiza correctamente la información de sus boletos.
 - No se realizan modificaciones en la Base de Datos.
 - El usuario puede verificar el estado de sus boletos y el código QR para validación en el evento.
+
+### CU-006: Descarga de Boletos Comprados
+
+**Código:** CU-006  
+**Actor Principal:** Usuario  
+**Actores Secundarios:** Servicio de Generación de PNG  
+
+**Descripción:**  
+Permite al usuario descargar sus boletos comprados en formato PNG, ya sea inmediatamente después de la compra o desde el listado de boletos en su perfil.
+
+**Precondiciones:**  
+- El usuario debe tener boletos comprados y disponibles.
+- El usuario debe estar autenticado en el sistema.
+- Los boletos deben estar en estado "COMPLETADA" (pago aprobado).
+
+**Flujo Principal (Básico):**  
+
+1. El Usuario accede a sus boletos (desde el resultado de compra o desde su perfil).
+2. El Usuario selecciona la opción de descarga.
+3. El Sistema envía los boletos seleccionados al Servicio de Generación de PNG.
+4. El Servicio de Generación de PNG crea un archivo PNG con:
+   - Información de la compra (número, fecha, total)
+   - Datos del cliente
+   - Código QR de cada boleto
+   - Detalle de asiento, sala y función
+   - Estado de uso del boleto
+5. El Sistema retorna el archivo PNG al Usuario.
+6. El Usuario descarga el archivo a su dispositivo.
+
+**Flujos Alternativos (Excepciones):**  
+
+- **4a. Error al generar el PNG:**
+  1. El Servicio de Generación de PNG captura la excepción.
+  2. El Sistema muestra un mensaje de error: "No se pudo generar el PNG. Intenta nuevamente más tarde."
+
+
