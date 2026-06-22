@@ -40,7 +40,7 @@ spec:
               protocol: TCP
           env:
             - name: API_GATEWAY_UPSTREAM
-              value: {{ dig "global" "services" "client" "apiGatewayUpstream" "http://api-gateway:3000/" .Values | quote }}
+              value: {{ .Values.global.services.client.apiGatewayUpstream | default "http://api-gateway:3000/" | quote }}
           readinessProbe:
             httpGet:
               path: /
