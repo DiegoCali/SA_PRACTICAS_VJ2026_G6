@@ -70,13 +70,23 @@ Debe incorporar GitHub Actions, Docker Hub, API Gateway, servicios backend, Rabb
 
 ### Vista Física
 
-La vista física representa la distribución de los elementos físicos y de despliegue del sistema.
-Debe mostrar las VMs de presentación, negocio y datos, junto con la descarga de imágenes desde Docker Hub mediante `docker compose pull`.
+La vista física representa la distribución de los entornos de despliegue actuales con arquitectura dual.
+Muestra dos EC2 en AWS (K3s master con namespace `filmstars-prod` y Harbor Registry con HTTPS), el entorno de staging `diego-desktop` con docker-compose, y el pipeline CI/CD de GitHub Actions orquestando los despliegues hacia Docker Hub (develop) y Harbor (release-*).
 
 - Archivo editable: [VistaFisica.drawio](./VistaFisica.drawio)
 - Archivo exportado: [VistaFisica.svg](./VistaFisica.svg)
 
 ![Vista Física](./VistaFisica.svg)
+
+### Diagrama de Bloques Kubernetes
+
+El diagrama de bloques Kubernetes resume la arquitectura de alto nivel del despliegue `release-*` en K3s.
+Muestra el flujo CI/CD desde GitHub Actions hacia Docker Hub (develop) y Harbor (release-*), el Ingress HTTPS por Traefik con cert-manager + nip.io, los Deployments, StatefulSets, ConfigMaps, Secrets y el uso de Harbor como registry privado con imagePullSecret.
+
+- Archivo editable: [diagrama_bloques_kubernetes.drawio](./diagrama_bloques_kubernetes.drawio)
+- Archivo exportado: [diagrama_bloques_kubernetes.svg](./diagrama_bloques_kubernetes.svg)
+
+![Diagrama de Bloques Kubernetes](./diagrama_bloques_kubernetes.svg)
 
 ### Vista 4+1
 
