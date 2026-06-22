@@ -96,7 +96,7 @@ flowchart TD
 | `DOCKER_PASSWORD` | Token Docker Hub | hub.docker.com > Account Settings > Security | Generate Access Token (Read/Write) | `build` (develop), `deploy-local` |
 | `HARBOR_USERNAME` | Usuario Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*), `deploy-k3s` |
 | `HARBOR_PASSWORD` | Password Harbor | Admin de Harbor | Creado por admin Harbor | `build` (release-*), `deploy-k3s` |
-| `HARBOR_SERVER` | URL Harbor (ej: `https://harbor.example.com`) | Admin de Harbor | URL base del registry Harbor | `build` (release-*), `deploy-k3s` |
+| `HARBOR_SERVER` | Host Harbor (ej: `harbor.example.com`) | Admin de Harbor | Host base del registry Harbor, sin credenciales | `build` (release-*), `deploy-k3s` |
 | `KUBE_CONFIG` | Kubeconfig del cluster K3s | `cat ~/.kube/config` en la EC2 master | Generado al instalar K3s en la EC2 | `deploy-k3s` |
 
 ### Secrets de Aplicacion (generados por ti)
@@ -106,12 +106,28 @@ Estos valores los defines tu y se inyectan en PostgreSQL, RabbitMQ y los servici
 | Secret | Descripcion | Ejemplo | Jobs que lo usan |
 |--------|-------------|---------|------------------|
 | `DB_USER` | Usuario para todas las bases de datos PostgreSQL | `filmstars` | `deploy-k3s` |
-| `DB_PASSWORD` | Password para las bases de datos PostgreSQL | `MiPasswordSeguro123!` | `deploy-k3s` |
+| `DB_PASSWORD` | Password para las bases de datos PostgreSQL | `<DB_PASSWORD_SEGURA>` | `deploy-k3s` |
 | `RABBITMQ_USER` | Usuario para RabbitMQ | `filmstars` | `deploy-k3s` |
-| `RABBITMQ_PASSWORD` | Password para RabbitMQ | `OtroPasswordSeguro456!` | `deploy-k3s` |
-| `JWT_SECRET` | Secreto para firmar tokens JWT | Cadena aleatoria larga | `deploy-k3s` |
+| `RABBITMQ_PASSWORD` | Password para RabbitMQ | `<RABBITMQ_PASSWORD_SEGURA>` | `deploy-k3s` |
+| `JWT_SECRET` | Secreto para firmar tokens JWT | `<JWT_SECRET_LARGO_ALEATORIO>` | `deploy-k3s` |
 
 > **Nota:** Los secrets de aplicacion pueden ser cualquier valor que tu definas. No son credenciales de servicios externos, sino valores que tu generas y se usan al inicializar PostgreSQL y RabbitMQ.
+
+### Harbor como registry privado
+
+Harbor se usa como registry privado para las imagenes del flujo `release-*`. GitHub Actions construye las imagenes, las publica en el proyecto `filmstars` y luego K3s las descarga durante el despliegue con Helm.
+
+Los datos reales de Harbor se guardan en GitHub Secrets:
+
+```text
+HARBOR_SERVER=harbor.example.com
+HARBOR_USERNAME=<HARBOR_USER>
+HARBOR_PASSWORD=<HARBOR_PASSWORD_O_TOKEN>
+```
+
+En Kubernetes, Helm usa estos valores para crear el secret `harbor-credentials` de tipo `.dockerconfigjson`. Ese secret funciona como `imagePullSecret` para que los pods puedan descargar imagenes privadas.
+
+La guia segura de instalacion esta en [guia-harbor.md](./harbor/guia-harbor.md).
 
 ### Configurar Secrets en GitHub
 
