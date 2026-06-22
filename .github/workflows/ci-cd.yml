@@ -22,7 +22,6 @@ jobs:
         id: tag
         run: |
           BRANCH_NAME="${GITHUB_REF_NAME}"
-          SHORT_SHA=$(git rev-parse --short HEAD)
 
           if [[ "$BRANCH_NAME" == release-* ]]; then
             VERSION="${BRANCH_NAME#release-}"
@@ -31,10 +30,10 @@ jobs:
             echo "registry=harbor" >> $GITHUB_OUTPUT
             echo "Release version: ${VERSION}"
           else
-            echo "tag=develop-${SHORT_SHA}" >> $GITHUB_OUTPUT
+            echo "tag=${GITHUB_SHA}" >> $GITHUB_OUTPUT
             echo "is_release=false" >> $GITHUB_OUTPUT
             echo "registry=dockerhub" >> $GITHUB_OUTPUT
-            echo "Develop tag: develop-${SHORT_SHA}"
+            echo "Develop tag: ${GITHUB_SHA}"
           fi
 
   test:

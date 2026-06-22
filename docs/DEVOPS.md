@@ -138,7 +138,7 @@ sudo cat /etc/rancher/k3s/k3s.yaml
 
 | Rama | Tag generado | Ejemplo | Registry |
 |------|-------------|---------|----------|
-| `develop` | `develop-<short-sha>` | `develop-a1b2c3d` | Docker Hub: `<user>/filmstars-api-gateway:develop-a1b2c3d` |
+| `develop` | `<full-sha>` | `a1b2c3d4e5f6...` | Docker Hub: `<user>/filmstars-api-gateway:<sha>` |
 | `release-V1.0.0` | `V1.0.0` | `V1.0.0` | Harbor: `<server>/filmstars/api-gateway:V1.0.0` |
 
 **PROHIBIDO:** tag `latest`
@@ -146,7 +146,7 @@ sudo cat /etc/rancher/k3s/k3s.yaml
 ### Reglas
 - El tag semantico `vX.Y.Z` SOLO se genera cuando la rama es `release-*`
 - El tag se extrae automaticamente del nombre de la rama: `release-V1.0.0` → `V1.0.0`
-- Para develop, se usa el prefijo `develop-` + short SHA del commit
+- Para develop, se usa directamente el SHA completo del commit (`github.sha`)
 
 ## Flujo del Pipeline
 
@@ -159,7 +159,7 @@ sudo cat /etc/rancher/k3s/k3s.yaml
 | Otras / PRs | Si | No | No | Solo validacion | N/A |
 
 ### En push a `develop`:
-1. Se extrae tag: `develop-<short-sha>`
+1. Se extrae tag: SHA completo del commit (`github.sha`)
 2. Se ejecutan tests de todos los servicios
 3. Se buildean imagenes y se suben a Docker Hub
 4. Se despliega en **diego-desktop** (self-hosted runner) con `docker-compose.prod.yml`
@@ -252,10 +252,81 @@ El Ingress usa Traefik (incluido por defecto en K3s) con:
   - `/` → client (frontend)
   - `/api` → api-gateway
 
-**Requisito previo:** cert-manager debe estar instalado en el cluster K3s:
+### Instalar cert-manager en K3s
+
+**Paso 1: Instalar cert-manager**
+
 ```bash
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.14.0/cert-manager.yaml
 ```
+
+**Paso 2: Verificar instalacion**
+
+```bash
+kubectl get pods -n cert-manager
+```
+
+Debes ver 3 pods corriendo:
+```
+cert-manager-xxx          1/1  Running
+cert-manager-cainjector-xxx  1/1  Running
+cert-manager-webhook-xxx    1/1  Running
+```
+
+Espera a que todos esten `Running` antes de continuar (puede tardar 1-2 minutos).
+
+**Paso 3: Crear ClusterIssuer para Let's Encrypt**
+
+Edita el email en `k3s-deploy/cert-manager/cluster-issuer.yaml` con tu email real, luego:
+
+```bash
+kubectl apply -f k3s-deploy/cert-manager/cluster-issuer.yaml
+```
+
+**Paso 4: Verificar ClusterIssuer**
+
+```bash
+kubectl get clusterissuer letsencrypt-prod
+```
+
+Debe mostrar `READY: True`.
+
+**Paso 5: Verificar que Traefik esta corriendo**
+
+```bash
+kubectl get pods -n kube-system | grep traefik
+```
+
+### Contenido del ClusterIssuer
+
+Archivo: `k3s-deploy/cert-manager/cluster-issuer.yaml`
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: diegocali123@gmail.com
+    privateKeySecretRef:
+      name: letsencrypt-prod-account-key
+    solvers:
+      - http01:
+          ingress:
+            class: traefik
+```
+
+> **IMPORTANTE:** El email configurado es `diegocali123@gmail.com`. Let's Encrypt lo usa para notificaciones de expiracion.
+
+### Obtener la IP publica para nip.io
+
+```bash
+kubectl get svc -n kube-system traefik -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+```
+
+La IP se usa en el Ingress como: `52.0.180.142.nip.io`
 
 ## Health Checks
 

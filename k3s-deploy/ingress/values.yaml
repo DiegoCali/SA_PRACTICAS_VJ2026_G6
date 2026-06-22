@@ -1,7 +1,7 @@
 global:
   namespace: filmstars-prod
   ingress:
-    host: "192.168.1.100.nip.io"
+    host: "52.0.180.142.nip.io"
     className: traefik
     annotations:
       kubernetes.io/ingress.class: traefik
