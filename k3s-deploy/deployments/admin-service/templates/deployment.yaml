@@ -23,6 +23,11 @@ spec:
         app.kubernetes.io/name: admin-service
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "2"
+          - name: single-request-reopen
       imagePullSecrets:
         - name: {{ .Values.global.harbor.imagePullSecretName | default "harbor-credentials" }}
       containers:
