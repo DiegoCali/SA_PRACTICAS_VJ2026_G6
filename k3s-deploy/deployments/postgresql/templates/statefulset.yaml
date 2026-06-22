@@ -38,6 +38,8 @@ spec:
                   key: DB_PASSWORD
             - name: POSTGRES_DB
               value: {{ .database }}
+            - name: PGPORT
+              value: "{{ .port }}"
           resources:
             requests:
               cpu: {{ $.Values.resources.requests.cpu }}
