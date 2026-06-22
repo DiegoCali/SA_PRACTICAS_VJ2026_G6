@@ -53,8 +53,8 @@ global:
 
     ubicacion-funciones:
       image: filmstars/ubicacion-funciones
-      httpPort: 3003
-      grpcPort: 50053
+      httpPort: 3001
+      grpcPort: 50051
       replicas: 2
       resources:
         requests:
@@ -66,8 +66,8 @@ global:
 
     peliculas-categoria:
       image: filmstars/peliculas-categoria
-      httpPort: 3005
-      grpcPort: 50055
+      httpPort: 3002
+      grpcPort: 50053
       replicas: 2
       resources:
         requests:
@@ -79,7 +79,7 @@ global:
 
     compra-boletos:
       image: filmstars/compra-boletos
-      httpPort: 3003
+      httpPort: 3004
       grpcPort: 50054
       replicas: 2
       resources:
@@ -92,8 +92,8 @@ global:
 
     seleccion-asientos:
       image: filmstars/seleccion-asientos
-      httpPort: 3006
-      grpcPort: 50056
+      httpPort: 3001
+      grpcPort: 50051
       replicas: 2
       resources:
         requests:

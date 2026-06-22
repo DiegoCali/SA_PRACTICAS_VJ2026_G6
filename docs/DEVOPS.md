@@ -377,10 +377,10 @@ Todos los servicios tienen dos endpoints HTTP:
 | Endpoint | Tipo | Descripcion |
 |----------|------|-------------|
 | `GET /health` | Liveness | Verifica que el proceso esta vivo (memory check) |
-| `GET /ready` | Readiness | Verifica conectividad a dependencias (DB) |
+| `GET /health/ready` | Readiness | Verifica conectividad a dependencias (DB) |
 
 En Kubernetes:
-- `readinessProbe` → `GET /ready` (period: 5s, initialDelay: 10s)
+- `readinessProbe` → `GET /health/ready` (period: 5s, initialDelay: 10s)
 - `livenessProbe` → `GET /health` (period: 10s, initialDelay: 15s)
 
 ### Servicios con HTTP + gRPC (dual transport)

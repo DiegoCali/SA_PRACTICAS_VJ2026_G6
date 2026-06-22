@@ -43,7 +43,7 @@ spec:
               protocol: TCP
           readinessProbe:
             httpGet:
-              path: /ready
+              path: /health/ready
               port: 3004
             initialDelaySeconds: 30
             periodSeconds: 10
