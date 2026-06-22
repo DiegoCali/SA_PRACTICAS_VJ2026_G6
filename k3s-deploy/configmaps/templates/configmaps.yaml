@@ -20,7 +20,7 @@ data:
   COMPRA_BOLETOS_SERVICE_HOST: "compra-boletos.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
   COMPRA_BOLETOS_SERVICE_GRPC_PORT: {{ (index .Values.global.services "compra-boletos").grpcPort | default 50054 | quote }}
   SELECCION_ASIENTOS_HOST: "seleccion-asientos.{{ .Values.global.namespace | default "filmstars-prod" }}.svc.cluster.local"
-  SELECCION_ASIENTOS_GRPC_PORT: {{ (index .Values.global.services "seleccion-asientos").grpcPort | default 50055 | quote }}
+  SELECCION_ASIENTOS_GRPC_PORT: {{ (index .Values.global.services "seleccion-asientos").grpcPort | default 50051 | quote }}
 ---
 apiVersion: v1
 kind: ConfigMap

@@ -1,19 +1,16 @@
-namespace: filmstars-prod
-
 databases:
   - name: ubicacion-funciones-db
     port: 5432
     database: ubicacion_funciones_db
     storage: 5Gi
     image: postgres:15-alpine
-    initConfigMap: ubicacion-funciones-initdb
     initScript: |
       CREATE TABLE IF NOT EXISTS ciudad (
         id       SERIAL PRIMARY KEY,
         nombre   VARCHAR(100) NOT NULL,
         activa   BOOLEAN NOT NULL DEFAULT TRUE
       );
-      
+
       CREATE TABLE IF NOT EXISTS cine (
         id         SERIAL PRIMARY KEY,
         nombre     VARCHAR(150) NOT NULL,
@@ -21,7 +18,7 @@ databases:
         ciudad_id  INT NOT NULL REFERENCES ciudad(id),
         activo     BOOLEAN NOT NULL DEFAULT TRUE
       );
-      
+
       CREATE TABLE IF NOT EXISTS sala (
         id                SERIAL PRIMARY KEY,
         nombre            VARCHAR(50) NOT NULL,
@@ -30,7 +27,7 @@ databases:
         asientos_por_fila INT NOT NULL DEFAULT 12,
         cine_id           INT NOT NULL REFERENCES cine(id)
       );
-      
+
       CREATE TABLE IF NOT EXISTS funcion (
         id                    SERIAL PRIMARY KEY,
         sala_id               INT NOT NULL REFERENCES sala(id),
@@ -42,23 +39,19 @@ databases:
         idioma                VARCHAR(10) NOT NULL DEFAULT 'ESP',
         activa                BOOLEAN NOT NULL DEFAULT TRUE
       );
-      
-      ALTER TABLE funcion ADD COLUMN IF NOT EXISTS precio INT NOT NULL DEFAULT 55;
-      ALTER TABLE funcion ADD COLUMN IF NOT EXISTS formato VARCHAR(10) NOT NULL DEFAULT '2D';
-      ALTER TABLE funcion ADD COLUMN IF NOT EXISTS idioma VARCHAR(10) NOT NULL DEFAULT 'ESP';
-      
+
       INSERT INTO ciudad (nombre) VALUES
         ('Ciudad de Guatemala'),
         ('Quetzaltenango'),
         ('Escuintla');
-      
+
       INSERT INTO cine (nombre, direccion, ciudad_id) VALUES
-        ('Cinepolis Oakland Mall',   'Blvd. Los Próceres, Z.10, Guatemala',      1),
+        ('Cinepolis Oakland Mall',   'Blvd. Los Proceres, Z.10, Guatemala',      1),
         ('Cinepolis Miraflores',     'Calzada Roosevelt Z.11, Guatemala',         1),
-        ('Cine Grand Pradera',       'Pradera Concepción, Mixco',                  1),
+        ('Cine Grand Pradera',       'Pradera Concepcion, Mixco',                  1),
         ('Cinepolis Xela',           '4a. Calle 14-35, Z.3, Quetzaltenango',     2),
         ('Multicines Escuintla',     '4a. Av. 4-50, Z.1, Escuintla',             3);
-      
+
       INSERT INTO sala (nombre, capacidad, filas, asientos_por_fila, cine_id) VALUES
         ('Sala 1', 120, 10, 12, 1),
         ('Sala 2', 80,   8, 10, 1),
@@ -68,7 +61,7 @@ databases:
         ('Sala 1', 150, 10, 15, 3),
         ('Sala 1', 110, 10, 11, 4),
         ('Sala 1', 96,   8, 12, 5);
-      
+
       INSERT INTO funcion (sala_id, pelicula_id, horario, asientos_disponibles) VALUES
         (1, 1, '2026-06-19 20:00:00', 95),
         (1, 3, '2026-06-19 23:00:00', 120),
@@ -102,76 +95,12 @@ databases:
         (8, 4, '2026-06-20 20:00:00', 70),
         (8, 1, '2026-06-20 14:00:00', 95),
         (8, 7, '2026-06-20 17:00:00', 95);
-      
-      INSERT INTO funcion (sala_id, pelicula_id, horario, asientos_disponibles, formato, idioma) VALUES
-        (3, 5, '2026-06-20 20:00:00', 200, '2D', 'ESP'),
-        (3, 5, '2026-06-20 23:00:00', 200, '2D', 'SUB'),
-        (6, 5, '2026-06-21 20:00:00', 150, '2D', 'ESP'),
-        (1, 6, '2026-06-20 20:00:00', 120, '2D', 'SUB'),
-        (4, 6, '2026-06-21 23:00:00', 100, '2D', 'SUB'),
-        (7, 6, '2026-06-21 20:00:00', 110, '2D', 'SUB'),
-        (3, 8, '2026-06-20 23:00:00', 200, '3D', 'ESP'),
-        (6, 8, '2026-06-21 23:00:00', 150, '3D', 'ESP'),
-        (7, 8, '2026-06-20 23:00:00', 110, '2D', 'SUB'),
-        (3, 9, '2026-06-21 20:00:00', 200, 'IMAX', 'ESP'),
-        (5, 9, '2026-06-20 20:00:00', 90, '2D', 'ESP'),
-        (8, 9, '2026-06-21 20:00:00', 96, '2D', 'SUB'),
-        (3, 10, '2026-06-20 02:30:00', 200, '3D', 'ESP'),
-        (6, 10, '2026-06-20 20:00:00', 150, '3D', 'ESP'),
-        (4, 10, '2026-06-21 20:00:00', 100, '2D', 'SUB'),
-        (2, 11, '2026-06-20 20:00:00', 80, '2D', 'ESP'),
-        (5, 11, '2026-06-21 23:00:00', 90, '2D', 'ESP'),
-        (8, 11, '2026-06-20 23:00:00', 96, '2D', 'SUB'),
-        (1, 12, '2026-06-20 23:00:00', 120, '3D', 'ESP'),
-        (6, 12, '2026-06-21 02:30:00', 150, '3D', 'ESP'),
-        (7, 12, '2026-06-21 23:00:00', 110, '2D', 'ESP'),
-        (2, 13, '2026-06-20 20:00:00', 80, '2D', 'ESP'),
-        (6, 13, '2026-06-20 23:00:00', 150, '2D', 'ESP'),
-        (8, 13, '2026-06-21 20:00:00', 96, '2D', 'ESP'),
-        (3, 14, '2026-06-21 02:30:00', 200, 'IMAX', 'ESP'),
-        (6, 14, '2026-06-21 20:00:00', 150, 'IMAX', 'SUB'),
-        (3, 15, '2026-06-20 20:00:00', 200, '3D', 'ESP'),
-        (3, 15, '2026-06-21 20:00:00', 200, '3D', 'SUB'),
-        (7, 15, '2026-06-20 20:00:00', 110, '2D', 'ESP'),
-        (1, 16, '2026-06-20 20:00:00', 120, '3D', 'ESP'),
-        (4, 16, '2026-06-21 20:00:00', 100, '2D', 'ESP'),
-        (2, 17, '2026-06-21 20:00:00', 80, '3D', 'ESP'),
-        (8, 17, '2026-06-20 20:00:00', 96, '2D', 'ESP'),
-        (6, 18, '2026-06-20 02:30:00', 150, '3D', 'ESP'),
-        (5, 18, '2026-06-21 20:00:00', 90, '2D', 'SUB'),
-        (3, 19, '2026-06-21 23:00:00', 200, 'IMAX', 'SUB'),
-        (7, 19, '2026-06-21 23:00:00', 110, '2D', 'ESP'),
-        (1, 20, '2026-06-21 02:30:00', 120, '2D', 'SUB'),
-        (4, 20, '2026-06-20 23:00:00', 100, '2D', 'SUB'),
-        (8, 20, '2026-06-21 23:00:00', 96, '2D', 'ESP'),
-        (2, 21, '2026-06-20 23:00:00', 80, '2D', 'SUB'),
-        (5, 21, '2026-06-21 02:30:00', 90, '2D', 'ESP'),
-        (6, 22, '2026-06-20 23:00:00', 150, '2D', 'ESP'),
-        (7, 22, '2026-06-20 02:30:00', 110, '2D', 'SUB'),
-        (8, 22, '2026-06-21 02:30:00', 96, '2D', 'ESP'),
-        (1, 23, '2026-06-20 20:00:00', 120, '2D', 'ESP'),
-        (4, 23, '2026-06-21 20:00:00', 100, '2D', 'ESP'),
-        (1, 24, '2026-06-21 23:00:00', 120, 'IMAX', 'SUB'),
-        (7, 24, '2026-06-20 23:00:00', 110, '2D', 'SUB'),
-        (4, 25, '2026-06-20 02:30:00', 100, '2D', 'SUB'),
-        (8, 25, '2026-06-21 23:00:00', 96, '2D', 'SUB'),
-        (1, 26, '2026-06-21 20:00:00', 120, 'IMAX', 'SUB'),
-        (7, 26, '2026-06-21 02:30:00', 110, '2D', 'SUB'),
-        (2, 27, '2026-06-21 02:30:00', 80, '2D', 'SUB'),
-        (4, 27, '2026-06-21 02:30:00', 100, '2D', 'SUB'),
-        (5, 28, '2026-06-20 02:30:00', 90, 'IMAX', 'SUB'),
-        (8, 28, '2026-06-20 02:30:00', 96, '2D', 'ESP'),
-        (2, 29, '2026-06-21 23:00:00', 80, '2D', 'SUB'),
-        (7, 29, '2026-06-20 02:30:00', 110, '2D', 'SUB'),
-        (1, 30, '2026-06-20 02:30:00', 120, '2D', 'ESP'),
-        (5, 30, '2026-06-21 23:00:00', 90, '2D', 'ESP');
 
   - name: peliculas-categoria-db
-    port: 5433
+    port: 5432
     database: peliculas_categoria_db
     storage: 5Gi
     image: postgres:15-alpine
-    initConfigMap: peliculas-categoria-initdb
     initScript: |
       CREATE TABLE IF NOT EXISTS pelicula (
         id            SERIAL PRIMARY KEY,
@@ -184,45 +113,44 @@ databases:
         fecha_estreno DATE,
         activa        BOOLEAN NOT NULL DEFAULT TRUE
       );
-      
+
       INSERT INTO pelicula (titulo, sinopsis, categoria, genero, duracion, poster_url, fecha_estreno) VALUES
-        ('Misión Imposible: Sentencia Final', 'Ethan Hunt enfrenta su misión definitiva contra una amenaza global sin precedentes.', 'ESTRENO', 'Acción', 163, 'https://m.media-amazon.com/images/M/MV5BMjQ3MzNlOTEtNGU5ZS00ODI0LTgxNDctMjA4MTUxMjY4NTU0XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-06-01'),
-        ('Dune: Parte Tres', 'Paul Atreides lidera la rebelión final mientras navega entre profecías y poder absoluto.', 'ESTRENO', 'Ciencia Ficción', 155, 'https://m.media-amazon.com/images/M/MV5BNzBiMTQ0YjMtZDRhMC00ZDU4Ltk3MDMtNWQxOGMwMjQzYjc4XkEyXkFqcGc@._V1_.jpg', '2026-06-03'),
-        ('Deadpool & Wolverine', 'Deadpool recluta a un Wolverine reluctante en una aventura que salvará al universo Marvel.', 'ESTRENO', 'Acción', 128, 'https://m.media-amazon.com/images/M/MV5BZTk5ODY0MmQtMzA3Ni00NGY1LThiYzItZThiNjFiNDM4MTM3XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-06-05'),
-        ('Spider-Man: No Way Home', 'Peter Parker pide ayuda al Doctor Strange y abre las puertas del multiverso con consecuencias devastadoras.', 'ESTRENO', 'Acción', 148, 'https://m.media-amazon.com/images/I/81T0GmGsrZL._AC_UF894,1000_QL80_.jpg', '2026-06-10'),
-        ('Alien: Romulus', 'Un grupo de jóvenes colonizadores se enfrenta a la forma de vida más aterradora del universo.', 'ESTRENO', 'Terror', 119, 'https://m.media-amazon.com/images/I/61s6okUC3GL._AC_UF894,1000_QL80_.jpg', '2026-06-12'),
-        ('Conclave', 'Tras la muerte del Papa, cardenales de todo el mundo se reúnen en secreto para elegir al nuevo líder.', 'ESTRENO', 'Drama', 120, 'https://image.tmdb.org/t/p/original/vYEyxF1UT779RiEalpMjUT6kfdf.jpg', '2026-06-14'),
-        ('Furiosa: De la Saga Mad Max', 'El origen de la legendaria Furiosa y su búsqueda de venganza en un mundo apocalíptico.', 'ESTRENO', 'Acción', 148, 'https://m.media-amazon.com/images/I/815gW+g-jxL.jpg', '2026-06-17'),
-        ('El Planeta de los Simios: Nuevo Reino', 'Muchas generaciones después de César, un joven simio emprende un viaje que cambiará el mundo.', 'ESTRENO', 'Ciencia Ficción', 145, 'https://m.media-amazon.com/images/M/MV5BMWM2OGE0NjEtYmI2NS00NjcyLTkwMjktMWE5YzJkYTE2YjI3XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-06-19'),
-        ('Twisters', 'Una cazadora de tornados regresa al campo para enfrentar las tormentas más extremas de la historia.', 'ESTRENO', 'Acción', 123, 'https://m.media-amazon.com/images/M/MV5BNjM4MWEwMTEtNTcwYi00ZDI4LWEwMzUtNDMzODBhZmI5MWE1XkEyXkFqcGc@._V1_.jpg', '2026-06-21'),
-        ('Los Cuatro Fantásticos: Primeros Pasos', 'Marvel presenta a su primera familia superpoderosa en una aventura cósmica sin igual.', 'ESTRENO', 'Acción', 130, 'https://image.tmdb.org/t/p/original/u6iFFGcOXk4d6C5pZes1qRgU8Nt.jpg', '2026-06-23'),
-        ('Capitán América: Brave New World', 'Sam Wilson asume el manto del Capitán América en un mundo lleno de nuevas amenazas políticas.', 'ESTRENO', 'Acción', 118, 'https://m.media-amazon.com/images/M/MV5BNDRjY2E0ZmEtN2QwNi00NTEwLWI3MWItODNkMGYwYWFjNGE0XkEyXkFqcGc@._V1_.jpg', '2026-06-25'),
-        ('Mufasa: El Rey León', 'Descubre el origen del legendario Mufasa y cómo se convirtió en el rey que todos conocemos.', 'ESTRENO', 'Animación', 118, 'https://m.media-amazon.com/images/I/71-ikxrE9VL._AC_UF894,1000_QL80_.jpg', '2026-06-28'),
-        ('Inside Out 2', 'Riley llega a la adolescencia y sus emociones deben hacer espacio para otras nuevas y caóticas.', 'PREVENTA', 'Animación', 100, 'https://m.media-amazon.com/images/M/MV5BYWY3MDE2Y2UtOTE3Zi00MGUzLTg2MTItZjE1ZWVkMGVlODRmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-08-15'),
-        ('Avatar: Fuego y Ceniza', 'Jake Sully y Neytiri exploran un nuevo clan de Na''vi mientras una nueva amenaza acecha Pandora.', 'PREVENTA', 'Ciencia Ficción', 170, 'https://www.albacinema.com.gt/public/uploads/cartelera/1766153510-avatar_web.jpg', '2026-09-01'),
-        ('Avengers: Secret Wars', 'El multiverso colapsa y los héroes de todos los universos deben unirse para salvar la realidad.', 'PREVENTA', 'Acción', 150, 'https://m.media-amazon.com/images/M/MV5BYTQyZTQ5MWQtN2M4NC00YWQwLTg3ZTctM2JiZDE4NDBkZDJkXkEyXkFqcGc@._V1_.jpg', '2026-09-15'),
-        ('Toy Story 5', 'Woody, Buzz y toda la pandilla regresan para una nueva aventura emocionante y llena de nostalgia.', 'PREVENTA', 'Animación', 100, 'https://image.tmdb.org/t/p/original/eK9uMUhzmRoig3YNhv6jHcDSSrG.jpg', '2026-10-01'),
-        ('Frozen 2', 'Elsa y Anna emprenden su aventura más peligrosa hacia tierras desconocidas más allá del reino.', 'PREVENTA', 'Animación', 105, 'https://cdn11.bigcommerce.com/s-ydriczk/images/stencil/1280w/products/89163/93967/Frozen-2-Advance-double-sided-original-movie-poster-buy-now-at-starstills__30985.1580206679.jpg?c=2', '2026-10-15'),
-        ('Jurassic World: Rebirth', 'Cinco años después, tres extraños se embarcan en una misión para recuperar ADN de los tres mayores dinosaurios.', 'PREVENTA', 'Aventura', 130, 'https://cdn.europosters.eu/image/1300/276459.jpg', '2026-10-20'),
-        ('Star Wars: Amanecer de los Jedi', 'Una nueva historia explora los orígenes de la Orden Jedi mucho antes de la saga Skywalker.', 'PREVENTA', 'Ciencia Ficción', 145, 'https://m.media-amazon.com/images/I/71p49yu5DML._AC_UF1000,1000_QL80_.jpg', '2026-11-01'),
-        ('The Batman 2', 'Bruce Wayne enfrenta a un nuevo enemigo que amenaza con destruir Gotham desde sus cimientos.', 'PREVENTA', 'Acción', 155, 'https://posterspy.com/wp-content/uploads/2025/08/batman2croc_deviant.jpg', '2026-11-15'),
-        ('Wicked: Parte Dos', 'Elphaba y Glinda continúan su historia en la segunda parte de la aclamada adaptación musical.', 'PREVENTA', 'Drama', 135, 'https://static.posters.cz/image/1300/286774.jpg', '2026-12-01'),
-        ('Gladiador 2', 'Lucius, sobrino de Maximus, lucha en los coliseos del Imperio Romano para cambiar el destino de Roma.', 'PREVENTA', 'Acción', 148, 'https://m.media-amazon.com/images/M/MV5BMDI0ZDVhZmYtMDEwMS00YTY2LWIzOTItYWIzNDdjZWY3MGEzXkEyXkFqcGc@._V1_.jpg', '2026-12-15'),
-        ('El Rey León (Edición Especial)', 'El clásico inmortal de Disney regresa a la gran pantalla en una edición restaurada digitalmente.', 'REESTRENO', 'Animación', 89, 'https://m.media-amazon.com/images/M/MV5BZTA2NmUyMTgtMDhkNi00MzI2LWFhYzctMDgxMTI5MDJiMzc1XkEyXkFqcGc@._V1_.jpg', '2025-12-20'),
-        ('Interstellar (Remasterizada 4K)', 'El viaje espacial más emocionante del cine moderno, ahora en calidad 4K Dolby Vision.', 'REESTRENO', 'Ciencia Ficción', 169, 'https://m.media-amazon.com/images/I/71JC2qvPx5L._AC_UF894,1000_QL80_.jpg', '2026-01-15'),
-        ('Matrix (Edición 25 Aniversario)', 'La película que redefinió el género cyberpunk celebra 25 años con una edición especial en cines.', 'REESTRENO', 'Ciencia Ficción', 136, 'https://sm.ign.com/ign_es/screenshot/default/fe0hiusviaml5nj_mtu1.jpg', '2026-02-01'),
-        ('El Caballero de la Noche (4K)', 'La obra maestra de Christopher Nolan regresa con calidad 4K y sonido Dolby Atmos remasterizado.', 'REESTRENO', 'Acción', 152, 'https://m.media-amazon.com/images/M/MV5BN2U3NmZjMTYtY2JhOS00NzU4LWJkMDAtZjFmZjAyN2ZlMTMxXkEyXkFqcGc@._V1_.jpg', '2026-02-15'),
-        ('La Lista de Schindler (Restaurada)', 'El drama histórico más impactante de Spielberg, restaurado fotograma a fotograma para nuevas generaciones.', 'REESTRENO', 'Drama', 195, 'https://m.media-amazon.com/images/M/MV5BZTkzMjIwOWUtYmRkZS00ZDdjLThiOTQtNjk4ZmM5NTY1YWI1XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-03-01'),
-        ('Titanic (Edición 30 Aniversario)', 'La historia de amor más épica del cine celebra tres décadas con una proyección especial en IMAX.', 'REESTRENO', 'Drama', 194, 'https://i5.walmartimages.com/seo/Titanic-Movie-Poster-Print-Entertainment-Decor-Art-Poster-24x36-Unframed-Age-Adults-Rectangle-Best-Posters_0de43bad-4384-4511-b0ba-d707106ed276.1e21716b2679f5b00443dde65a510390.jpeg', '2026-03-15'),
-        ('2001: Odisea en el Espacio (4K)', 'La visión profética de Stanley Kubrick sobre el futuro de la humanidad, ahora en resolución perfecta.', 'REESTRENO', 'Ciencia Ficción', 139, 'https://m.media-amazon.com/images/I/61VMT6lqBDL._AC_UF894,1000_QL80_.jpg', '2026-04-01'),
-        ('El Padrino (Edición Aniversario)', '50 años del clásico inmortal de Coppola, restaurado y proyectado en cines seleccionados de todo el mundo.', 'REESTRENO', 'Drama', 175, 'https://image.tmdb.org/t/p/original/ApiEfzSkrqS4m1L5a2GwWXzIiAs.jpg', '2026-04-15');
+        ('Mision Imposible: Sentencia Final', 'Ethan Hunt enfrenta su mision definitiva contra una amenaza global sin precedentes.', 'ESTRENO', 'Accion', 163, 'https://m.media-amazon.com/images/M/MV5BMjQ3MzNlOTEtNGU5ZS00ODI0LTgxNDctMjA4MTUxMjY4NTU0XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-06-01'),
+        ('Dune: Parte Tres', 'Paul Atreides lidera la rebelion final mientras navega entre profecias y poder absoluto.', 'ESTRENO', 'Ciencia Ficcion', 155, 'https://m.media-amazon.com/images/M/MV5BNzBiMTQ0YjMtZDRhMC00ZDU4Ltk3MDMtNWQxOGMwMjQzYjc4XkEyXkFqcGc@._V1_.jpg', '2026-06-03'),
+        ('Deadpool & Wolverine', 'Deadpool recluta a un Wolverine reluctante en una aventura que salvara al universo Marvel.', 'ESTRENO', 'Accion', 128, 'https://m.media-amazon.com/images/M/MV5BZTk5ODY0MmQtMzA3Ni00NGY1LThiYzItZThiNjFiNDM4MTM3XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-06-05'),
+        ('Spider-Man: No Way Home', 'Peter Parker pide ayuda al Doctor Strange y abre las puertas del multiverso con consecuencias devastadoras.', 'ESTRENO', 'Accion', 148, 'https://m.media-amazon.com/images/I/81T0GmGsrZL._AC_UF894,1000_QL80_.jpg', '2026-06-10'),
+        ('Alien: Romulus', 'Un grupo de jovenes colonizadores se enfrenta a la forma de vida mas aterradora del universo.', 'ESTRENO', 'Terror', 119, 'https://m.media-amazon.com/images/I/61s6okUC3GL._AC_UF894,1000_QL80_.jpg', '2026-06-12'),
+        ('Conclave', 'Tras la muerte del Papa, cardenales de todo el mundo se reunen en secreto para elegir al nuevo lider.', 'ESTRENO', 'Drama', 120, 'https://image.tmdb.org/t/p/original/vYEyxF1UT779RiEalpMjUT6kfdf.jpg', '2026-06-14'),
+        ('Furiosa: De la Saga Mad Max', 'El origen de la legendaria Furiosa y su busqueda de venganza en un mundo apocaliptico.', 'ESTRENO', 'Accion', 148, 'https://m.media-amazon.com/images/I/815gW+g-jxL.jpg', '2026-06-17'),
+        ('El Planeta de los Simios: Nuevo Reino', 'Muchas generaciones despues de Cesar, un joven simio emprende un viaje que cambiara el mundo.', 'ESTRENO', 'Ciencia Ficcion', 145, 'https://m.media-amazon.com/images/M/MV5BMWM2OGE0NjEtYmI2NS00NjcyLTkwMjktMWE5YzJkYTE2YjI3XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-06-19'),
+        ('Twisters', 'Una cazadora de tornados regresa al campo para enfrentar las tormentas mas extremas de la historia.', 'ESTRENO', 'Accion', 123, 'https://m.media-amazon.com/images/M/MV5BNjM4MWEwMTEtNTcwYi00ZDI4LWEwMzUtNDMzODBhZmI5MWE1XkEyXkFqcGc@._V1_.jpg', '2026-06-21'),
+        ('Los Cuatro Fantasticos: Primeros Pasos', 'Marvel presenta a su primera familia superpoderosa en una aventura cosmica sin igual.', 'ESTRENO', 'Accion', 130, 'https://image.tmdb.org/t/p/original/u6iFFGcOXk4d6C5pZes1qRgU8Nt.jpg', '2026-06-23'),
+        ('Capitan America: Brave New World', 'Sam Wilson asume el manto del Capitan America en un mundo lleno de nuevas amenazas politicas.', 'ESTRENO', 'Accion', 118, 'https://m.media-amazon.com/images/M/MV5BNDRjY2E0ZmEtN2QwNi00NTEwLWI3MWItODNkMGYwYWFjNGE0XkEyXkFqcGc@._V1_.jpg', '2026-06-25'),
+        ('Mufasa: El Rey Leon', 'Descubre el origen del legendario Mufasa y como se convirtio en el rey que todos conocemos.', 'ESTRENO', 'Animacion', 118, 'https://m.media-amazon.com/images/I/71-ikxrE9VL._AC_UF894,1000_QL80_.jpg', '2026-06-28'),
+        ('Inside Out 2', 'Riley llega a la adolescencia y sus emociones deben hacer espacio para otras nuevas y caoticas.', 'PREVENTA', 'Animacion', 100, 'https://m.media-amazon.com/images/M/MV5BYWY3MDE2Y2UtOTE3Zi00MGUzLTg2MTItZjE1ZWVkMGVlODRmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-08-15'),
+        ('Avatar: Fuego y Ceniza', 'Jake Sully y Neytiri exploran un nuevo clan de Navi mientras una nueva amenaza acecha Pandora.', 'PREVENTA', 'Ciencia Ficcion', 170, 'https://www.albacinema.com.gt/public/uploads/cartelera/1766153510-avatar_web.jpg', '2026-09-01'),
+        ('Avengers: Secret Wars', 'El multiverso colapsa y los heroes de todos los universos deben unirse para salvar la realidad.', 'PREVENTA', 'Accion', 150, 'https://m.media-amazon.com/images/M/MV5BYTQyZTQ5MWQtN2M4NC00YWQwLTg3ZTctM2JiZDE4NDBkZDJkXkEyXkFqcGc@._V1_.jpg', '2026-09-15'),
+        ('Toy Story 5', 'Woody, Buzz y toda la pandilla regresan para una nueva aventura emocionante y llena de nostalgia.', 'PREVENTA', 'Animacion', 100, 'https://image.tmdb.org/t/p/original/eK9uMUhzmRoig3YNhv6jHcDSSrG.jpg', '2026-10-01'),
+        ('Frozen 2', 'Elsa y Anna emprenden su aventura mas peligrosa hacia tierras desconocidas mas alla del reino.', 'PREVENTA', 'Animacion', 105, 'https://cdn11.bigcommerce.com/s-ydriczk/images/stencil/1280w/products/89163/93967/Frozen-2-Advance-double-sided-original-movie-poster-buy-now-at-starstills__30985.1580206679.jpg?c=2', '2026-10-15'),
+        ('Jurassic World: Rebirth', 'Cinco anos despues, tres extranos se embarcan en una mision para recuperar ADN de los tres mayores dinosaurios.', 'PREVENTA', 'Aventura', 130, 'https://cdn.europosters.eu/image/1300/276459.jpg', '2026-10-20'),
+        ('Star Wars: Amanecer de los Jedi', 'Una nueva historia explora los origenes de la Orden Jedi mucho antes de la saga Skywalker.', 'PREVENTA', 'Ciencia Ficcion', 145, 'https://m.media-amazon.com/images/I/71p49yu5DML._AC_UF1000,1000_QL80_.jpg', '2026-11-01'),
+        ('The Batman 2', 'Bruce Wayne enfrenta a un nuevo enemigo que amenaza con destruir Gotham desde sus cimientos.', 'PREVENTA', 'Accion', 155, 'https://posterspy.com/wp-content/uploads/2025/08/batman2croc_deviant.jpg', '2026-11-15'),
+        ('Wicked: Parte Dos', 'Elphaba y Glinda continuan su historia en la segunda parte de la aclamada adaptacion musical.', 'PREVENTA', 'Drama', 135, 'https://static.posters.cz/image/1300/286774.jpg', '2026-12-01'),
+        ('Gladiador 2', 'Lucius, sobrino de Maximus, lucha en los coliseos del Imperio Romano para cambiar el destino de Roma.', 'PREVENTA', 'Accion', 148, 'https://m.media-amazon.com/images/M/MV5BMDI0ZDVhZmYtMDEwMS00YTY2LWIzOTItYWIzNDdjZWY3MGEzXkEyXkFqcGc@._V1_.jpg', '2026-12-15'),
+        ('El Rey Leon (Edicion Especial)', 'El clasico inmortal de Disney regresa a la gran pantalla en una edicion restaurada digitalmente.', 'REESTRENO', 'Animacion', 89, 'https://m.media-amazon.com/images/M/MV5BZTA2NmUyMTgtMDhkNi00MzI2LWFhYzctMDgxMTI5MDJiMzc1XkEyXkFqcGc@._V1_.jpg', '2025-12-20'),
+        ('Interstellar (Remasterizada 4K)', 'El viaje espacial mas emocionante del cine moderno, ahora en calidad 4K Dolby Vision.', 'REESTRENO', 'Ciencia Ficcion', 169, 'https://m.media-amazon.com/images/I/71JC2qvPx5L._AC_UF894,1000_QL80_.jpg', '2026-01-15'),
+        ('Matrix (Edicion 25 Aniversario)', 'La pelicula que redefinio el genero cyberpunk celebra 25 anos con una edicion especial en cines.', 'REESTRENO', 'Ciencia Ficcion', 136, 'https://sm.ign.com/ign_es/screenshot/default/fe0hiusviaml5nj_mtu1.jpg', '2026-02-01'),
+        ('El Caballero de la Noche (4K)', 'La obra maestra de Christopher Nolan regresa con calidad 4K y sonido Dolby Atmos remasterizado.', 'REESTRENO', 'Accion', 152, 'https://m.media-amazon.com/images/M/MV5BN2U3NmZjMTYtY2JhOS00NzU4LWJkMDAtZjFmZjAyN2ZlMTMxXkEyXkFqcGc@._V1_.jpg', '2026-02-15'),
+        ('La Lista de Schindler (Restaurada)', 'El drama historico mas impactante de Spielberg, restaurado fotograma a fotograma para nuevas generaciones.', 'REESTRENO', 'Drama', 195, 'https://m.media-amazon.com/images/M/MV5BZTkzMjIwOWUtYmRkZS00ZDdjLThiOTQtNjk4ZmM5NTY1YWI1XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-03-01'),
+        ('Titanic (Edicion 30 Aniversario)', 'La historia de amor mas epica del cine celebra tres decadas con una proyeccion especial en IMAX.', 'REESTRENO', 'Drama', 194, 'https://i5.walmartimages.com/seo/Titanic-Movie-Poster-Print-Entertainment-Decor-Art-Poster-24x36-Best-Posters_0de43bad-4384-4511-b0ba-d707106ed276.1e21716b2679f5b00443dde65a510390.jpeg', '2026-03-15'),
+        ('2001: Odisea en el Espacio (4K)', 'La vision profetica de Stanley Kubrick sobre el futuro de la humanidad, ahora en resolucion perfecta.', 'REESTRENO', 'Ciencia Ficcion', 139, 'https://m.media-amazon.com/images/I/61VMT6lqBDL._AC_UF894,1000_QL80_.jpg', '2026-04-01'),
+        ('El Padrino (Edicion Aniversario)', '50 anos del clasico inmortal de Coppola, restaurado y proyectado en cines seleccionados de todo el mundo.', 'REESTRENO', 'Drama', 175, 'https://image.tmdb.org/t/p/original/ApiEfzSkrqS4m1L5a2GwWXzIiAs.jpg', '2026-04-15');
 
   - name: auth-db
-    port: 5434
+    port: 5432
     database: filmstars_auth_db
     storage: 5Gi
     image: postgres:15-alpine
-    initConfigMap: auth-initdb
     initScript: |
       CREATE TABLE IF NOT EXISTS "user" (
         id SERIAL PRIMARY KEY,
@@ -231,16 +159,15 @@ databases:
         contrasena VARCHAR(255) NOT NULL,
         rol VARCHAR(20) NOT NULL DEFAULT 'user'
       );
-      
-      CREATE INDEX idx_user_email ON "user"(email);
-      CREATE INDEX idx_user_rol ON "user"(rol);
+
+      CREATE INDEX IF NOT EXISTS idx_user_email ON "user"(email);
+      CREATE INDEX IF NOT EXISTS idx_user_rol ON "user"(rol);
 
   - name: compra-boletos-db
-    port: 5435
+    port: 5432
     database: compra_boletos_db
     storage: 5Gi
     image: postgres:15-alpine
-    initConfigMap: compra-boletos-initdb
     initScript: |
       CREATE TABLE IF NOT EXISTS compra (
         id SERIAL PRIMARY KEY,
@@ -251,8 +178,8 @@ databases:
         total DECIMAL(10, 2) NOT NULL,
         fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
-      
-      CREATE TABLE IF NOT EXISTS pago (  
+
+      CREATE TABLE IF NOT EXISTS pago (
           id SERIAL PRIMARY KEY,
           idCompra INT NOT NULL,
           estado VARCHAR(10) NOT NULL CHECK (estado IN ('PENDIENTE', 'COMPLETADO', 'FALLIDO')),
@@ -261,7 +188,7 @@ databases:
           fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (idCompra) REFERENCES compra(id) ON DELETE CASCADE
       );
-      
+
       CREATE TABLE IF NOT EXISTS boleto (
           id SERIAL PRIMARY KEY,
           public_id VARCHAR(36) UNIQUE,
@@ -274,34 +201,28 @@ databases:
           fecha_uso TIMESTAMP NULL,
           FOREIGN KEY (idCompra) REFERENCES compra(id) ON DELETE CASCADE
       );
-      
-      ALTER TABLE boleto ADD COLUMN IF NOT EXISTS public_id VARCHAR(36);
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_boleto_public_id ON boleto(public_id);
-      
-      CREATE INDEX idx_compra_nitCliente ON compra(nitCliente);
-      CREATE INDEX idx_compra_estado ON compra(estado);
-      CREATE INDEX idx_pago_estado ON pago(estado);
-      CREATE INDEX idx_pago_idCompra ON pago(idCompra);
-      CREATE INDEX idx_boleto_idCompra ON boleto(idCompra);
-      CREATE INDEX idx_boleto_idFuncion ON boleto(idFuncion);
-      CREATE INDEX idx_boleto_usado ON boleto(usado);
-      
+
+      CREATE INDEX IF NOT EXISTS idx_compra_nitCliente ON compra(nitCliente);
+      CREATE INDEX IF NOT EXISTS idx_compra_estado ON compra(estado);
+      CREATE INDEX IF NOT EXISTS idx_pago_estado ON pago(estado);
+      CREATE INDEX IF NOT EXISTS idx_pago_idCompra ON pago(idCompra);
+      CREATE INDEX IF NOT EXISTS idx_boleto_idCompra ON boleto(idCompra);
+      CREATE INDEX IF NOT EXISTS idx_boleto_idFuncion ON boleto(idFuncion);
+      CREATE INDEX IF NOT EXISTS idx_boleto_usado ON boleto(usado);
+
       CREATE OR REPLACE FUNCTION actualizar_estado_compra()
       RETURNS TRIGGER AS $$
       BEGIN
           IF NEW.estado = 'COMPLETADO' THEN
-              UPDATE compra
-              SET estado = 'COMPLETADA'
-              WHERE id = NEW.idCompra;
+              UPDATE compra SET estado = 'COMPLETADA' WHERE id = NEW.idCompra;
           ELSIF NEW.estado = 'FALLIDO' THEN
-              UPDATE compra
-              SET estado = 'CANCELADA'
-              WHERE id = NEW.idCompra;
+              UPDATE compra SET estado = 'CANCELADA' WHERE id = NEW.idCompra;
           END IF;
           RETURN NEW;
       END;
       $$ LANGUAGE plpgsql;
-      
+
+      DROP TRIGGER IF EXISTS trigger_actualizar_estado_compra ON pago;
       CREATE TRIGGER trigger_actualizar_estado_compra
       AFTER UPDATE ON pago
       FOR EACH ROW
@@ -309,15 +230,14 @@ databases:
       EXECUTE FUNCTION actualizar_estado_compra();
 
   - name: seleccion-asientos-db
-    port: 5436
+    port: 5432
     database: seleccion_asientos_db
     storage: 5Gi
     image: postgres:15-alpine
-    initConfigMap: seleccion-asientos-initdb
     initScript: |
       CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-      
-      CREATE TABLE reservas (
+
+      CREATE TABLE IF NOT EXISTS reservas (
           id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
           usuario_id VARCHAR(50) NOT NULL,
           funcion_id VARCHAR(50) NOT NULL,
@@ -325,18 +245,18 @@ databases:
           fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           fecha_expiracion TIMESTAMP NOT NULL,
           estado VARCHAR(20) NOT NULL DEFAULT 'pending_payment',
+          -- W10: columna ya presente desde el CREATE inicial, no depende del ALTER runtime
           asientos_en_uso JSONB NOT NULL DEFAULT '[]'::jsonb,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      
           CONSTRAINT chk_estado_reserva CHECK (estado IN ('pending_payment', 'confirmed', 'cancelled', 'expired'))
       );
-      
-      CREATE INDEX idx_reservas_usuario_id ON reservas(usuario_id);
-      CREATE INDEX idx_reservas_funcion_id ON reservas(funcion_id);
-      CREATE INDEX idx_reservas_estado ON reservas(estado);
-      CREATE INDEX idx_reservas_expiracion ON reservas(fecha_expiracion) WHERE estado = 'pending_payment';
-      
+
+      CREATE INDEX IF NOT EXISTS idx_reservas_usuario_id ON reservas(usuario_id);
+      CREATE INDEX IF NOT EXISTS idx_reservas_funcion_id ON reservas(funcion_id);
+      CREATE INDEX IF NOT EXISTS idx_reservas_estado ON reservas(estado);
+      CREATE INDEX IF NOT EXISTS idx_reservas_expiracion ON reservas(fecha_expiracion) WHERE estado = 'pending_payment';
+
       CREATE OR REPLACE FUNCTION limpiar_reservas_expiradas()
       RETURNS void AS $$
       BEGIN
@@ -346,6 +266,9 @@ databases:
             AND fecha_expiracion < NOW();
       END;
       $$ LANGUAGE plpgsql;
+
+global:
+  namespace: filmstars-prod
 
 resources:
   requests:

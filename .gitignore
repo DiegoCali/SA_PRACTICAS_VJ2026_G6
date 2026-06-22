@@ -13,3 +13,7 @@ build-reports/
 
 *.bkp
 *.pem
+
+graphify-out/
+
+docs/k3s-deploy/

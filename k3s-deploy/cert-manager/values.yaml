@@ -1,0 +1,4 @@
+email: diegocali123@gmail.com
+server: https://acme-v02.api.letsencrypt.org/directory
+ingressClass: traefik
+privateKeySecretRef: letsencrypt-prod-account-key
