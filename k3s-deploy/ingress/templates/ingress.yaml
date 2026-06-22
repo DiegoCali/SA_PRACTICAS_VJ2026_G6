@@ -29,7 +29,7 @@ spec:
               service:
                 name: api-gateway
                 port:
-                  number: {{ .Values.global.services.api-gateway.port | default 3000 }}
+                  number: {{ (index .Values.global.services "api-gateway").port | default 3000 }}
           - path: /
             pathType: Prefix
             backend:
