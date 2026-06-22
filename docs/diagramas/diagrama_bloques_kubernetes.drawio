@@ -1,0 +1,95 @@
+<mxfile host="65bd71144e">
+    <diagram name="Bloques Kubernetes" id="bloques-kubernetes-filmstars">
+        <mxGraphModel dx="1250" dy="938" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Arquitectura Kubernetes - FilmStars" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=26;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="470" y="30" width="660" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="user" value="Usuario&#xa;Navegador" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="70" y="170" width="180" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="harbor" value="Harbor privado&#xa;filmstars/*:vX.Y.Z" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="70" y="700" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="cluster" value="K3s en AWS EC2" style="swimlane;html=1;rounded=0;whiteSpace=wrap;startSize=30;fontSize=15;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="350" y="120" width="1150" height="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="namespace" value="Namespace: filmstars-prod" style="swimlane;html=1;rounded=0;whiteSpace=wrap;startSize=30;fillColor=#ffffff;strokeColor=#000000;fontSize=15;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="390" y="180" width="1070" height="650" as="geometry"/>
+                </mxCell>
+                <mxCell id="ingress" value="&lt;&lt;Ingress&gt;&gt;&#xa;Traefik HTTPS&#xa;TLS: cert-manager" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="460" y="270" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="client" value="&lt;&lt;Deployment&gt;&gt;&#xa;client&#xa;React + Nginx" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="760" y="250" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="api" value="&lt;&lt;Deployment&gt;&gt;&#xa;api-gateway&#xa;NestJS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1060" y="250" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="services" value="&lt;&lt;Deployments&gt;&gt;&#xa;auth-service / admin-service&#xa;ubicacion-funciones&#xa;peliculas-categoria&#xa;seleccion-asientos&#xa;compra-boletos" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="760" y="430" width="520" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="rabbitmq" value="&lt;&lt;StatefulSet&gt;&gt;&#xa;RabbitMQ&#xa;AMQP 5672" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="460" y="640" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="postgres" value="&lt;&lt;StatefulSets&gt;&gt;&#xa;PostgreSQL por dominio&#xa;auth-db, ubicacion-funciones-db&#xa;peliculas-categoria-db&#xa;seleccion-asientos-db, compra-boletos-db" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="760" y="640" width="360" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="config" value="&lt;&lt;Config&gt;&gt;&#xa;ConfigMaps + Secrets&#xa;db-credentials / jwt-secret&#xa;rabbitmq-credentials / harbor-credentials" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1180" y="640" width="240" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" parent="1" source="user" target="ingress" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="570" y="230"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" value="/" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;" parent="1" source="ingress" target="client" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" value="/api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;" parent="1" source="ingress" target="api" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="570" y="390"/>
+                            <mxPoint x="1130" y="390"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" value="gRPC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;" parent="1" source="api" target="services" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1170" y="410"/>
+                            <mxPoint x="1020" y="410"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" value="AMQP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;" parent="1" source="services" target="rabbitmq" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;" parent="1" source="services" target="postgres" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" value="env / credenciales" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;" parent="1" source="config" target="services" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1300" y="610"/>
+                            <mxPoint x="1050" y="610"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e8" value="imagePullSecret" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;" parent="1" source="harbor" target="config" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="330" y="745"/>
+                            <mxPoint x="330" y="805"/>
+                            <mxPoint x="1300" y="805"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
