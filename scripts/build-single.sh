@@ -12,8 +12,8 @@ if [ -z "$NAME" ] || [ -z "$DOCKERFILE" ]; then
   exit 1
 fi
 
-if [ -z "$DOCKER_USERNAME" ]; then
-  echo "ERROR: DOCKER_USERNAME no esta definido"
+if [ -z "$IMAGE_PREFIX" ]; then
+  echo "ERROR: IMAGE_PREFIX no esta definido"
   exit 1
 fi
 
@@ -24,8 +24,8 @@ OUTPUT_FILE="$OUTPUT_DIR/$NAME.json"
 
 mkdir -p "$OUTPUT_DIR"
 
-TAG="${GITHUB_SHA:-$(git rev-parse --short HEAD)}"
-IMAGE="$DOCKER_USERNAME/filmstars-$NAME"
+TAG="${IMAGE_TAG:-${GITHUB_SHA:-$(git rev-parse --short HEAD)}}"
+IMAGE="${IMAGE_PREFIX}${NAME}"
 
 VITE_API_URL="${VITE_API_URL:-/api}"
 BUILD_ARGS="${BUILD_ARGS//--build-arg VITE_API_URL=\/api/--build-arg VITE_API_URL=$VITE_API_URL}"
@@ -36,9 +36,9 @@ echo "Dockerfile: $DOCKERFILE"
 echo "Build args: ${BUILD_ARGS:-none}"
 echo "============================================"
 
-if docker build $BUILD_ARGS -t "$IMAGE:$TAG" -t "$IMAGE:latest" -f "$DOCKERFILE" "$ROOT_DIR"; then
+if docker build $BUILD_ARGS -t "$IMAGE:$TAG" -f "$DOCKERFILE" "$ROOT_DIR"; then
   echo "Pushing $IMAGE:$TAG"
-  if docker push "$IMAGE:$TAG" && docker push "$IMAGE:latest"; then
+  if docker push "$IMAGE:$TAG"; then
     echo "[OK] $NAME pushed successfully"
     echo "{\"name\":\"$NAME\",\"image\":\"$IMAGE\",\"tag\":\"$TAG\",\"status\":\"PUSHED\"}" > "$OUTPUT_FILE"
   else

@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   api-gateway:
-    image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-api-gateway:${IMAGE_TAG}
     ports:
       - "3000:3000"
     env_file:
@@ -22,7 +22,7 @@ services:
         condition: service_started
 
   admin-service:
-    image: ${DOCKER_USERNAME}/filmstars-admin-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-admin-service:${IMAGE_TAG}
     ports:
       - "50056:50056"
     env_file:
@@ -32,7 +32,7 @@ services:
         condition: service_healthy
 
   ubicacion-funciones-service:
-    image: ${DOCKER_USERNAME}/filmstars-ubicacion-funciones-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-ubicacion-funciones-service:${IMAGE_TAG}
     ports:
       - "3001:3001"
       - "50051:50051"
@@ -61,7 +61,7 @@ services:
       retries: 10
 
   peliculas-categoria-service:
-    image: ${DOCKER_USERNAME}/filmstars-peliculas-categoria-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-peliculas-categoria-service:${IMAGE_TAG}
     ports:
       - "3003:3002"
       - "50053:50053"
@@ -90,7 +90,7 @@ services:
       retries: 10
 
   auth-service:
-    image: ${DOCKER_USERNAME}/filmstars-auth-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-auth-service:${IMAGE_TAG}
     ports:
       - "3002:3002"
       - "50052:50052"
@@ -115,7 +115,7 @@ services:
       retries: 10
 
   compra-boletos-service:
-    image: ${DOCKER_USERNAME}/filmstars-compra-boletos-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-compra-boletos-service:${IMAGE_TAG}
     ports:
       - "50054:50054"
     env_file:
@@ -143,7 +143,7 @@ services:
       retries: 10
 
   seleccion-asientos-service:
-    image: ${DOCKER_USERNAME}/filmstars-seleccion-asientos-service:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-seleccion-asientos-service:${IMAGE_TAG}
     ports:
       - "50055:50051"
     env_file:
@@ -186,7 +186,7 @@ services:
       retries: 5
 
   client:
-    image: ${DOCKER_USERNAME}/filmstars-client:${IMAGE_TAG:-latest}
+    image: ${DOCKER_USERNAME}/filmstars-client:${IMAGE_TAG}
     ports:
       - "5173:80"
     depends_on:

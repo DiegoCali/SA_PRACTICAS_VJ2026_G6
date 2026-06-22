@@ -1,0 +1,19 @@
+namespace: filmstars-prod
+
+replicaCount: 1
+
+image: rabbitmq:3-management-alpine
+
+ports:
+  amqp: 5672
+  management: 15672
+
+storage: 5Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

@@ -6,6 +6,8 @@ src/seleccion-asientos/frontend
 .agents/
 skills-lock.json
 .env
+**/.env
+**/.env.local
 test-reports/
 build-reports/
 

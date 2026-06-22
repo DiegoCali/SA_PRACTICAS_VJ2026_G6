@@ -1,0 +1,13 @@
+global:
+  namespace: filmstars-prod
+  harbor:
+    server: ""
+    project: filmstars
+    imagePullSecretName: harbor-credentials
+  image:
+    tag: ""
+
+replicaCount: 2
+
+image:
+  name: peliculas-categoria-service

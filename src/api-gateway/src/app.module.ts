@@ -9,9 +9,10 @@ import { AdminModule } from './admin/admin.module';
 import { ValidacionBoletosModule } from './validacion-boletos/validacion-boletos.module';
 import { AuthGuard } from './common/guards/auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
+import { HealthModule } from './health/health.module';
 
 @Module({
-  imports: [AuthModule, UbicacionModule, PeliculasModule, ComprasModule, SeleccionModule, AdminModule, ValidacionBoletosModule],
+  imports: [AuthModule, UbicacionModule, PeliculasModule, ComprasModule, SeleccionModule, AdminModule, ValidacionBoletosModule, HealthModule],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

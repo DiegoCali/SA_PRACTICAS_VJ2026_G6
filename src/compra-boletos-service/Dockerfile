@@ -1,4 +1,4 @@
-FROM node:22-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -10,7 +10,9 @@ RUN corepack enable && \
 COPY src/compra-boletos-service/ .
 RUN pnpm build
 
-FROM node:22-alpine
+FROM node:20-alpine
+
+RUN apk add --no-cache wget
 
 WORKDIR /app
 
@@ -22,6 +24,9 @@ RUN corepack enable && \
 COPY --from=builder /app/dist ./dist
 COPY src/protobufs/compra-boletos-service.proto /app/dist/proto/compra-boletos-service.proto
 
-EXPOSE 50054
+EXPOSE 3003 50054
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget --spider -q http://localhost:3003/health || exit 1
 
 CMD ["node", "dist/main"]

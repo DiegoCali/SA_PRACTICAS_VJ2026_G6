@@ -1,0 +1,6 @@
+global:
+  namespace: filmstars-prod
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilization: 70
