@@ -17,3 +17,9 @@ build-reports/
 graphify-out/
 
 docs/k3s-deploy/
+docs/logs/
+!docs/logs/collect-logs.sh
+
+# Helm local artifacts
+k3s-deploy/charts/
+k3s-deploy/Chart.lock
