@@ -6,30 +6,35 @@ databases:
     database: ubicacion_funciones_db
     storage: 5Gi
     image: postgres:15-alpine
+    initConfigMap: ubicacion-funciones-initdb
 
   - name: peliculas-categoria-db
     port: 5433
     database: peliculas_categoria_db
     storage: 5Gi
     image: postgres:15-alpine
+    initConfigMap: peliculas-categoria-initdb
 
   - name: auth-db
     port: 5434
     database: filmstars_auth_db
     storage: 5Gi
     image: postgres:15-alpine
+    initConfigMap: auth-initdb
 
   - name: compra-boletos-db
     port: 5435
     database: compra_boletos_db
     storage: 5Gi
     image: postgres:15-alpine
+    initConfigMap: compra-boletos-initdb
 
   - name: seleccion-asientos-db
     port: 5436
     database: seleccion_asientos_db
     storage: 5Gi
     image: postgres:15-alpine
+    initConfigMap: seleccion-asientos-initdb
 
 resources:
   requests:
