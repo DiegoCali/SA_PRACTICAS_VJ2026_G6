@@ -101,6 +101,7 @@ El objetivo de este README general es servir como punto de entrada único para c
 | [compra-boletos](./compra-boletos/README.md) | CDU05: compra de boletos, validación de asientos, pago y cancelación. |
 | [admin](./admin/README.md) | CDU06/CDU07: gestión administrativa de cines, salas, funciones y carga masiva CSV. |
 | [DEVOPS](./DEVOPS.md) | Pipeline CI/CD, Docker Hub, despliegue por pull en VMs y restricciones de infraestructura inmutable. |
+| [Harbor](./harbor/guia-harbor.md) | Guía segura para instalar Harbor con HTTPS sin publicar secretos reales. |
 | [Docker Compose](#docker-compose) | Pasos para levantar el backend, frontend e infraestructura con Docker Compose. |
 
 ## Vistas Arquitectónicas Generales
