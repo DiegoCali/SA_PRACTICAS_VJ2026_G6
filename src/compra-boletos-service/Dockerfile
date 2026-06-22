@@ -24,9 +24,9 @@ RUN corepack enable && \
 COPY --from=builder /app/dist ./dist
 COPY src/protobufs/compra-boletos-service.proto /app/dist/proto/compra-boletos-service.proto
 
-EXPOSE 3003 50054
+EXPOSE 3004 50054
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget --spider -q http://localhost:3003/health || exit 1
+  CMD wget --spider -q http://localhost:3004/health || exit 1
 
 CMD ["node", "dist/main"]
