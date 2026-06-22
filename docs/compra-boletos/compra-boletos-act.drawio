@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net">
-  <diagram name="Página-1" id="QmKj98wwwiMHmXXPrl3L">
-    <mxGraphModel dx="3529" dy="1629" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+  <diagram name="Página-1" id="yZFxzW_Kc7sLPdEKo6Gb">
+    <mxGraphModel dx="2846" dy="1629" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -9,25 +9,25 @@
           <mxGeometry height="40" width="1500" x="320" y="20" as="geometry" />
         </mxCell>
         <mxCell id="3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="2580" width="300" x="40" y="80" as="geometry" />
+          <mxGeometry height="2890" width="300" x="40" y="80" as="geometry" />
         </mxCell>
         <mxCell id="4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="2580" width="300" x="340" y="80" as="geometry" />
+          <mxGeometry height="2890" width="300" x="340" y="80" as="geometry" />
         </mxCell>
         <mxCell id="5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="2580" width="300" x="640" y="80" as="geometry" />
+          <mxGeometry height="2890" width="300" x="640" y="80" as="geometry" />
         </mxCell>
         <mxCell id="6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="2580" width="300" x="940" y="80" as="geometry" />
+          <mxGeometry height="2890" width="300" x="940" y="80" as="geometry" />
         </mxCell>
         <mxCell id="7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="2580" width="300" x="1240" y="80" as="geometry" />
+          <mxGeometry height="2890" width="300" x="1240" y="80" as="geometry" />
         </mxCell>
         <mxCell id="8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="2580" width="300" x="1540" y="80" as="geometry" />
+          <mxGeometry height="2890" width="300" x="1540" y="80" as="geometry" />
         </mxCell>
         <mxCell id="9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="2580" width="380" x="1840" y="80" as="geometry" />
+          <mxGeometry height="2890" width="380" x="1840" y="80" as="geometry" />
         </mxCell>
         <mxCell id="10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#000000;" value="Usuario" vertex="1">
           <mxGeometry height="50" width="300" x="40" y="80" as="geometry" />
@@ -122,11 +122,11 @@
         <mxCell id="40" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Mostrar boletos&lt;br&gt;y resultado de la compra" vertex="1">
           <mxGeometry height="70" width="220" x="380" y="2170" as="geometry" />
         </mxCell>
-        <mxCell id="41" edge="1" parent="1" source="42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="70">
+        <mxCell id="41" edge="1" parent="1" source="42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="87">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="42" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Recibir boletos" vertex="1">
-          <mxGeometry height="70" width="220" x="80" y="2170" as="geometry" />
+          <mxGeometry height="70" width="220" x="70" y="2170" as="geometry" />
         </mxCell>
         <mxCell id="43" edge="1" parent="1" source="17" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;rounded=0;strokeWidth=1;" target="18" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -241,70 +241,154 @@
         <mxCell id="66" edge="1" parent="1" source="40" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;rounded=0;strokeWidth=1;" target="42" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="67" edge="1" parent="1" source="70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="71" value="">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="190" y="2505" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="68" connectable="0" parent="67" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="No" vertex="1">
-          <mxGeometry relative="1" x="0.0606" y="-4" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="69" edge="1" parent="1" source="70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="73">
+        <mxCell id="67" edge="1" parent="1" source="68" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="70">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="70" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="¿Ver boletos comprados dentro de perfil?" vertex="1">
-          <mxGeometry height="110" width="180" x="100" y="2300" as="geometry" />
+        <mxCell id="68" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="¿Ver boletos comprados dentro de perfil?" vertex="1">
+          <mxGeometry height="130" width="150" x="100" y="2540" as="geometry" />
         </mxCell>
-        <mxCell id="71" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;direction=south;" value="" vertex="1">
-          <mxGeometry height="30" width="30" x="175" y="2460" as="geometry" />
-        </mxCell>
-        <mxCell id="72" edge="1" parent="1" source="73" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="75">
+        <mxCell id="69" edge="1" parent="1" source="70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="72">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="73" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Ir a apartado de Mis boletos" vertex="1">
-          <mxGeometry height="50" width="220" x="390" y="2330" as="geometry" />
+        <mxCell id="70" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Ir a apartado de Mis boletos" vertex="1">
+          <mxGeometry height="50" width="220" x="350" y="2580" as="geometry" />
         </mxCell>
-        <mxCell id="74" edge="1" parent="1" source="75" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="77">
+        <mxCell id="71" edge="1" parent="1" source="72" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="74">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="75" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Enviar solicitud VerMisBoletos(idUsuario)" vertex="1">
-          <mxGeometry height="50" width="220" x="690" y="2330" as="geometry" />
+        <mxCell id="72" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Enviar solicitud VerMisBoletos(idUsuario)" vertex="1">
+          <mxGeometry height="50" width="220" x="650" y="2580" as="geometry" />
         </mxCell>
-        <mxCell id="76" edge="1" parent="1" source="77" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="79">
+        <mxCell id="73" edge="1" parent="1" source="74" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="76">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="77" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Enviar solicitud VerMisBoletos(idUsuario)" vertex="1">
-          <mxGeometry height="50" width="220" x="980" y="2330" as="geometry" />
+        <mxCell id="74" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Enviar solicitud VerMisBoletos(idUsuario)" vertex="1">
+          <mxGeometry height="50" width="220" x="940" y="2580" as="geometry" />
         </mxCell>
-        <mxCell id="78" edge="1" parent="1" source="79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="81">
+        <mxCell id="75" edge="1" parent="1" source="76" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="78">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1390" y="2475" />
+              <mxPoint x="1350" y="2725" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="79" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Consulta Select boleto, compra, From boleto innet join compra ..." vertex="1">
-          <mxGeometry height="50" width="220" x="1280" y="2330" as="geometry" />
+        <mxCell id="76" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Consulta Select boleto, compra, From boleto innet join compra ..." vertex="1">
+          <mxGeometry height="50" width="220" x="1240" y="2580" as="geometry" />
         </mxCell>
-        <mxCell id="80" edge="1" parent="1" source="81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="83">
+        <mxCell id="77" edge="1" parent="1" source="78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="80">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="81" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Recibe ListaBoletos(boletos)" vertex="1">
-          <mxGeometry height="50" width="220" x="980" y="2450" as="geometry" />
+        <mxCell id="78" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Recibe ListaBoletos(boletos)" vertex="1">
+          <mxGeometry height="50" width="220" x="940" y="2700" as="geometry" />
         </mxCell>
-        <mxCell id="82" edge="1" parent="1" source="83" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="85">
+        <mxCell id="79" edge="1" parent="1" source="80" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="82">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="83" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Retorna ListaBoletos(boletos)" vertex="1">
-          <mxGeometry height="50" width="220" x="700" y="2520" as="geometry" />
+        <mxCell id="80" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Retorna ListaBoletos(boletos)" vertex="1">
+          <mxGeometry height="50" width="220" x="660" y="2770" as="geometry" />
         </mxCell>
-        <mxCell id="84" edge="1" parent="1" source="85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="71">
+        <mxCell id="81" edge="1" parent="1" source="82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="102">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="85" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Muestra ListaBoletos(Boletos)" vertex="1">
-          <mxGeometry height="50" width="220" x="380" y="2520" as="geometry" />
+        <mxCell id="82" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Muestra ListaBoletos(Boletos)" vertex="1">
+          <mxGeometry height="50" width="220" x="340" y="2770" as="geometry" />
+        </mxCell>
+        <mxCell id="83" edge="1" parent="1" source="87" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="89">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="84" connectable="0" parent="83" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Si" vertex="1">
+          <mxGeometry relative="1" x="0.1111" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="85" edge="1" parent="1" source="87" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="68">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="60" y="2605" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="86" connectable="0" parent="85" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="No" vertex="1">
+          <mxGeometry relative="1" x="-0.1273" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="87" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="Descargar Boletos&amp;nbsp;" vertex="1">
+          <mxGeometry height="110" width="180" x="60" y="2310" as="geometry" />
+        </mxCell>
+        <mxCell id="88" edge="1" parent="1" source="89" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="91">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="89" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Descargar boletos" vertex="1">
+          <mxGeometry height="50" width="220" x="390" y="2340" as="geometry" />
+        </mxCell>
+        <mxCell id="90" edge="1" parent="1" source="91" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="93">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="91" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Enviar solicitud de&amp;nbsp; JPG" vertex="1">
+          <mxGeometry height="50" width="220" x="690" y="2340" as="geometry" />
+        </mxCell>
+        <mxCell id="92" edge="1" parent="1" source="93" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="95">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="2450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="93" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="Generar imgen" vertex="1">
+          <mxGeometry height="50" width="220" x="980" y="2340" as="geometry" />
+        </mxCell>
+        <mxCell id="94" edge="1" parent="1" source="95" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="97" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="95" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Retoena imegen de boletos" vertex="1">
+          <mxGeometry height="60" width="220" x="700" y="2420" as="geometry" />
+        </mxCell>
+        <mxCell id="96" edge="1" parent="1" source="97" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="105">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="97" parent="1" style="whiteSpace=wrap;html=1;rounded=1;" value="Retorn imgen de boleto y descarga" vertex="1">
+          <mxGeometry height="60" width="170" x="420" y="2420" as="geometry" />
+        </mxCell>
+        <mxCell id="98" edge="1" parent="1" source="102" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="103">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="99" connectable="0" parent="98" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="No" vertex="1">
+          <mxGeometry relative="1" x="-0.0556" y="-2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="100" edge="1" parent="1" source="102" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=1;entryDx=0;entryDy=0;curved=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;" target="89">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="2740" />
+              <mxPoint x="290" y="2565" />
+              <mxPoint x="300" y="2565" />
+              <mxPoint x="300" y="2390" />
+            </Array>
+            <mxPoint x="205" y="2735" as="sourcePoint" />
+            <mxPoint x="335" y="2300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="101" connectable="0" parent="100" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Si" vertex="1">
+          <mxGeometry relative="1" x="0.097" y="-2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="102" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="Descargar algun boleto de la lista?" vertex="1">
+          <mxGeometry height="120" width="140" x="120" y="2740" as="geometry" />
+        </mxCell>
+        <mxCell id="103" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="175" y="2920" as="geometry" />
+        </mxCell>
+        <mxCell id="104" edge="1" parent="1" source="105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="106">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="105" parent="1" style="whiteSpace=wrap;html=1;rounded=1;" value="Boleto descargado" vertex="1">
+          <mxGeometry height="40" width="140" x="110" y="2440" as="geometry" />
+        </mxCell>
+        <mxCell id="106" parent="1" style="ellipse;html=1;shape=endState;fillColor=strokeColor;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="250" y="2510" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
