@@ -1,0 +1,40 @@
+namespace: filmstars-prod
+
+databases:
+  - name: ubicacion-funciones-db
+    port: 5432
+    database: ubicacion_funciones_db
+    storage: 5Gi
+    image: postgres:15-alpine
+
+  - name: peliculas-categoria-db
+    port: 5433
+    database: peliculas_categoria_db
+    storage: 5Gi
+    image: postgres:15-alpine
+
+  - name: auth-db
+    port: 5434
+    database: filmstars_auth_db
+    storage: 5Gi
+    image: postgres:15-alpine
+
+  - name: compra-boletos-db
+    port: 5435
+    database: compra_boletos_db
+    storage: 5Gi
+    image: postgres:15-alpine
+
+  - name: seleccion-asientos-db
+    port: 5436
+    database: seleccion_asientos_db
+    storage: 5Gi
+    image: postgres:15-alpine
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

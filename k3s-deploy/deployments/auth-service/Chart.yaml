@@ -1,0 +1,6 @@
+apiVersion: v2
+name: auth-service
+description: FilmStars Auth Service subchart
+type: application
+version: 0.1.0
+appVersion: "latest"

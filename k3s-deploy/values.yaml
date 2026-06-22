@@ -1,0 +1,170 @@
+global:
+  namespace: filmstars-prod
+
+  image:
+    repository: harbor.filmstars.local
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+  harbor:
+    server: harbor.filmstars.local
+    username: admin
+    password: "CHANGE_ME"
+    imagePullSecretName: harbor-credentials
+
+  services:
+    api-gateway:
+      image: filmstars/api-gateway
+      port: 3000
+      replicas: 2
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+    auth-service:
+      image: filmstars/auth-service
+      httpPort: 3001
+      grpcPort: 50051
+      replicas: 2
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+    admin-service:
+      image: filmstars/admin-service
+      httpPort: 3002
+      grpcPort: 50052
+      replicas: 2
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+    ubicacion-funciones:
+      image: filmstars/ubicacion-funciones
+      httpPort: 3003
+      grpcPort: 50053
+      replicas: 2
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+    peliculas-categoria:
+      image: filmstars/peliculas-categoria
+      httpPort: 3004
+      grpcPort: 50054
+      replicas: 2
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+    compra-boletos:
+      image: filmstars/compra-boletos
+      httpPort: 3005
+      grpcPort: 50055
+      replicas: 2
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+    seleccion-asientos:
+      image: filmstars/seleccion-asientos
+      httpPort: 3006
+      grpcPort: 50056
+      replicas: 2
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+    client:
+      image: filmstars/client
+      port: 80
+      replicas: 2
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi
+
+  postgresql:
+    host: postgresql.filmstars-prod.svc.cluster.local
+    port: 5432
+    auth:
+      host: postgresql-auth.filmstars-prod.svc.cluster.local
+      port: 5432
+      database: auth_db
+    admin:
+      host: postgresql-admin.filmstars-prod.svc.cluster.local
+      port: 5432
+      database: admin_db
+    ubicacion:
+      host: postgresql-ubicacion.filmstars-prod.svc.cluster.local
+      port: 5432
+      database: ubicacion_funciones_db
+    peliculas:
+      host: postgresql-peliculas.filmstars-prod.svc.cluster.local
+      port: 5432
+      database: peliculas_categoria_db
+    compra:
+      host: postgresql-compra.filmstars-prod.svc.cluster.local
+      port: 5432
+      database: compra_boletos_db
+    seleccion:
+      host: postgresql-seleccion.filmstars-prod.svc.cluster.local
+      port: 5432
+      database: seleccion_asientos_db
+    user: filmstars
+    password: "CHANGE_ME_DB_PASSWORD"
+
+  rabbitmq:
+    host: rabbitmq.filmstars-prod.svc.cluster.local
+    port: 5672
+    managementPort: 15672
+    user: filmstars
+    password: "CHANGE_ME_RABBITMQ_PASSWORD"
+
+  ingress:
+    host: "192.168.1.100.nip.io"
+    className: traefik
+    annotations:
+      kubernetes.io/ingress.class: traefik
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+    tls:
+      enabled: true
+      secretName: filmstars-tls
+
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilization: 70

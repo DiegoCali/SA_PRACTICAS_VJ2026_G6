@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: rabbitmq
+spec:
+  type: ClusterIP
+  selector:
+    app: rabbitmq
+  ports:
+    - name: amqp
+      port: {{ .Values.ports.amqp }}
+      targetPort: {{ .Values.ports.amqp }}
+      protocol: TCP
+    - name: management
+      port: {{ .Values.ports.management }}
+      targetPort: {{ .Values.ports.management }}
+      protocol: TCP

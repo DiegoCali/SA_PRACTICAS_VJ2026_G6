@@ -4,15 +4,42 @@ on:
   push:
     branches:
       - develop
-  pull_request:
-    branches: [main]
-
-env:
-  IMAGE_TAG: ${{ github.sha }}
+      - 'release-*'
 
 jobs:
+  version:
+    name: Extract Version
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+      is_release: ${{ steps.tag.outputs.is_release }}
+      registry: ${{ steps.tag.outputs.registry }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine image tag
+        id: tag
+        run: |
+          BRANCH_NAME="${GITHUB_REF_NAME}"
+          SHORT_SHA=$(git rev-parse --short HEAD)
+
+          if [[ "$BRANCH_NAME" == release-* ]]; then
+            VERSION="${BRANCH_NAME#release-}"
+            echo "tag=${VERSION}" >> $GITHUB_OUTPUT
+            echo "is_release=true" >> $GITHUB_OUTPUT
+            echo "registry=harbor" >> $GITHUB_OUTPUT
+            echo "Release version: ${VERSION}"
+          else
+            echo "tag=develop-${SHORT_SHA}" >> $GITHUB_OUTPUT
+            echo "is_release=false" >> $GITHUB_OUTPUT
+            echo "registry=dockerhub" >> $GITHUB_OUTPUT
+            echo "Develop tag: develop-${SHORT_SHA}"
+          fi
+
   test:
     name: Test ${{ matrix.service }}
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -25,24 +52,24 @@ jobs:
           - peliculas-categoria-service
           - seleccion-asientos
           - ubicacion-funciones-service
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      
+
       - name: Run service tests
         run: chmod +x ./scripts/test-single.sh && ./scripts/test-single.sh ${{ matrix.service }}
-      
+
       - name: Upload test result
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,25 +83,25 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     if: always()
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      
+
       - name: Download all test results
         uses: actions/download-artifact@v4
         with:
           path: test-results
           pattern: test-result-*
           merge-multiple: true
-      
+
       - name: Generate test report
         run: |
           chmod +x ./scripts/generate-report.sh
           ./scripts/generate-report.sh test
         env:
           GITHUB_INPUT_DIR: ${{ github.workspace }}/test-results
-      
+
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
@@ -82,7 +109,7 @@ jobs:
           name: test-results
           path: test-reports/test-results.html
           retention-days: 30
-      
+
       - name: Check test validation
         run: |
           if [ ! -f test-reports/test-results.html ]; then
@@ -92,7 +119,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.name }}
-    needs: test-report
+    needs: [version, test-report]
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
     strategy:
@@ -123,25 +150,39 @@ jobs:
           - name: seleccion-asientos-service
             dockerfile: src/seleccion-asientos/Dockerfile
             build_args: ""
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      
+
       - name: Login to Docker Hub
+        if: needs.version.outputs.registry == 'dockerhub'
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      
+
+      - name: Login to Harbor
+        if: needs.version.outputs.registry == 'harbor'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.HARBOR_SERVER }}
+          username: ${{ secrets.HARBOR_USERNAME }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
       - name: Build and push container
         run: |
           chmod +x ./scripts/build-single.sh
+          export IMAGE_TAG="${{ needs.version.outputs.image_tag }}"
+          if [ "${{ needs.version.outputs.registry }}" = "harbor" ]; then
+            export IMAGE_PREFIX="${{ secrets.HARBOR_SERVER }}/filmstars/"
+          else
+            export IMAGE_PREFIX="${{ secrets.DOCKER_USERNAME }}/filmstars-"
+          fi
           ./scripts/build-single.sh ${{ matrix.name }} ${{ matrix.dockerfile }} "${{ matrix.build_args }}"
         env:
-          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           GITHUB_SHA: ${{ github.sha }}
-      
+
       - name: Upload build result
         if: always()
         uses: actions/upload-artifact@v4
@@ -155,25 +196,25 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     if: always() && github.event_name == 'push'
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      
+
       - name: Download all build results
         uses: actions/download-artifact@v4
         with:
           path: build-results
           pattern: build-result-*
           merge-multiple: true
-      
+
       - name: Generate build report
         run: |
           chmod +x ./scripts/generate-report.sh
           ./scripts/generate-report.sh build
         env:
           GITHUB_INPUT_DIR: ${{ github.workspace }}/build-results
-      
+
       - name: Upload build report
         if: always()
         uses: actions/upload-artifact@v4
@@ -181,7 +222,7 @@ jobs:
           name: build-results
           path: build-reports/build-results.html
           retention-days: 30
-      
+
       - name: Check build validation
         run: |
           if [ ! -f build-reports/build-results.html ]; then
@@ -190,25 +231,74 @@ jobs:
           fi
 
   deploy-local:
-    name: Deploy Local (diego-desktop)
-    needs: build-report
+    name: Deploy Local (self-hosted-runner)
+    needs: [version, build-report]
     runs-on: self-hosted
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    
+    if: github.ref == 'refs/heads/develop'
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      
+
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      
+
       - name: Pull and deploy
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-          IMAGE_TAG: ${{ github.sha }}
+          IMAGE_TAG: ${{ needs.version.outputs.image_tag }}
         run: |
           docker compose -f docker-compose.prod.yml pull
           docker compose -f docker-compose.prod.yml up -d --remove-orphans
+
+  deploy-k3s:
+    name: Deploy to K3s (AWS)
+    needs: [version, build-report]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/heads/release-')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" > $HOME/.kube/config
+          chmod 600 $HOME/.kube/config
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install filmstars ./k3s-deploy/ \
+            --namespace filmstars-prod \
+            --create-namespace \
+            --set global.image.tag="${{ needs.version.outputs.image_tag }}" \
+            --set global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
+            --set global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
+            --set global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
+            --wait \
+            --timeout 300s \
+            --atomic
+
+      - name: Verify rollout
+        run: |
+          kubectl rollout status deployment/ -n filmstars-prod --timeout=120s || true
+          kubectl get pods -n filmstars-prod
+          kubectl get svc -n filmstars-prod
+          kubectl get ingress -n filmstars-prod
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo "Deployment failed, rolling back..."
+          helm rollback filmstars --namespace filmstars-prod || echo "No previous revision to rollback to"
+          kubectl get pods -n filmstars-prod

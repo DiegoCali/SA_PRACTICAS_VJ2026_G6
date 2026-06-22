@@ -1,0 +1,18 @@
+global:
+  namespace: filmstars-prod
+  ingress:
+    host: "192.168.1.100.nip.io"
+    className: traefik
+    annotations:
+      kubernetes.io/ingress.class: traefik
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+    tls:
+      enabled: true
+      secretName: filmstars-tls
+  services:
+    client:
+      port: 80
+    api-gateway:
+      port: 3000
