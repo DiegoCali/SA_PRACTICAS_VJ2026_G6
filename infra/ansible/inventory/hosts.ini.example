@@ -1,0 +1,4 @@
+# Este archivo se genera dinámicamente en CI a partir de los outputs de Terraform
+# (infra/terraform/environments/<dev|prod>). No se commitea un hosts.ini real.
+[k3s]
+k3s-node ansible_host=203.0.113.10 ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/filmstars-dev.pem ansible_ssh_common_args='-o StrictHostKeyChecking=no'

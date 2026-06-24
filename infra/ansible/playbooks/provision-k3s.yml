@@ -1,0 +1,25 @@
+---
+# ============================================================
+# Playbook: Provisión idempotente del nodo k3s de FilmStars
+# Instala dependencias base, k3s (server todo-en-uno) y Helm,
+# y trae el kubeconfig de vuelta al runner que lo ejecuta.
+# ============================================================
+- name: Provision FilmStars k3s node
+  hosts: k3s
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: common
+    - role: k3s-server
+    - role: helm
+
+  post_tasks:
+    - name: Verify k3s node is Ready
+      ansible.builtin.command: kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml get nodes
+      register: k3s_nodes
+      changed_when: false
+
+    - name: Show node status
+      ansible.builtin.debug:
+        msg: "{{ k3s_nodes.stdout }}"

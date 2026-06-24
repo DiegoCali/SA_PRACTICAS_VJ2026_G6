@@ -1,0 +1,4 @@
+---
+k3s_version: "" # vacío = última estable
+k3s_install_exec: "--write-kubeconfig-mode 644"
+k3s_public_ip: "" # IP pública (EIP) inyectada desde CI con -e k3s_public_ip=...
