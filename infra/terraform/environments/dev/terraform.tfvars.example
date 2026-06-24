@@ -1,0 +1,11 @@
+# Copia a terraform.tfvars solo para pruebas locales.
+# En CI estas variables se inyectan vía TF_VAR_* desde GitHub Variables/Secrets,
+# este archivo NUNCA debe commitearse con valores reales ni usarse en el pipeline.
+
+aws_region          = "us-east-1"
+availability_zone   = "us-east-1a"
+vpc_cidr            = "10.10.0.0/16"
+public_subnet_cidr  = "10.10.1.0/24"
+allowed_ssh_cidr    = ["0.0.0.0/0"]
+instance_type       = "t3.medium"
+volume_size         = 30

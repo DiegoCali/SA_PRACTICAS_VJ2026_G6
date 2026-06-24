@@ -1,0 +1,110 @@
+# Overrides para el entorno dev (rama develop), análogo a values-prod.yaml
+# pero apuntando al namespace filmstars-dev y manteniendo Docker Hub como
+# registry de imágenes (en vez de Harbor, que solo usa prod).
+global:
+  namespace: filmstars-dev
+
+  image:
+    tag: ""
+    pullPolicy: Always
+
+  harbor:
+    server: docker.io
+    project: "" # se inyecta vía --set global.harbor.project=$DOCKER_USERNAME desde CI
+    username: ""
+    password: ""
+    imagePullSecretName: harbor-credentials
+
+  postgresql:
+    host: postgresql.filmstars-dev.svc.cluster.local
+    port: 5432
+    auth:
+      host: auth-db.filmstars-dev.svc.cluster.local
+      port: 5432
+      database: filmstars_auth_db
+    admin:
+      host: ubicacion-funciones-db.filmstars-dev.svc.cluster.local
+      port: 5432
+      database: ubicacion_funciones_db
+    ubicacion:
+      host: ubicacion-funciones-db.filmstars-dev.svc.cluster.local
+      port: 5432
+      database: ubicacion_funciones_db
+    peliculas:
+      host: peliculas-categoria-db.filmstars-dev.svc.cluster.local
+      port: 5432
+      database: peliculas_categoria_db
+    compra:
+      host: compra-boletos-db.filmstars-dev.svc.cluster.local
+      port: 5432
+      database: compra_boletos_db
+    seleccion:
+      host: seleccion-asientos-db.filmstars-dev.svc.cluster.local
+      port: 5432
+      database: seleccion_asientos_db
+
+  rabbitmq:
+    host: rabbitmq.filmstars-dev.svc.cluster.local
+    port: 5672
+    managementPort: 15672
+
+  ingress:
+    host: "REPLACED_BY_CI.nip.io" # sobreescrito en runtime con --set global.ingress.host="<EIP>.nip.io"
+
+  hpa:
+    minReplicas: 1
+    maxReplicas: 2
+    targetCPUUtilization: 80
+
+# El subchart rabbitmq usa una clave plana `namespace` (no `global.namespace`),
+# así que hay que sobreescribirla explícitamente aquí.
+rabbitmq:
+  namespace: filmstars-dev
+
+api-gateway:
+  image:
+    name: filmstars-api-gateway
+
+auth-service:
+  image:
+    name: filmstars-auth-service
+
+admin-service:
+  image:
+    name: filmstars-admin-service
+
+ubicacion-funciones:
+  image:
+    name: filmstars-ubicacion-funciones-service
+
+peliculas-categoria:
+  image:
+    name: filmstars-peliculas-categoria-service
+
+compra-boletos:
+  image:
+    name: filmstars-compra-boletos-service
+
+seleccion-asientos:
+  image:
+    name: filmstars-seleccion-asientos-service
+
+client:
+  image:
+    name: filmstars-client
+
+secrets:
+  global:
+    namespace: filmstars-dev
+    postgresql:
+      user: filmstars
+      password: "CHANGE_ME_DB_PASSWORD_DEV"
+    rabbitmq:
+      user: filmstars
+      password: "CHANGE_ME_RABBITMQ_PASSWORD_DEV"
+    harbor:
+      server: docker.io
+      username: "CHANGE_ME_DOCKERHUB_USERNAME"
+      password: "CHANGE_ME_DOCKERHUB_PASSWORD"
+    jwt:
+      secret: "CHANGE_ME_JWT_SECRET_DEV_MIN_32_CHARS"

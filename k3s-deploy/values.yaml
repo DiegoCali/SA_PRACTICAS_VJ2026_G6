@@ -8,6 +8,7 @@ global:
 
   harbor:
     server: harbor.filmstars.local
+    project: filmstars
     username: admin
     password: "CHANGE_ME"
     imagePullSecretName: harbor-credentials

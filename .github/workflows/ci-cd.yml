@@ -230,51 +230,114 @@ jobs:
             exit 1
           fi
 
-  deploy-local:
-    name: Deploy Local (self-hosted-runner)
-    needs: [version, build-report]
-    runs-on: self-hosted
-    if: github.ref == 'refs/heads/develop'
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Pull and deploy
-        env:
-          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-          IMAGE_TAG: ${{ needs.version.outputs.image_tag }}
-        run: |
-          docker compose -f docker-compose.prod.yml pull
-          docker compose -f docker-compose.prod.yml up -d --remove-orphans
-
-  deploy-k3s:
-    name: Deploy to K3s (AWS)
+  deploy-dev:
+    name: Provision + Deploy (AWS dev)
     needs: [version, build-report]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/heads/release-')
+    if: github.ref == 'refs/heads/develop'
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: true
+    env:
+      TF_DIR: infra/terraform/environments/dev
+      ANSIBLE_DIR: infra/ansible
+      K3S_ENV: dev
+      K8S_NAMESPACE: filmstars-dev
+      VALUES_FILE: ./k3s-deploy/values-dev.yaml
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform init
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="dynamodb_table=${{ vars.TF_LOCK_TABLE }}"
+
+      - name: Terraform apply
+        working-directory: ${{ env.TF_DIR }}
+        env:
+          TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+          TF_VAR_instance_type: ${{ vars.AWS_INSTANCE_TYPE_DEV }}
+        run: terraform apply -auto-approve
+
+      - name: Capture Terraform outputs
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          echo "PUBLIC_IP=$(terraform output -raw public_ip)" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.ssh"
+          terraform output -raw private_key_pem > "$HOME/.ssh/filmstars-${K3S_ENV}.pem"
+          chmod 600 "$HOME/.ssh/filmstars-${K3S_ENV}.pem"
+
+      - name: Wait for SSH to be available
+        run: |
+          for i in $(seq 1 30); do
+            if ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 \
+              -i "$HOME/.ssh/filmstars-${K3S_ENV}.pem" ubuntu@"$PUBLIC_IP" true 2>/dev/null; then
+              echo "SSH listo"
+              exit 0
+            fi
+            echo "Esperando SSH... ($i/30)"
+            sleep 10
+          done
+          echo "::error::La instancia no respondió SSH a tiempo"
+          exit 1
+
+      - name: Install Ansible
+        run: pip install --user ansible-core
+
+      - name: Generate Ansible inventory
+        run: |
+          mkdir -p "${ANSIBLE_DIR}/inventory"
+          cat > "${ANSIBLE_DIR}/inventory/hosts.ini" <<EOF
+          [k3s]
+          k3s-node ansible_host=${PUBLIC_IP} ansible_user=ubuntu ansible_ssh_private_key_file=$HOME/.ssh/filmstars-${K3S_ENV}.pem ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+          EOF
+
+      - name: Run Ansible playbook (provision k3s)
+        working-directory: ${{ env.ANSIBLE_DIR }}
+        run: |
+          ansible-playbook -i inventory/hosts.ini playbooks/provision-k3s.yml \
+            -e k3s_public_ip="${PUBLIC_IP}"
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          scp -o StrictHostKeyChecking=no -i "$HOME/.ssh/filmstars-${K3S_ENV}.pem" \
+            ubuntu@"${PUBLIC_IP}":/etc/rancher/k3s/k3s.yaml "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v4
 
-      - name: Configure kubeconfig
-        run: |
-          mkdir -p $HOME/.kube
-          echo "${{ secrets.KUBE_CONFIG }}" > $HOME/.kube/config
-          chmod 600 $HOME/.kube/config
-
       - name: Setup Helm
         uses: azure/setup-helm@v4
+
+      - name: Install cert-manager
+        run: |
+          helm repo add jetstack https://charts.jetstack.io
+          helm repo update
+          helm upgrade --install cert-manager jetstack/cert-manager \
+            --namespace cert-manager \
+            --create-namespace \
+            --set crds.enabled=true \
+            --wait \
+            --timeout 300s
 
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
@@ -282,27 +345,26 @@ jobs:
       - name: Deploy with Helm
         run: |
           helm upgrade --install filmstars ./k3s-deploy/ \
-            --namespace filmstars-prod \
+            --namespace "${K8S_NAMESPACE}" \
             --create-namespace \
-            --values ./k3s-deploy/values-prod.yaml \
-            --take-ownership \
+            --values "${VALUES_FILE}" \
             --set global.image.tag="${{ needs.version.outputs.image_tag }}" \
-            --set global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
-            --set global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
-            --set global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
-            --set global.postgresql.user="${{ secrets.DB_USER }}" \
-            --set global.postgresql.password="${{ secrets.DB_PASSWORD }}" \
-            --set global.rabbitmq.user="${{ secrets.RABBITMQ_USER }}" \
-            --set global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD }}" \
-            --set global.jwt.secret="${{ secrets.JWT_SECRET }}" \
-            --set secrets.global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
-            --set secrets.global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
-            --set secrets.global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
-            --set secrets.global.postgresql.user="${{ secrets.DB_USER }}" \
-            --set secrets.global.postgresql.password="${{ secrets.DB_PASSWORD }}" \
-            --set secrets.global.rabbitmq.user="${{ secrets.RABBITMQ_USER }}" \
-            --set secrets.global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD }}" \
-            --set secrets.global.jwt.secret="${{ secrets.JWT_SECRET }}" \
+            --set global.ingress.host="${PUBLIC_IP}.nip.io" \
+            --set global.harbor.project="${{ secrets.DOCKER_USERNAME }}" \
+            --set global.harbor.username="${{ secrets.DOCKER_USERNAME }}" \
+            --set global.harbor.password="${{ secrets.DOCKER_PASSWORD }}" \
+            --set global.postgresql.user="${{ secrets.DB_USER_DEV }}" \
+            --set global.postgresql.password="${{ secrets.DB_PASSWORD_DEV }}" \
+            --set global.rabbitmq.user="${{ secrets.RABBITMQ_USER_DEV }}" \
+            --set global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD_DEV }}" \
+            --set global.jwt.secret="${{ secrets.JWT_SECRET_DEV }}" \
+            --set secrets.global.harbor.username="${{ secrets.DOCKER_USERNAME }}" \
+            --set secrets.global.harbor.password="${{ secrets.DOCKER_PASSWORD }}" \
+            --set secrets.global.postgresql.user="${{ secrets.DB_USER_DEV }}" \
+            --set secrets.global.postgresql.password="${{ secrets.DB_PASSWORD_DEV }}" \
+            --set secrets.global.rabbitmq.user="${{ secrets.RABBITMQ_USER_DEV }}" \
+            --set secrets.global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD_DEV }}" \
+            --set secrets.global.jwt.secret="${{ secrets.JWT_SECRET_DEV }}" \
             --wait \
             --timeout 900s \
             --rollback-on-failure
@@ -312,7 +374,7 @@ jobs:
           set +e
           kubectl rollout status deployment \
             -l app.kubernetes.io/instance=filmstars \
-            -n filmstars-prod \
+            -n "${K8S_NAMESPACE}" \
             --timeout=180s
           rc=$?
           set -e
@@ -320,13 +382,187 @@ jobs:
           if [ $rc -ne 0 ]; then
             echo "::warning::One or more deployments did not become ready within timeout"
           fi
-          kubectl get pods -n filmstars-prod
-          kubectl get svc -n filmstars-prod
-          kubectl get ingress -n filmstars-prod
+          kubectl get pods -n "${K8S_NAMESPACE}"
+          kubectl get svc -n "${K8S_NAMESPACE}"
+          kubectl get ingress -n "${K8S_NAMESPACE}"
 
       - name: Rollback on failure
         if: failure()
         run: |
           echo "Deployment failed, rolling back..."
-          helm rollback filmstars --namespace filmstars-prod || echo "No previous revision to rollback to"
-          kubectl get pods -n filmstars-prod
+          helm rollback filmstars --namespace "${K8S_NAMESPACE}" || echo "No previous revision to rollback to"
+          kubectl get pods -n "${K8S_NAMESPACE}"
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/filmstars-${K3S_ENV}.pem"
+
+  deploy-prod:
+    name: Provision + Deploy (AWS prod)
+    needs: [version, build-report]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/heads/release-')
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: true
+    env:
+      TF_DIR: infra/terraform/environments/prod
+      ANSIBLE_DIR: infra/ansible
+      K3S_ENV: prod
+      K8S_NAMESPACE: filmstars-prod
+      VALUES_FILE: ./k3s-deploy/values-prod.yaml
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform init
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="dynamodb_table=${{ vars.TF_LOCK_TABLE }}"
+
+      - name: Terraform apply
+        working-directory: ${{ env.TF_DIR }}
+        env:
+          TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+          TF_VAR_instance_type: ${{ vars.AWS_INSTANCE_TYPE_PROD }}
+        run: terraform apply -auto-approve
+
+      - name: Capture Terraform outputs
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          echo "PUBLIC_IP=$(terraform output -raw public_ip)" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.ssh"
+          terraform output -raw private_key_pem > "$HOME/.ssh/filmstars-${K3S_ENV}.pem"
+          chmod 600 "$HOME/.ssh/filmstars-${K3S_ENV}.pem"
+
+      - name: Wait for SSH to be available
+        run: |
+          for i in $(seq 1 30); do
+            if ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 \
+              -i "$HOME/.ssh/filmstars-${K3S_ENV}.pem" ubuntu@"$PUBLIC_IP" true 2>/dev/null; then
+              echo "SSH listo"
+              exit 0
+            fi
+            echo "Esperando SSH... ($i/30)"
+            sleep 10
+          done
+          echo "::error::La instancia no respondió SSH a tiempo"
+          exit 1
+
+      - name: Install Ansible
+        run: pip install --user ansible-core
+
+      - name: Generate Ansible inventory
+        run: |
+          mkdir -p "${ANSIBLE_DIR}/inventory"
+          cat > "${ANSIBLE_DIR}/inventory/hosts.ini" <<EOF
+          [k3s]
+          k3s-node ansible_host=${PUBLIC_IP} ansible_user=ubuntu ansible_ssh_private_key_file=$HOME/.ssh/filmstars-${K3S_ENV}.pem ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+          EOF
+
+      - name: Run Ansible playbook (provision k3s)
+        working-directory: ${{ env.ANSIBLE_DIR }}
+        run: |
+          ansible-playbook -i inventory/hosts.ini playbooks/provision-k3s.yml \
+            -e k3s_public_ip="${PUBLIC_IP}"
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          scp -o StrictHostKeyChecking=no -i "$HOME/.ssh/filmstars-${K3S_ENV}.pem" \
+            ubuntu@"${PUBLIC_IP}":/etc/rancher/k3s/k3s.yaml "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Install cert-manager
+        run: |
+          helm repo add jetstack https://charts.jetstack.io
+          helm repo update
+          helm upgrade --install cert-manager jetstack/cert-manager \
+            --namespace cert-manager \
+            --create-namespace \
+            --set crds.enabled=true \
+            --wait \
+            --timeout 300s
+
+      - name: Build Helm dependencies
+        run: helm dependency build ./k3s-deploy/
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install filmstars ./k3s-deploy/ \
+            --namespace "${K8S_NAMESPACE}" \
+            --create-namespace \
+            --values "${VALUES_FILE}" \
+            --take-ownership \
+            --set global.image.tag="${{ needs.version.outputs.image_tag }}" \
+            --set global.ingress.host="${PUBLIC_IP}.nip.io" \
+            --set global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
+            --set global.harbor.project="filmstars" \
+            --set global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
+            --set global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
+            --set global.postgresql.user="${{ secrets.DB_USER_PROD }}" \
+            --set global.postgresql.password="${{ secrets.DB_PASSWORD_PROD }}" \
+            --set global.rabbitmq.user="${{ secrets.RABBITMQ_USER_PROD }}" \
+            --set global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD_PROD }}" \
+            --set global.jwt.secret="${{ secrets.JWT_SECRET_PROD }}" \
+            --set secrets.global.harbor.server="${{ secrets.HARBOR_SERVER }}" \
+            --set secrets.global.harbor.username="${{ secrets.HARBOR_USERNAME }}" \
+            --set secrets.global.harbor.password="${{ secrets.HARBOR_PASSWORD }}" \
+            --set secrets.global.postgresql.user="${{ secrets.DB_USER_PROD }}" \
+            --set secrets.global.postgresql.password="${{ secrets.DB_PASSWORD_PROD }}" \
+            --set secrets.global.rabbitmq.user="${{ secrets.RABBITMQ_USER_PROD }}" \
+            --set secrets.global.rabbitmq.password="${{ secrets.RABBITMQ_PASSWORD_PROD }}" \
+            --set secrets.global.jwt.secret="${{ secrets.JWT_SECRET_PROD }}" \
+            --wait \
+            --timeout 900s \
+            --rollback-on-failure
+
+      - name: Verify rollout
+        run: |
+          set +e
+          kubectl rollout status deployment \
+            -l app.kubernetes.io/instance=filmstars \
+            -n "${K8S_NAMESPACE}" \
+            --timeout=180s
+          rc=$?
+          set -e
+          echo "rollout status rc=${rc}"
+          if [ $rc -ne 0 ]; then
+            echo "::warning::One or more deployments did not become ready within timeout"
+          fi
+          kubectl get pods -n "${K8S_NAMESPACE}"
+          kubectl get svc -n "${K8S_NAMESPACE}"
+          kubectl get ingress -n "${K8S_NAMESPACE}"
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo "Deployment failed, rolling back..."
+          helm rollback filmstars --namespace "${K8S_NAMESPACE}" || echo "No previous revision to rollback to"
+          kubectl get pods -n "${K8S_NAMESPACE}"
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/filmstars-${K3S_ENV}.pem"
