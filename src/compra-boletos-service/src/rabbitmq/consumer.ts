@@ -9,6 +9,7 @@ export class Consumer implements OnModuleInit {
   private ch: Channel;
   private readonly exchange = 'seat_events';
   private retries = 0;
+  private reconectando = false;
 
   constructor(private readonly cache: ReservaCacheService) {
     this.logger.log('Consumer instanciado');
@@ -35,6 +36,17 @@ export class Consumer implements OnModuleInit {
     }
   }
 
+  private handleDisconnect() {
+    if (this.reconectando) return;
+    this.reconectando = true;
+    this.logger.warn('Conexion a RabbitMQ perdida, reconectando...');
+    this.retries = 0;
+    setTimeout(() => {
+      this.reconectando = false;
+      this.connectWithRetry();
+    }, 2000);
+  }
+
   private async connect() {
     const url = process.env.RABBITMQ_URL || 'amqp://localhost:5672';
     this.logger.log(`Conectando a RabbitMQ en ${url}`);
@@ -42,6 +54,11 @@ export class Consumer implements OnModuleInit {
     this.ch = await this.conn.createChannel();
     await this.ch.assertExchange(this.exchange, 'direct', { durable: true });
     this.logger.log(`Exchange '${this.exchange}' asegurado`);
+
+    this.conn.on('close', () => this.handleDisconnect());
+    this.conn.on('error', (err: any) => this.logger.error(`Conexion RabbitMQ error: ${err.message}`));
+    this.ch.on('close', () => this.handleDisconnect());
+    this.ch.on('error', (err: any) => this.logger.error(`Canal RabbitMQ error: ${err.message}`));
   }
 
   private async setupQueues() {
