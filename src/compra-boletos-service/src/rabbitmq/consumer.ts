@@ -9,7 +9,6 @@ export class Consumer implements OnModuleInit {
   private ch: Channel;
   private readonly exchange = 'seat_events';
   private retries = 0;
-  private maxRetries = 10;
 
   constructor(private readonly cache: ReservaCacheService) {
     this.logger.log('Consumer instanciado');
@@ -30,12 +29,9 @@ export class Consumer implements OnModuleInit {
     } catch (err: any) {
       this.logger.error(`Error conectando a RabbitMQ: ${err.message}`, err.stack);
       this.retries++;
-      if (this.retries <= this.maxRetries) {
-        this.logger.warn(`Reintentando en 5s (${this.retries}/${this.maxRetries})`);
-        setTimeout(() => this.connectWithRetry(), 5000);
-      } else {
-        this.logger.error('Agotados todos los reintentos de RabbitMQ');
-      }
+      const delay = Math.min(5000 * this.retries, 30000);
+      this.logger.warn(`Reintentando en ${delay / 1000}s (intento ${this.retries})`);
+      setTimeout(() => this.connectWithRetry(), delay);
     }
   }
 

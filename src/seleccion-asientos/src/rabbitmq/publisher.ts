@@ -7,7 +7,6 @@ export class RabbitMQPublisher implements OnModuleInit {
   private channel: Channel;
   private readonly exchange = 'seat_events';
   private retries = 0;
-  private maxRetries = 10;
 
   async onModuleInit() {
     await this.connectWithRetry();
@@ -18,12 +17,9 @@ export class RabbitMQPublisher implements OnModuleInit {
       await this.connect();
     } catch (error) {
       this.retries++;
-      if (this.retries <= this.maxRetries) {
-        console.log(` RabbitMQ no disponible, reintentando en 5 seg... (${this.retries}/${this.maxRetries})`);
-        setTimeout(() => this.connectWithRetry(), 5000);
-      } else {
-        console.error(' No se pudo conectar a RabbitMQ después de múltiples intentos');
-      }
+      const delay = Math.min(5000 * this.retries, 30000);
+      console.log(` RabbitMQ no disponible, reintentando en ${delay / 1000}s (intento ${this.retries})`);
+      setTimeout(() => this.connectWithRetry(), delay);
     }
   }
 
