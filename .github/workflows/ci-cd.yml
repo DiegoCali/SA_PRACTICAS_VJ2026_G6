@@ -243,7 +243,9 @@ jobs:
       ANSIBLE_DIR: infra/ansible
       K3S_ENV: dev
       K8S_NAMESPACE: filmstars-dev
+      MONITORING_NAMESPACE: monitoring
       VALUES_FILE: ./k3s-deploy/values-dev.yaml
+      MONITORING_VALUES_FILE: ./k3s-deploy/monitoring-values-dev.yaml
 
     steps:
       - name: Checkout repository
@@ -339,6 +341,19 @@ jobs:
             --wait \
             --timeout 300s
 
+      - name: Install monitoring stack
+        run: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+          helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+            --namespace "${MONITORING_NAMESPACE}" \
+            --create-namespace \
+            --values "${MONITORING_VALUES_FILE}" \
+            --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}" \
+            --set grafana.ingress.hosts[0]="grafana-dev.${PUBLIC_IP}.nip.io" \
+            --wait \
+            --timeout 900s
+
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
 
@@ -348,6 +363,7 @@ jobs:
             --namespace "${K8S_NAMESPACE}" \
             --create-namespace \
             --values "${VALUES_FILE}" \
+            --set monitoring.enabled=true \
             --set global.image.tag="${{ needs.version.outputs.image_tag }}" \
             --set global.ingress.host="${PUBLIC_IP}.nip.io" \
             --set global.harbor.project="${{ secrets.DOCKER_USERNAME }}" \
@@ -410,7 +426,9 @@ jobs:
       ANSIBLE_DIR: infra/ansible
       K3S_ENV: prod
       K8S_NAMESPACE: filmstars-prod
+      MONITORING_NAMESPACE: monitoring
       VALUES_FILE: ./k3s-deploy/values-prod.yaml
+      MONITORING_VALUES_FILE: ./k3s-deploy/monitoring-values-prod.yaml
 
     steps:
       - name: Checkout repository
@@ -506,6 +524,19 @@ jobs:
             --wait \
             --timeout 300s
 
+      - name: Install monitoring stack
+        run: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+          helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+            --namespace "${MONITORING_NAMESPACE}" \
+            --create-namespace \
+            --values "${MONITORING_VALUES_FILE}" \
+            --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}" \
+            --set grafana.ingress.hosts[0]="grafana.${PUBLIC_IP}.nip.io" \
+            --wait \
+            --timeout 900s
+
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
 
@@ -516,6 +547,7 @@ jobs:
             --create-namespace \
             --values "${VALUES_FILE}" \
             --take-ownership \
+            --set monitoring.enabled=true \
             --set global.image.tag="${{ needs.version.outputs.image_tag }}" \
             --set global.ingress.host="${PUBLIC_IP}.nip.io" \
             --set global.harbor.server="${{ secrets.HARBOR_SERVER }}" \

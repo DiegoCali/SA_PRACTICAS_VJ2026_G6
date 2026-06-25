@@ -56,6 +56,10 @@ global:
     maxReplicas: 2
     targetCPUUtilization: 80
 
+monitoring:
+  enabled: false
+  namespace: monitoring
+
 # El subchart rabbitmq usa una clave plana `namespace` (no `global.namespace`),
 # así que hay que sobreescribirla explícitamente aquí.
 rabbitmq:
