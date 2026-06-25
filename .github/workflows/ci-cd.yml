@@ -354,39 +354,6 @@ jobs:
             --wait \
             --timeout 900s
 
-      - name: Sync Grafana admin password
-        run: |
-          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
-          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
-            /usr/share/grafana/bin/grafana cli \
-            --homepath /usr/share/grafana \
-            --config /etc/grafana/grafana.ini \
-            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"
-
-      - name: Verify Grafana login
-        run: |
-          set -euo pipefail
-          kubectl -n "${MONITORING_NAMESPACE}" port-forward svc/monitoring-grafana 3000:80 >/tmp/grafana-port-forward.log 2>&1 &
-          PF_PID=$!
-          cleanup() {
-            kill "$PF_PID" >/dev/null 2>&1 || true
-          }
-          trap cleanup EXIT
-          sleep 5
-          LOGIN_PAYLOAD=$(jq -cn \
-            --arg user "admin" \
-            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}" \
-            '{user: $user, password: $password}')
-          HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
-            -H 'Content-Type: application/json' \
-            -X POST 'http://127.0.0.1:3000/login' \
-            --data "$LOGIN_PAYLOAD")
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "Grafana login verification failed with HTTP $HTTP_CODE"
-            cat /tmp/grafana-login-response.json
-            exit 1
-          fi
-
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
 
@@ -434,6 +401,37 @@ jobs:
           kubectl get pods -n "${K8S_NAMESPACE}"
           kubectl get svc -n "${K8S_NAMESPACE}"
           kubectl get ingress -n "${K8S_NAMESPACE}"
+
+      - name: Sync and verify Grafana admin password
+        run: |
+          set -euo pipefail
+          GRAFANA_HOST="grafana-dev.${PUBLIC_IP}.nip.io"
+          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
+          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
+            /usr/share/grafana/bin/grafana cli \
+            --homepath /usr/share/grafana \
+            --config /etc/grafana/grafana.ini \
+            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"
+
+          LOGIN_PAYLOAD=$(jq -cn \
+            --arg user "admin" \
+            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}" \
+            '{user: $user, password: $password}')
+          for i in $(seq 1 30); do
+            HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
+              -H 'Content-Type: application/json' \
+              -X POST "http://${GRAFANA_HOST}/login" \
+              --data "$LOGIN_PAYLOAD" || true)
+            if [ "$HTTP_CODE" = "200" ]; then
+              echo "Grafana public login verified at http://${GRAFANA_HOST}/login"
+              exit 0
+            fi
+            echo "Waiting for Grafana public login, attempt ${i}/30 returned HTTP ${HTTP_CODE}"
+            sleep 5
+          done
+          echo "Grafana public login verification failed"
+          cat /tmp/grafana-login-response.json
+          exit 1
 
       - name: Rollback on failure
         if: failure()
@@ -570,39 +568,6 @@ jobs:
             --wait \
             --timeout 900s
 
-      - name: Sync Grafana admin password
-        run: |
-          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
-          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
-            /usr/share/grafana/bin/grafana cli \
-            --homepath /usr/share/grafana \
-            --config /etc/grafana/grafana.ini \
-            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"
-
-      - name: Verify Grafana login
-        run: |
-          set -euo pipefail
-          kubectl -n "${MONITORING_NAMESPACE}" port-forward svc/monitoring-grafana 3000:80 >/tmp/grafana-port-forward.log 2>&1 &
-          PF_PID=$!
-          cleanup() {
-            kill "$PF_PID" >/dev/null 2>&1 || true
-          }
-          trap cleanup EXIT
-          sleep 5
-          LOGIN_PAYLOAD=$(jq -cn \
-            --arg user "admin" \
-            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}" \
-            '{user: $user, password: $password}')
-          HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
-            -H 'Content-Type: application/json' \
-            -X POST 'http://127.0.0.1:3000/login' \
-            --data "$LOGIN_PAYLOAD")
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "Grafana login verification failed with HTTP $HTTP_CODE"
-            cat /tmp/grafana-login-response.json
-            exit 1
-          fi
-
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
 
@@ -653,6 +618,37 @@ jobs:
           kubectl get pods -n "${K8S_NAMESPACE}"
           kubectl get svc -n "${K8S_NAMESPACE}"
           kubectl get ingress -n "${K8S_NAMESPACE}"
+
+      - name: Sync and verify Grafana admin password
+        run: |
+          set -euo pipefail
+          GRAFANA_HOST="grafana.${PUBLIC_IP}.nip.io"
+          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
+          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
+            /usr/share/grafana/bin/grafana cli \
+            --homepath /usr/share/grafana \
+            --config /etc/grafana/grafana.ini \
+            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"
+
+          LOGIN_PAYLOAD=$(jq -cn \
+            --arg user "admin" \
+            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}" \
+            '{user: $user, password: $password}')
+          for i in $(seq 1 30); do
+            HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
+              -H 'Content-Type: application/json' \
+              -X POST "http://${GRAFANA_HOST}/login" \
+              --data "$LOGIN_PAYLOAD" || true)
+            if [ "$HTTP_CODE" = "200" ]; then
+              echo "Grafana public login verified at http://${GRAFANA_HOST}/login"
+              exit 0
+            fi
+            echo "Waiting for Grafana public login, attempt ${i}/30 returned HTTP ${HTTP_CODE}"
+            sleep 5
+          done
+          echo "Grafana public login verification failed"
+          cat /tmp/grafana-login-response.json
+          exit 1
 
       - name: Rollback on failure
         if: failure()
