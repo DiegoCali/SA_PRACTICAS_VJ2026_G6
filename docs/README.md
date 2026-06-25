@@ -80,6 +80,9 @@ Este directorio consolida la documentación de análisis y diseño de la Platafo
     - [5. Broker de Mensajería: RabbitMQ](#5-broker-de-mensajería-rabbitmq)
     - [6. Herramienta CI/CD: GitHub Actions](#6-herramienta-cicd-github-actions)
     - [7. Herramienta de Pruebas Unitarias: Jest](#7-herramienta-de-pruebas-unitarias-jest)
+    - [8. Terraform como proveedor de IaC](#8-terraform-como-proveedor-de-iac)
+    - [9. Ansible frente a scripts Bash tradicionales](#9-ansible-frente-a-scripts-bash-tradicionales)
+    - [10. Prometheus/Grafana como stack de observabilidad](#10-prometheusgrafana-como-stack-de-observabilidad)
   - [Conclusiones](#conclusiones)
 
 ## Introducción
@@ -963,6 +966,67 @@ Jest es el framework de pruebas unitarias usado en todos los microservicios Nest
 - Actuar como gate del pipeline CI: el job `test` corre `./scripts/test-services.sh` que ejecuta Jest en cada microservicio; si alguna prueba falla o la cobertura cae por debajo del 75 %, el pipeline completo se detiene y no se construye ni despliega ninguna imagen.
 - Documentar el comportamiento esperado de cada servicio mediante casos ejecutables: un `.spec.ts` describe qué debe ocurrir cuando se registra un usuario con email duplicado, cuando se intenta comprar un asiento ya ocupado o cuando el token JWT está expirado.
 - Facilitar el refactoring seguro: al tener cobertura sobre la lógica de negocio, cualquier cambio interno en un servicio que rompa el contrato esperado será detectado por Jest antes de llegar al PR.
+
+---
+
+### 8. Terraform como proveedor de IaC
+
+**¿Qué?**
+
+Terraform es la herramienta de Infraestructura como Código (IaC) declarativa de HashiCorp. Se usa para provisionar toda la infraestructura AWS del pipeline de FilmStars: VPC, instancias EC2 t3.medium, Elastic IP y Security Groups. El estado remoto se almacena en S3 con bloqueo distribuido en DynamoDB para evitar conflictos entre jobs concurrentes.
+
+**¿Por qué Terraform frente a CloudFormation o scripts manuales?**
+- **Idempotencia declarativa:** `terraform apply` compara el estado deseado con el estado real en AWS; si la EC2 ya existe con la configuración correcta, no la recrea, evitando downtime en deploys consecutivos sobre el mismo entorno.
+- **Backend S3 + DynamoDB:** permite que `deploy-dev` y `deploy-prod` corran en paralelo sobre estados aislados sin conflictos de lock; cada entorno (dev y prod) tiene su propio fichero de estado en S3.
+- **Output dinámico hacia Ansible:** la IP pública de la EC2 se captura como output de Terraform y se pasa al inventario de Ansible automáticamente, sin hardcodear direcciones en el pipeline.
+- **Portabilidad de proveedor:** CloudFormation solo funciona en AWS; si se migrara a otro cloud, Terraform requeriría cambiar solo el bloque `provider` sin reescribir la lógica de recursos.
+- **Infraestructura versionada en Git:** revertir un commit de código también revierte la definición de infraestructura, lo que facilita la trazabilidad entre una versión del código y la topología AWS que la ejecuta.
+
+**¿Para qué?**
+- Garantizar entornos reproducibles: cada push a `develop` o `release-*` levanta exactamente la misma topología AWS (mismas reglas de Security Group, mismo tipo de instancia, misma región) independientemente del estado previo.
+- Permitir que `deploy-dev` y `deploy-prod` operen en paralelo sobre recursos completamente aislados (dos EC2 distintas, dos Elastic IP distintas) sin que un entorno interfiera en el otro.
+- Mantener el costo bajo: Terraform destruye o reutiliza recursos según el estado, evitando instancias huérfanas que incrementarían la factura de AWS.
+
+---
+
+### 9. Ansible frente a scripts Bash tradicionales
+
+**¿Qué?**
+
+Ansible es una herramienta de automatización de configuración agentless que usa YAML (Playbooks) para describir el estado deseado de los servidores. Se comunica solo vía SSH y Python en el nodo destino, sin instalar agentes adicionales. El playbook `provision-k3s.yml` instala K3s, Helm, cert-manager y kube-prometheus-stack en la EC2 recién provisionada por Terraform, y extrae el kubeconfig para que el siguiente paso del pipeline pueda ejecutar `helm upgrade`.
+
+**¿Por qué Ansible frente a scripts Bash?**
+- **Idempotencia nativa:** los módulos de Ansible (`apt`, `copy`, `helm`) verifican el estado actual antes de actuar. Un script Bash reinstalaría K3s en cada deploy; Ansible lo omite si ya está instalado con la versión correcta, reduciendo el tiempo de provisión en runs posteriores.
+- **Legibilidad y mantenimiento:** un Playbook YAML es auto-documentado. Un script equivalente que instale K3s + Helm + cert-manager + kube-prometheus-stack escalaría a cientos de líneas con condicionales anidados y comprobaciones de exit code difíciles de depurar en el output de GitHub Actions.
+- **Manejo de errores estructurado:** Ansible detiene la ejecución en la task exacta que falla y reporta su nombre y causa, sin necesidad de `set -e`, trampas de señal ni bloques `if [ $? -ne 0 ]` manuales.
+- **Agentless:** solo requiere acceso SSH con la clave privada almacenada en GitHub Secrets (`EC2_SSH_KEY`). No se instala ningún agente en la EC2, lo que simplifica la imagen base Ubuntu 22.04 y reduce la superficie de ataque.
+- **Variables por entorno:** el mismo playbook sirve para dev y prod cambiando solo un fichero de variables (`namespace`, `registry`, `réplicas`), sin duplicar la lógica ni mantener dos scripts paralelos.
+
+**¿Para qué?**
+- Garantizar que la EC2 quede en el estado correcto (K3s activo, namespaces `filmstars-dev`/`filmstars-prod` y `monitoring-dev`/`monitoring-prod` creados, Helm charts instalados) antes de que el paso siguiente ejecute `helm upgrade filmstars`.
+- Ejecutar la provisión completa desde el runner `ubuntu-latest` de GitHub Actions sin ningún prerequisito en el servidor destino más allá de SSH habilitado y Python disponible.
+- Permitir que el equipo agregue nuevas tasks (configurar `cert-manager`, aplicar `NetworkPolicy`, instalar exportadores adicionales) en el mismo Playbook sin crear dependencias de orden entre scripts separados.
+
+---
+
+### 10. Prometheus/Grafana como stack de observabilidad
+
+**¿Qué?**
+
+Prometheus es un sistema de monitoreo y alertas basado en series de tiempo con modelo pull: consulta periódicamente los endpoints `/metrics` de cada servicio. Grafana es la capa de visualización de dashboards. Ambos se despliegan vía el chart `kube-prometheus-stack` en los namespaces `monitoring-dev` y `monitoring-prod` de cada cluster K3s, provisionados automáticamente por Ansible en cada deploy.
+
+**¿Por qué Prometheus + Grafana frente a Datadog, CloudWatch o ELK?**
+- **Sin costo por métrica:** Datadog y New Relic cobran por host o por serie de tiempo ingestada; Prometheus corre dentro del mismo cluster sin datos que salgan a servicios externos de pago.
+- **Integración nativa con K3s:** `kube-prometheus-stack` instala automáticamente Prometheus Operator, Node Exporter, kube-state-metrics y AlertManager, cubriendo métricas de nodo, pod y recursos de Kubernetes sin ninguna configuración adicional en los microservicios.
+- **Modelo pull:** Prometheus consulta los endpoints `/metrics` de cada microservicio NestJS en lugar de que los servicios empujen datos hacia un collector. Esto elimina la dependencia de red saliente del servicio y facilita el debugging local sin necesidad de un agente corriendo en cada contenedor.
+- **Grafana como capa separable:** permite agregar fuentes de datos adicionales (Loki para logs, Jaeger para trazas distribuidas) sin cambiar la herramienta de dashboards ni reentrenar al equipo.
+- **Un solo `helm upgrade`** instala y mantiene sincronizadas las versiones de Prometheus Operator, AlertManager, Node Exporter, kube-state-metrics y Grafana. CloudFormation + CloudWatch requeriría configurar IAM roles, exportadores de instancia, políticas de retención y dashboards de forma separada.
+- **Gate de deploy integrado:** el job `deploy-dev` y `deploy-prod` validan vía HTTP que Grafana responde en el puerto 3000 antes de declarar el despliegue como exitoso. Si no responde, se ejecuta `helm rollback filmstars` automáticamente.
+
+**¿Para qué?**
+- Confirmar que el despliegue fue exitoso: la verificación HTTP de Grafana es el gate final de cada job de deploy; un deploy sin observabilidad funcional se considera fallido y se revierte.
+- Monitorear en tiempo real CPU y memoria de pods, latencia de solicitudes al API Gateway, estado de las colas RabbitMQ y disponibilidad de las instancias PostgreSQL sin instrumentación adicional en el código de los servicios.
+- Proveer dashboards preconfigurados para ambos entornos desde el primer deploy, incluidos como ConfigMaps en el Helm chart, sin pasos manuales post-despliegue por parte del equipo.
 
 ---
 
