@@ -243,7 +243,8 @@ jobs:
       ANSIBLE_DIR: infra/ansible
       K3S_ENV: dev
       K8S_NAMESPACE: filmstars-dev
-      MONITORING_NAMESPACE: monitoring
+      MONITORING_NAMESPACE: monitoring-dev
+      MONITORING_RELEASE: monitoring-dev
       VALUES_FILE: ./k3s-deploy/values-dev.yaml
       MONITORING_VALUES_FILE: ./k3s-deploy/monitoring-values-dev.yaml
 
@@ -350,9 +351,10 @@ jobs:
         run: |
           helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
           helm repo update
-          helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+          helm upgrade --install "${MONITORING_RELEASE}" prometheus-community/kube-prometheus-stack \
             --namespace "${MONITORING_NAMESPACE}" \
             --create-namespace \
+            --force \
             --values "${MONITORING_VALUES_FILE}" \
             --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}" \
             --set grafana.ingress.hosts[0]="grafana-dev.${PUBLIC_IP}.nip.io" \
@@ -419,19 +421,21 @@ jobs:
             exit 1
           fi
 
-          SECRET_PATCH=$(jq -cn \
-            --arg user "admin" \
-            --arg password "$GRAFANA_PASSWORD" \
-            '{stringData: {"admin-user": $user, "admin-password": $password}}')
-          kubectl patch secret monitoring-grafana \
-            -n "${MONITORING_NAMESPACE}" \
-            --type merge \
-            -p "$SECRET_PATCH"
+          cat <<EOF | kubectl apply --server-side --force-conflicts -f -
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: ${MONITORING_RELEASE}-grafana
+            namespace: ${MONITORING_NAMESPACE}
+          stringData:
+            admin-user: admin
+            admin-password: ${GRAFANA_PASSWORD}
+          EOF
 
-          GRAFANA_PASSWORD=$(kubectl -n "${MONITORING_NAMESPACE}" get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)
+          GRAFANA_PASSWORD=$(kubectl -n "${MONITORING_NAMESPACE}" get secret "${MONITORING_RELEASE}-grafana" -o jsonpath='{.data.admin-password}' | base64 -d)
           echo "Grafana admin password length: ${#GRAFANA_PASSWORD}"
-          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
-          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
+          kubectl rollout status "deployment/${MONITORING_RELEASE}-grafana" -n "${MONITORING_NAMESPACE}" --timeout=300s
+          kubectl exec -n "${MONITORING_NAMESPACE}" "deploy/${MONITORING_RELEASE}-grafana" -c grafana -- \
             /usr/share/grafana/bin/grafana cli \
             --homepath /usr/share/grafana \
             --config /etc/grafana/grafana.ini \
@@ -481,7 +485,8 @@ jobs:
       ANSIBLE_DIR: infra/ansible
       K3S_ENV: prod
       K8S_NAMESPACE: filmstars-prod
-      MONITORING_NAMESPACE: monitoring
+      MONITORING_NAMESPACE: monitoring-prod
+      MONITORING_RELEASE: monitoring-prod
       VALUES_FILE: ./k3s-deploy/values-prod.yaml
       MONITORING_VALUES_FILE: ./k3s-deploy/monitoring-values-prod.yaml
 
@@ -588,9 +593,10 @@ jobs:
         run: |
           helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
           helm repo update
-          helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+          helm upgrade --install "${MONITORING_RELEASE}" prometheus-community/kube-prometheus-stack \
             --namespace "${MONITORING_NAMESPACE}" \
             --create-namespace \
+            --force \
             --values "${MONITORING_VALUES_FILE}" \
             --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}" \
             --set grafana.ingress.hosts[0]="grafana.${PUBLIC_IP}.nip.io" \
@@ -660,19 +666,21 @@ jobs:
             exit 1
           fi
 
-          SECRET_PATCH=$(jq -cn \
-            --arg user "admin" \
-            --arg password "$GRAFANA_PASSWORD" \
-            '{stringData: {"admin-user": $user, "admin-password": $password}}')
-          kubectl patch secret monitoring-grafana \
-            -n "${MONITORING_NAMESPACE}" \
-            --type merge \
-            -p "$SECRET_PATCH"
+          cat <<EOF | kubectl apply --server-side --force-conflicts -f -
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: ${MONITORING_RELEASE}-grafana
+            namespace: ${MONITORING_NAMESPACE}
+          stringData:
+            admin-user: admin
+            admin-password: ${GRAFANA_PASSWORD}
+          EOF
 
-          GRAFANA_PASSWORD=$(kubectl -n "${MONITORING_NAMESPACE}" get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)
+          GRAFANA_PASSWORD=$(kubectl -n "${MONITORING_NAMESPACE}" get secret "${MONITORING_RELEASE}-grafana" -o jsonpath='{.data.admin-password}' | base64 -d)
           echo "Grafana admin password length: ${#GRAFANA_PASSWORD}"
-          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
-          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
+          kubectl rollout status "deployment/${MONITORING_RELEASE}-grafana" -n "${MONITORING_NAMESPACE}" --timeout=300s
+          kubectl exec -n "${MONITORING_NAMESPACE}" "deploy/${MONITORING_RELEASE}-grafana" -c grafana -- \
             /usr/share/grafana/bin/grafana cli \
             --homepath /usr/share/grafana \
             --config /etc/grafana/grafana.ini \
