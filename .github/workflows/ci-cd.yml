@@ -330,6 +330,11 @@ jobs:
       - name: Setup Helm
         uses: azure/setup-helm@v4
 
+      - name: Cleanup stuck Helm releases
+        run: |
+          kubectl delete secret -l "owner=helm,status=pending-upgrade" --all-namespaces --ignore-not-found || true
+          kubectl delete secret -l "owner=helm,status=pending-install" --all-namespaces --ignore-not-found || true
+
       - name: Install cert-manager
         run: |
           helm repo add jetstack https://charts.jetstack.io
@@ -562,6 +567,11 @@ jobs:
 
       - name: Setup Helm
         uses: azure/setup-helm@v4
+
+      - name: Cleanup stuck Helm releases
+        run: |
+          kubectl delete secret -l "owner=helm,status=pending-upgrade" --all-namespaces --ignore-not-found || true
+          kubectl delete secret -l "owner=helm,status=pending-install" --all-namespaces --ignore-not-found || true
 
       - name: Install cert-manager
         run: |
