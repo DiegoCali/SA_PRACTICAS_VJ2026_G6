@@ -358,7 +358,30 @@ jobs:
         run: |
           kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
           kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
-            /usr/share/grafana/bin/grafana cli admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"
+            /usr/share/grafana/bin/grafana cli \
+            --homepath /usr/share/grafana \
+            --config /etc/grafana/grafana.ini \
+            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"
+
+      - name: Verify Grafana login
+        run: |
+          set -euo pipefail
+          kubectl -n "${MONITORING_NAMESPACE}" port-forward svc/monitoring-grafana 3000:80 >/tmp/grafana-port-forward.log 2>&1 &
+          PF_PID=$!
+          cleanup() {
+            kill "$PF_PID" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          sleep 5
+          HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
+            -H 'Content-Type: application/json' \
+            -X POST 'http://127.0.0.1:3000/login' \
+            --data '{"user":"admin","password":"${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"}')
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Grafana login verification failed with HTTP $HTTP_CODE"
+            cat /tmp/grafana-login-response.json
+            exit 1
+          fi
 
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
@@ -547,7 +570,30 @@ jobs:
         run: |
           kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
           kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
-            /usr/share/grafana/bin/grafana cli admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"
+            /usr/share/grafana/bin/grafana cli \
+            --homepath /usr/share/grafana \
+            --config /etc/grafana/grafana.ini \
+            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"
+
+      - name: Verify Grafana login
+        run: |
+          set -euo pipefail
+          kubectl -n "${MONITORING_NAMESPACE}" port-forward svc/monitoring-grafana 3000:80 >/tmp/grafana-port-forward.log 2>&1 &
+          PF_PID=$!
+          cleanup() {
+            kill "$PF_PID" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          sleep 5
+          HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
+            -H 'Content-Type: application/json' \
+            -X POST 'http://127.0.0.1:3000/login' \
+            --data '{"user":"admin","password":"${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"}')
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Grafana login verification failed with HTTP $HTTP_CODE"
+            cat /tmp/grafana-login-response.json
+            exit 1
+          fi
 
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
