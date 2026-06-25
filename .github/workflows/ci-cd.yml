@@ -347,7 +347,14 @@ jobs:
             --wait \
             --timeout 300s
 
+      - name: Pre-check cluster before monitoring
+        run: |
+          kubectl cluster-info
+          kubectl get nodes -o wide
+          kubectl wait --for=condition=Ready nodes --all --timeout=180s
+
       - name: Install monitoring stack
+        timeout-minutes: 20
         run: |
           helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
           helm repo update
@@ -589,7 +596,14 @@ jobs:
             --wait \
             --timeout 300s
 
+      - name: Pre-check cluster before monitoring
+        run: |
+          kubectl cluster-info
+          kubectl get nodes -o wide
+          kubectl wait --for=condition=Ready nodes --all --timeout=180s
+
       - name: Install monitoring stack
+        timeout-minutes: 20
         run: |
           helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
           helm repo update
