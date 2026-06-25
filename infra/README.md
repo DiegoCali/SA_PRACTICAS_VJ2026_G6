@@ -2,6 +2,57 @@
 
 Este directorio contiene toda la Infraestructura como Código (IaC) que aprovisiona y configura los servidores donde corre FilmStars en AWS. El objetivo es que **nadie haga clic manual en la consola de AWS**: todo el hardware se crea con Terraform y todo el software del servidor se instala con Ansible, disparado automáticamente por el pipeline de GitHub Actions.
 
+## Terraform: qué es y cómo funciona
+
+### Definición
+
+Terraform es una herramienta de Infraestructura como Código (IaC) de HashiCorp. Permite describir la infraestructura en archivos de texto con sintaxis **HCL (HashiCorp Configuration Language)** y delegar en Terraform la tarea de crearla, modificarla o destruirla en el proveedor (AWS, GCP, Azure, etc.).
+
+### Paradigma declarativo vs imperativo
+
+| | Declarativo (Terraform) | Imperativo (scripts Bash/AWS CLI) |
+|---|---|---|
+| El operador describe | **qué** debe existir | **cómo** crearlo paso a paso |
+| Cambios en la config | Terraform calcula el diff y aplica solo lo necesario | El script reejecutado puede crear duplicados o fallar |
+| Idempotencia | Nativa: `apply` dos veces = mismo resultado | Manual: hay que proteger con `if/else` |
+
+### Ciclo de vida
+
+```
+terraform init    # descarga providers y configura el backend remoto
+terraform plan    # calcula el diff entre el estado actual y el código
+terraform apply   # ejecuta el diff sobre el proveedor (AWS en este caso)
+terraform destroy # elimina todos los recursos que gestiona este workspace
+```
+
+### Gestión del archivo de estado (`.tfstate`)
+
+El **state file** es la pieza central de Terraform: registra qué recursos existen realmente en el proveedor y con qué atributos. Sin él, Terraform no puede calcular diferencias ni sabe qué borrar.
+
+- **Local**: `.tfstate` en disco — válido solo para trabajo individual; cualquier otro runner que corra `apply` parte de cero y crea recursos duplicados.
+- **Remoto (S3 + DynamoDB)**: el archivo vive en S3 (versionado, cifrado); DynamoDB provee un lock distribuido que impide que dos `apply` simultáneos corrompan el estado. En FilmStars, `infra/bootstrap/` crea este backend una sola vez; los ambientes `dev` y `prod` usan el mismo bucket con claves de estado separadas (`dev/terraform.tfstate` y `prod/terraform.tfstate`).
+
+```
+S3 bucket (filmstars-tfstate)
+├── dev/terraform.tfstate    ← estado del ambiente de desarrollo
+└── prod/terraform.tfstate   ← estado del ambiente de producción
+
+DynamoDB (filmstars-tfstate-lock)
+└── LockID = "filmstars-tfstate/dev/terraform.tfstate"  ← mientras corre apply en dev
+```
+
+### Módulos
+
+Los módulos son bloques reutilizables de recursos relacionados. En FilmStars:
+- `modules/vpc` — red (VPC, Subnet, Internet Gateway, Security Group).
+- `modules/k3s-node` — servidor (clave SSH, AMI Ubuntu, EC2, Elastic IP).
+
+Los environments `dev` y `prod` llaman a los mismos módulos con distintos valores de CIDR e `instance_type`.
+
+> **Captura:** consola de AWS EC2 mostrando la instancia, la Elastic IP y el Security Group creados por Terraform.
+
+---
+
 ## 1. Resumen / Arquitectura
 
 **Importante: no se usa Amazon EKS.** Se usa **k3s**, una distribución ligera de Kubernetes que se instala dentro de una sola instancia EC2 normal. No hay control plane gestionado por AWS ni node groups - el "clúster" completo (control plane + pods) vive en una única VM por ambiente. Se eligió así porque:
@@ -121,6 +172,49 @@ Ambos usan los mismos dos módulos; lo único que cambia es la configuración:
 | State key (S3) | `dev/terraform.tfstate` | `prod/terraform.tfstate` |
 
 > Nota histórica: en dev empezamos con `t3.small` y los pods quedaban en `Pending`/`CrashLoopBackOff` por falta de memoria. `t3.medium` es el mínimo recomendado para correr k3s + todos los pods de FilmStars (microservicios + Postgres + RabbitMQ) cómodamente.
+
+## Ansible: qué es y cómo funciona
+
+### Definición
+
+Ansible es una herramienta de automatización de configuración **agentless**: describe el estado deseado de uno o varios servidores en archivos YAML (Playbooks) y los aplica conectándose por **SSH** al nodo destino. No requiere instalar ningún daemon ni agente en el servidor — solo necesita Python disponible en él.
+
+### Modelo de conexión
+
+```
+Runner de GitHub Actions
+   │
+   └─ SSH (puerto 22, clave privada de GitHub Secrets)
+         │
+         └─ EC2 Ubuntu 22.04
+               └─ Python 3 (preinstalado en la AMI)
+                     └─ Módulos de Ansible ejecutan las tareas
+```
+
+El runner actúa como **control node**; la EC2 es el **managed node**. Toda la lógica corre en el managed node pero es orquestada desde el control node.
+
+### Conceptos clave
+
+| Concepto | Descripción | Ejemplo en FilmStars |
+|---|---|---|
+| **Inventory** | Lista de hosts destino | `inventory/hosts.ini` con la IP de la EC2 (generado dinámicamente en CI) |
+| **Playbook** | Archivo YAML que orquesta plays | `playbooks/provision-k3s.yml` |
+| **Play** | Mapa hosts → tasks | `hosts: k3s` en `provision-k3s.yml` |
+| **Task** | Unidad mínima de acción | `apt: name=curl state=present` |
+| **Role** | Agrupación reutilizable de tasks, handlers y templates | `roles/common`, `roles/k3s-server`, `roles/helm` |
+| **Handler** | Task que solo se ejecuta si otra la notifica (ej. reiniciar un servicio) | reinicio de k3s si cambia su config |
+
+### Idempotencia
+
+Cada módulo de Ansible compara el estado actual con el deseado antes de actuar:
+- `apt: state=present` solo instala el paquete si no existe.
+- El rol `k3s-server` usa `creates: /usr/local/bin/k3s` — si el binario ya existe, Ansible salta el paso de instalación.
+
+Esto hace que ejecutar el mismo playbook dos veces produzca exactamente el mismo resultado sin efectos secundarios.
+
+> **Captura:** salida del terminal del playbook `provision-k3s.yml` con los tres roles (`common`, `k3s-server`, `helm`) completados y el resumen `ok=X changed=Y unreachable=0 failed=0`.
+
+---
 
 ## 5. Ansible: configuración del servidor
 

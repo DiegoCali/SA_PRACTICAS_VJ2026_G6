@@ -2,62 +2,7 @@
 
 ## Diagrama de Arquitectura (Bloques)
 
-```mermaid
-graph LR
-    Dev["GitHub<br/>push develop/release-*"] --> Actions["GitHub Actions<br/>CI/CD"]
-
-    subgraph Registries
-        Hub["Docker Hub<br/>filmstars-*:<br/>develop-SHA"]
-        Harbor["Harbor<br/>filmstars/*:<br/>vX.Y.Z"]
-    end
-
-    Actions --> Hub
-    Actions --> Harbor
-
-    Hub --> Local["diego-desktop<br/>(self-hosted runner)"]
-
-    subgraph K3s["K3s Cluster - AWS EC2 (release-*)"]
-        subgraph NS["Namespace: filmstars-prod"]
-            Ingress["Traefik Ingress<br/>IP.nip.io + TLS"]
-            Client["client:80"]
-            GW["api-gateway:3000"]
-            AuthSvc["auth-service:3002/50052"]
-            AdminSvc["admin-service:3004/50056"]
-            UbicFunc["ubicacion-funciones:3001/50051"]
-            PelCat["peliculas-categoria:3002/50053"]
-            CompBol["compra-boletos:3003/50054"]
-            SelAsi["seleccion-asientos:3001/50051"]
-            RabbitMQ["rabbitmq:5672/15672"]
-
-            DB1["auth-db:5434"]
-            DB2["ubicacion-funciones-db:5432"]
-            DB3["peliculas-categoria-db:5433"]
-            DB4["compra-boletos-db:5435"]
-            DB5["seleccion-asientos-db:5436"]
-        end
-    end
-
-    Ingress --> Client
-    Ingress --> GW
-    GW --> AuthSvc
-    GW --> UbicFunc
-    GW --> PelCat
-    GW --> CompBol
-    GW --> SelAsi
-    GW --> AdminSvc
-    UbicFunc --> DB2
-    PelCat --> DB3
-    AuthSvc --> DB1
-    CompBol --> DB4
-    SelAsi --> DB5
-    CompBol --> RabbitMQ
-    SelAsi --> RabbitMQ
-    PelCat --> RabbitMQ
-
-    subgraph Staging["Staging - diego-desktop (develop)"]
-        LocalCompose["docker-compose.prod.yml<br/>pull-only desde Docker Hub"]
-    end
-```
+![Arquitectura](diagramas/Arquitectura.svg)
 
 ## Diagrama de Flujo CI/CD
 
@@ -66,24 +11,45 @@ flowchart TD
     Push["Push a GitHub<br/>(develop / release-*)"]
     Push --> Version
 
-    Version["Job: version<br/>develop → develop-SHA<br/>release-* → vX.Y.Z"]
+    Version["Job: version<br/>develop → SHA<br/>release-* → vX.Y.Z"]
     Version --> Test
 
-    Test["Job: test (matrix x7)<br/>- pnpm install<br/>- test:cov<br/>- Coverage >= 75%"]
+    Test["Job: test (matrix ×7)<br/>pnpm install + test:cov<br/>Coverage ≥ 75%"]
     Test --> TestReport
 
-    TestReport["Job: test-report<br/>- HTML report<br/>- Validar coverage"]
+    TestReport["Job: test-report<br/>HTML report + artefacto"]
     TestReport --> Build
 
-    Build["Job: build (matrix x8)<br/>develop → Docker Hub<br/>release-* → Harbor<br/>Tag: sin latest"]
+    Build["Job: build (matrix ×8)<br/>develop → Docker Hub<br/>release-* → Harbor<br/>Tag: sin latest"]
     Build --> BuildReport
 
-    BuildReport["Job: build-report<br/>- HTML report"]
-    BuildReport --> CondBranch{"Que rama?"}
+    BuildReport["Job: build-report<br/>HTML report"]
+    BuildReport --> Fork{"¿Qué rama?"}
 
-    CondBranch -->|"develop"| DeployLocal["deploy-local<br/>self-hosted runner<br/>docker compose pull + up"]
+    Fork -->|"develop"| TFDev
+    Fork -->|"release-*"| TFProd
 
-    CondBranch -->|"release-*"| DeployK3s["deploy-k3s<br/>- helm upgrade --install<br/>- --wait --atomic<br/>- rollback si falla"]
+    subgraph DevDeploy["Job: deploy-dev"]
+        TFDev["Terraform init + apply<br/>EC2 dev + VPC + EIP<br/>captura IP pública"]
+        TFDev --> AnsibleDev
+        AnsibleDev["Ansible provision-k3s.yml<br/>K3s + cert-manager<br/>kube-prometheus-stack → monitoring-dev"]
+        AnsibleDev --> HelmDev
+        HelmDev["helm upgrade filmstars<br/>namespace: filmstars-dev<br/>imágenes: Docker Hub"]
+        HelmDev --> VerifyDev{"¿OK?"}
+        VerifyDev -->|"Sí"| DoneDev["filmstars-dev activo<br/>+ monitoreo-dev"]
+        VerifyDev -->|"No"| RollbackDev["helm rollback filmstars"]
+    end
+
+    subgraph ProdDeploy["Job: deploy-prod"]
+        TFProd["Terraform init + apply<br/>EC2 prod + VPC + EIP<br/>captura IP pública"]
+        TFProd --> AnsibleProd
+        AnsibleProd["Ansible provision-k3s.yml<br/>K3s + cert-manager<br/>kube-prometheus-stack → monitoring-prod"]
+        AnsibleProd --> HelmProd
+        HelmProd["helm upgrade filmstars<br/>namespace: filmstars-prod<br/>imágenes: Harbor"]
+        HelmProd --> VerifyProd{"¿OK?"}
+        VerifyProd -->|"Sí"| DoneProd["filmstars-prod activo<br/>+ monitoreo-prod"]
+        VerifyProd -->|"No"| RollbackProd["helm rollback filmstars"]
+    end
 ```
 
 ## GitHub Secrets
@@ -196,22 +162,23 @@ sudo cat /etc/rancher/k3s/k3s.yaml
 
 | Rama | Test | Build & Push | Deploy | Destino | Registry |
 |---|---|---|---|---|---|
-| `develop` | Si | Si | `deploy-local` | diego-desktop (self-hosted) | Docker Hub |
-| `release-*` | Si | Si | `deploy-k3s` | K3s (AWS EC2) | Harbor |
+| `develop` | Si | Si | `deploy-dev` | AWS EC2 dev (ubuntu-latest) | Docker Hub |
+| `release-*` | Si | Si | `deploy-prod` | AWS EC2 prod (ubuntu-latest) | Harbor |
 | Otras / PRs | Si | No | No | Solo validacion | N/A |
 
 ### En push a `develop`:
 1. Se extrae tag: SHA completo del commit (`github.sha`)
 2. Se ejecutan tests de todos los servicios
-3. Se buildean imagenes y se suben a Docker Hub
-4. Se despliega en **diego-desktop** (self-hosted runner) con `docker-compose.prod.yml`
+3. Se buildean imagenes y se suben a **Docker Hub**
+4. `deploy-dev` aprovisiona EC2 dev via Terraform + Ansible, despliega con `helm upgrade filmstars` en namespace `filmstars-dev`
+5. Si falla: `helm rollback` automatico
 
 ### En push a `release-*` (ej: `release-V1.0.0`):
 1. Se extrae version y se convierte a minusculas: `release-V1.0.0` → `v1.0.0`
 2. Se ejecutan tests de todos los servicios
-3. Se buildean imagenes y se suben a Harbor (proyecto `filmstars`)
-4. Se despliega en K3s via Helm con `--wait --atomic`
-5. Si falla: rollback automatico
+3. Se buildean imagenes y se suben a **Harbor** (proyecto `filmstars`)
+4. `deploy-prod` aprovisiona EC2 prod via Terraform + Ansible, despliega con `helm upgrade filmstars` en namespace `filmstars-prod`
+5. Si falla: `helm rollback` automatico
 
 ## Deploy K3s (Kubernetes)
 
@@ -425,23 +392,19 @@ El script `scripts/test-single.sh` ejecuta tests unitarios y valida cobertura pa
 ./scripts/test-single.sh <service-name>
 ```
 
-## Self-Hosted Runner (Staging Local)
+## Deploy dev (rama develop)
 
-El runner `diego-desktop` funciona como entorno de staging para la rama `develop`.
+Ambos jobs de deploy (`deploy-dev` y `deploy-prod`) corren en runners **ubuntu-latest** (GitHub-hosted). No hay self-hosted runners.
 
-| Propiedad | Valor |
-|---|---|
-| Nombre | `diego-desktop` |
-| Labels | `self-hosted`, `Linux`, `X64`, `docker`, `develop` |
-| Tipo | GitHub Actions self-hosted runner |
+### Como funciona deploy-dev
 
-### Como funciona el deploy local
-
-1. El workflow detecta push a `develop`
-2. El runner hace checkout del repositorio
-3. Hace login a Docker Hub
-4. Ejecuta `docker compose -f docker-compose.prod.yml pull` con `IMAGE_TAG=develop-<sha>`
-5. Ejecuta `docker compose -f docker-compose.prod.yml up -d --remove-orphans`
+1. GitHub Actions detecta push a `develop`
+2. **Terraform** provisiona la infraestructura AWS: VPC, EC2 t3.medium, EIP, Security Groups (environment: dev)
+3. Espera a que SSH esté disponible en la EC2
+4. **Ansible** (`provision-k3s.yml`) instala K3s, cert-manager y kube-prometheus-stack en namespace `monitoring-dev`
+5. Copia kubeconfig desde la EC2 al runner via SCP
+6. **Helm** despliega `filmstars` en namespace `filmstars-dev` con imágenes de Docker Hub
+7. Verifica rollout + valida Grafana via HTTP; rollback automático si falla
 
 ## Imagenes Docker
 
@@ -514,7 +477,7 @@ k3s-deploy/                         # Helm charts para K3s
   namespaces/                       # Namespace manifests
   services/                         # External services
 
-docker-compose.prod.yml             # Deploy develop (self-hosted)
+docker-compose.prod.yml             # Referencia local (no usado en CI/CD; el pipeline usa Helm en K3s)
 Dockerfile.client                   # Frontend
 src/<service>/Dockerfile            # Backend services
 ```

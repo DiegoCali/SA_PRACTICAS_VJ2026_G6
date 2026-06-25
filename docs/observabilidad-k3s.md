@@ -12,6 +12,69 @@ La idea es tener dos cosas:
 En este proyecto no se crean imagenes propias de `Prometheus` ni de `Grafana`.
 Ambos se instalan en Kubernetes con Helm usando el chart oficial `kube-prometheus-stack`.
 
+## Qué es y cómo funciona
+
+### Prometheus — modelo de series temporales y scraping
+
+**Prometheus** es una base de datos de series temporales diseñada para monitoreo. Una **serie temporal** es una secuencia de pares `(timestamp, valor numérico)` identificados de forma única por un **nombre de métrica** y un conjunto de **etiquetas (labels)**:
+
+```
+filmstars_ticket_validations_total{resultado="ok", metodo="ValidateTicket"} 142 @1718000000
+filmstars_ticket_validations_total{resultado="error", metodo="ValidateTicket"} 3 @1718000000
+```
+
+El nombre identifica qué se mide; las etiquetas permiten filtrar y agrupar al consultar.
+
+**Modelo pull (scraping activo):** Prometheus no recibe datos — los va a buscar. Cada cierto intervalo (15 segundos por defecto), hace peticiones `HTTP GET` a los endpoints `/metrics` de cada target configurado. Los targets publican sus métricas en formato de texto plano (formato Prometheus Exposition Format) y no necesitan conocer la dirección de Prometheus.
+
+```
+Prometheus
+  └─ cada 15s → HTTP GET http://api-gateway:3000/metrics
+                           → respuesta texto plano con métricas
+```
+
+**PromQL** es el lenguaje de consulta de Prometheus. Permite agregar, filtrar y calcular sobre las series temporales. Ejemplos aplicados a FilmStars:
+
+```promql
+# Tasa de validaciones exitosas en los últimos 5 minutos
+rate(filmstars_ticket_validations_total{resultado="ok"}[5m])
+
+# Uso de CPU por pod
+rate(container_cpu_usage_seconds_total{namespace="filmstars-prod"}[5m])
+
+# Memoria por pod en MB
+container_memory_working_set_bytes{namespace="filmstars-prod"} / 1024 / 1024
+```
+
+**Prometheus Operator + ServiceMonitor:** en Kubernetes, gestionar la lista de targets a mano es inviable (los pods cambian de IP). El Operator extiende la API de Kubernetes con el CRD `ServiceMonitor`. El chart de FilmStars crea un `ServiceMonitor` que le dice al Operator "scrapea todos los Services con label `app: api-gateway` en el namespace `filmstars-{dev|prod}`". El Operator lo traduce automáticamente a configuración de Prometheus sin editar ningún fichero YAML de scrape manualmente.
+
+### Grafana — aprovisionamiento de métricas en tableros
+
+**Grafana** es la capa de visualización. No recolecta datos — consulta fuentes de datos externas (Prometheus, Loki, Jaeger, etc.) y renderiza los resultados en paneles interactivos.
+
+Conceptos clave:
+
+| Concepto | Descripción |
+|---|---|
+| **Data source** | Conexión a una fuente de datos. Se configura una vez; todos los dashboards la usan. En FilmStars: Prometheus en `http://prometheus-server:9090`. |
+| **Dashboard** | Colección de paneles con un tema común. Ejemplo: `FilmStars Overview`. |
+| **Panel** | Visualización individual (gráfico de líneas, gauge, tabla). Cada panel ejecuta una query PromQL. |
+| **Aprovisionamiento declarativo** | Dashboards y data sources se definen como ConfigMaps JSON. Grafana los carga al arrancar sin pasos manuales en la UI. En FilmStars: `k3s-deploy/templates/grafana-dashboard.yaml`. |
+
+El flujo de datos en producción es:
+
+```
+api-gateway /metrics
+      │
+      ▼ (scraping cada 15s)
+ Prometheus (almacena series temporales)
+      │
+      ▼ (query PromQL en tiempo real)
+  Grafana (dibuja paneles → Dashboard "FilmStars Overview")
+```
+
+---
+
 ## Como funciona la arquitectura
 
 El flujo completo queda asi:
@@ -252,6 +315,8 @@ helm upgrade --install filmstars ./k3s-deploy/ \
 
 ## Como entrar a Grafana
 
+> **Captura:** pantalla de login de Grafana (`grafana.<IP>.nip.io`) y vista general de dashboards disponibles tras autenticarse.
+
 Grafana se publica por Ingress.
 
 Hosts esperados:
@@ -288,6 +353,8 @@ El dashboard base `FilmStars Overview` muestra:
 - memoria por pod
 - boletos validados por minuto
 - estado del Ingress de la aplicacion
+
+![alt text](assets/captura-grafana.jpeg)
 
 Interpretacion de cada panel:
 
