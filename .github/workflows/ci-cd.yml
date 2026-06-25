@@ -373,10 +373,14 @@ jobs:
           }
           trap cleanup EXIT
           sleep 5
+          LOGIN_PAYLOAD=$(jq -cn \
+            --arg user "admin" \
+            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}" \
+            '{user: $user, password: $password}')
           HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
             -H 'Content-Type: application/json' \
             -X POST 'http://127.0.0.1:3000/login' \
-            --data '{"user":"admin","password":"${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"}')
+            --data "$LOGIN_PAYLOAD")
           if [ "$HTTP_CODE" != "200" ]; then
             echo "Grafana login verification failed with HTTP $HTTP_CODE"
             cat /tmp/grafana-login-response.json
@@ -585,10 +589,14 @@ jobs:
           }
           trap cleanup EXIT
           sleep 5
+          LOGIN_PAYLOAD=$(jq -cn \
+            --arg user "admin" \
+            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}" \
+            '{user: $user, password: $password}')
           HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
             -H 'Content-Type: application/json' \
             -X POST 'http://127.0.0.1:3000/login' \
-            --data '{"user":"admin","password":"${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"}')
+            --data "$LOGIN_PAYLOAD")
           if [ "$HTTP_CODE" != "200" ]; then
             echo "Grafana login verification failed with HTTP $HTTP_CODE"
             cat /tmp/grafana-login-response.json
