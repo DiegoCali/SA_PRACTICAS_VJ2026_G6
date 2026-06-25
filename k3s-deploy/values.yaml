@@ -170,6 +170,10 @@ global:
     maxReplicas: 5
     targetCPUUtilization: 70
 
+monitoring:
+  enabled: false
+  namespace: monitoring
+
 secrets:
   global:
     namespace: filmstars-prod
