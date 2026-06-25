@@ -101,11 +101,17 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RF-63 | Rechazo de boleto inválido | El sistema debe alertar al administrador cuando el boleto escaneado ya haya sido usado o no exista. | Alta |
 | RF-64 | Búsqueda avanzada de boletos | Ante una contingencia de lectura, el panel administrativo debe permitir buscar boletos por ID, rango de fechas y película. | Alta |
 | RF-65 | Validación manual por contingencia | Si el registro del boleto existe en el sistema y el cliente presenta un boleto físico verídico, el administrador debe poder forzar manualmente la validación del boleto. | Alta |
-| RF-66 | Pipeline CI/CD por ramas | El repositorio debe ejecutar flujos automatizados diferenciados para `develop` y `release`, incluyendo pruebas, publicación de imágenes y despliegue según el entorno destino. | Alta |
-| RF-67 | Despliegue develop por Docker Compose | Ante un push a la rama `develop`, el pipeline debe compilar imágenes, publicarlas en un registro privado y desplegarlas en una VM remota o local usando `docker compose pull` y `docker compose up -d`, sin `build` local en destino. | Alta |
-| RF-68 | Despliegue release en K3s sobre AWS | Ante un push a la rama `release`, el pipeline debe ejecutar pruebas unitarias con cobertura mínima del 75%, publicar imágenes inmutables en un registro privado y desplegarlas automáticamente sobre un clúster K3s montado en AWS. | Alta |
-| RF-69 | Exposición centralizada por Ingress | El entorno productivo debe exponer frontend y APIs mediante un recurso de Ingress que centralice la entrada de tráfico al clúster. | Alta |
-| RF-70 | Configuración por ConfigMaps y Secrets | La configuración estática debe gestionarse mediante ConfigMaps y la información sensible mediante Secrets nativos de Kubernetes, evitando variables embebidas en los Deployments. | Alta |
+| RF-66 | Escaneo de boleto por cámara | El panel de administración debe permitir activar la cámara del dispositivo para escanear el código QR de un boleto directamente desde la interfaz web y disparar la validación de forma automática. | Alta |
+| RF-67 | Pipeline CI/CD por ramas | El repositorio debe ejecutar flujos automatizados diferenciados para `develop` y `release`, incluyendo pruebas, publicación de imágenes y despliegue según el entorno destino. | Alta |
+| RF-68 | Despliegue develop por Docker Compose | Ante un push a la rama `develop`, el pipeline debe compilar imágenes, publicarlas en un registro privado y desplegarlas en una VM remota o local usando `docker compose pull` y `docker compose up -d`, sin `build` local en destino. | Alta |
+| RF-69 | Despliegue release en K3s sobre AWS | Ante un push a la rama `release`, el pipeline debe ejecutar pruebas unitarias con cobertura mínima del 75%, publicar imágenes inmutables en un registro privado y desplegarlas automáticamente sobre un clúster K3s montado en AWS. | Alta |
+| RF-70 | Exposición centralizada por Ingress | El entorno productivo debe exponer frontend y APIs mediante un recurso de Ingress que centralice la entrada de tráfico al clúster. | Alta |
+| RF-71 | Configuración por ConfigMaps y Secrets | La configuración estática debe gestionarse mediante ConfigMaps y la información sensible mediante Secrets nativos de Kubernetes, evitando variables embebidas en los Deployments. | Alta |
+| RF-72 | Monitoreo del clúster K3s | El sistema debe integrar Prometheus y Grafana mediante el chart `kube-prometheus-stack` en el namespace `monitoring`, recolectando métricas de pods, nodo EC2 y recursos de Kubernetes. | Alta |
+| RF-73 | Endpoint de métricas de aplicación | El `api-gateway` debe exponer el endpoint `/metrics` con contadores de validaciones de boletos (`filmstars_ticket_validations_total`) e histograma de latencia (`filmstars_ticket_validation_duration_seconds`). | Alta |
+| RF-74 | Dashboard personalizado de Grafana | Grafana debe incluir el dashboard `FilmStars Overview` con paneles de CPU por pod, memoria por pod, boletos validados por minuto y estado del Ingress. | Alta |
+| RF-75 | Aprovisionamiento declarativo de infraestructura | La infraestructura AWS (VPC, Subnet, Security Group, EC2, Elastic IP) debe crearse y actualizarse íntegramente mediante Terraform sin intervención manual en la consola de AWS. | Alta |
+| RF-76 | Configuración automatizada del servidor | La instalación de K3s y Helm en la instancia EC2 debe realizarse mediante Ansible ejecutado por el pipeline, sin pasos manuales de configuración en el servidor. | Alta |
 
 ## Requisitos No Funcionales (RNF)
 
@@ -162,6 +168,13 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RNF-49 | Protección de secretos en Kubernetes | Credenciales de base de datos, contraseñas de broker y llaves de firma JWT deben orquestarse mediante Secrets nativos de Kubernetes. | Seguridad | Alta |
 | RNF-50 | Flujo develop por pull remoto | El entorno de réplica local o staging debe desplegar exclusivamente imágenes descargadas desde el registro privado, evitando `build` local en la VM destino. | DevOps | Alta |
 | RNF-51 | Gate obligatorio de cobertura en release | El flujo `release` no debe desplegar si la suite de pruebas unitarias no alcanza una cobertura mínima del 75%. | Calidad | Alta |
+| RNF-52 | Disponibilidad del stack de monitoreo | Prometheus y Grafana deben mantenerse operativos en el clúster K3s y reiniciarse automáticamente ante fallos de pod, sin requerir intervención manual. | Disponibilidad | Alta |
+| RNF-53 | Persistencia del estado de Grafana | Los dashboards y el estado interno de Grafana deben persistirse en un volumen para sobrevivir a redeploys del chart sin pérdida de configuración. | Confiabilidad | Alta |
+| RNF-54 | Retención de métricas en Prometheus | Las métricas recolectadas por Prometheus deben retenerse durante un mínimo de 15 días en el entorno productivo para permitir análisis histórico. | Disponibilidad | Alta |
+| RNF-55 | Intervalo de scrape de métricas | Prometheus debe consultar el endpoint `/metrics` del `api-gateway` con un intervalo máximo de 30 segundos para garantizar frescura en los paneles de Grafana. | Rendimiento | Alta |
+| RNF-56 | Backend remoto de Terraform | El estado de Terraform debe almacenarse en un bucket S3 con versionado y bloqueo mediante DynamoDB para prevenir ejecuciones concurrentes que corrompan el estado. | Confiabilidad | Alta |
+| RNF-57 | Idempotencia del aprovisionamiento | Los playbooks de Ansible deben ser idempotentes, permitiendo su re-ejecución en servidores ya configurados sin provocar efectos secundarios ni reinstalaciones innecesarias. | Confiabilidad | Alta |
+| RNF-58 | Rollback automático ante fallo de despliegue | Si el despliegue de Helm supera el timeout o falla la verificación del rollout, el pipeline debe ejecutar `helm rollback` automáticamente al release anterior sin intervención manual. | Confiabilidad | Alta |
 
 ## Requisitos de Arquitectura e Infraestructura
 
@@ -176,3 +189,7 @@ A continuación, se documentan los Requisitos Funcionales (RF) y Requisitos No F
 | RAI-07 | Flujo develop con Docker Compose | Un push a `develop` debe desplegar el entorno de réplica local o staging en una VM remota o local mediante Docker Compose consumiendo imágenes del registro privado por `pull`. | Alta |
 | RAI-08 | Flujo release con promoción controlada | Un push a `release` debe ejecutar pruebas, validar cobertura, publicar imágenes inmutables en Harbor o Zot y desplegar automáticamente en K3s sobre AWS. | Alta |
 | RAI-09 | Registro privado del equipo | El equipo debe operar un registro privado de contenedores, como Harbor o Zot, para almacenar y distribuir imágenes de staging y producción. | Alta |
+| RAI-10 | Terraform como gestor de infraestructura AWS | Toda la infraestructura de red y cómputo en AWS debe definirse en módulos de Terraform versionados, con estado remoto en S3 y lock en DynamoDB. | Alta |
+| RAI-11 | Ansible para configuración de nodos K3s | La instalación de K3s, Helm y dependencias del servidor en cada EC2 debe automatizarse mediante roles de Ansible ejecutados por el pipeline, no por scripts ad hoc. | Alta |
+| RAI-12 | Stack de monitoreo en namespace dedicado | Prometheus y Grafana deben instalarse en un namespace `monitoring` separado del namespace de la aplicación, usando el chart oficial `kube-prometheus-stack`. | Alta |
+| RAI-13 | ServiceMonitor para auto-descubrimiento de métricas | El chart de FilmStars debe incluir un recurso `ServiceMonitor` que permita a Prometheus Operator descubrir y scrapear el endpoint `/metrics` del `api-gateway` sin configuración manual en Prometheus. | Alta |
