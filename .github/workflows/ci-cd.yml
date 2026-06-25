@@ -403,19 +403,38 @@ jobs:
           kubectl get ingress -n "${K8S_NAMESPACE}"
 
       - name: Sync and verify Grafana admin password
+        env:
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}
         run: |
           set -euo pipefail
           GRAFANA_HOST="grafana-dev.${PUBLIC_IP}.nip.io"
+          GRAFANA_PASSWORD=$(printf '%s' "$GRAFANA_ADMIN_PASSWORD" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          if [ -z "$GRAFANA_PASSWORD" ]; then
+            echo "::error::GRAFANA_ADMIN_PASSWORD_DEV is empty after trimming whitespace"
+            exit 1
+          fi
+
+          SECRET_PATCH=$(jq -cn \
+            --arg user "admin" \
+            --arg password "$GRAFANA_PASSWORD" \
+            '{stringData: {"admin-user": $user, "admin-password": $password}}')
+          kubectl patch secret monitoring-grafana \
+            -n "${MONITORING_NAMESPACE}" \
+            --type merge \
+            -p "$SECRET_PATCH"
+
+          GRAFANA_PASSWORD=$(kubectl -n "${MONITORING_NAMESPACE}" get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)
+          echo "Grafana admin password length: ${#GRAFANA_PASSWORD}"
           kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
           kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
             /usr/share/grafana/bin/grafana cli \
             --homepath /usr/share/grafana \
             --config /etc/grafana/grafana.ini \
-            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"
+            admin reset-admin-password "$GRAFANA_PASSWORD"
 
           LOGIN_PAYLOAD=$(jq -cn \
             --arg user "admin" \
-            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}" \
+            --arg password "$GRAFANA_PASSWORD" \
             '{user: $user, password: $password}')
           for i in $(seq 1 30); do
             HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
@@ -620,19 +639,38 @@ jobs:
           kubectl get ingress -n "${K8S_NAMESPACE}"
 
       - name: Sync and verify Grafana admin password
+        env:
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}
         run: |
           set -euo pipefail
           GRAFANA_HOST="grafana.${PUBLIC_IP}.nip.io"
+          GRAFANA_PASSWORD=$(printf '%s' "$GRAFANA_ADMIN_PASSWORD" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          if [ -z "$GRAFANA_PASSWORD" ]; then
+            echo "::error::GRAFANA_ADMIN_PASSWORD_PROD is empty after trimming whitespace"
+            exit 1
+          fi
+
+          SECRET_PATCH=$(jq -cn \
+            --arg user "admin" \
+            --arg password "$GRAFANA_PASSWORD" \
+            '{stringData: {"admin-user": $user, "admin-password": $password}}')
+          kubectl patch secret monitoring-grafana \
+            -n "${MONITORING_NAMESPACE}" \
+            --type merge \
+            -p "$SECRET_PATCH"
+
+          GRAFANA_PASSWORD=$(kubectl -n "${MONITORING_NAMESPACE}" get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)
+          echo "Grafana admin password length: ${#GRAFANA_PASSWORD}"
           kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
           kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
             /usr/share/grafana/bin/grafana cli \
             --homepath /usr/share/grafana \
             --config /etc/grafana/grafana.ini \
-            admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"
+            admin reset-admin-password "$GRAFANA_PASSWORD"
 
           LOGIN_PAYLOAD=$(jq -cn \
             --arg user "admin" \
-            --arg password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}" \
+            --arg password "$GRAFANA_PASSWORD" \
             '{user: $user, password: $password}')
           for i in $(seq 1 30); do
             HTTP_CODE=$(curl -s -o /tmp/grafana-login-response.json -w '%{http_code}' \
