@@ -210,6 +210,9 @@ En este proyecto, `Grafana` queda con persistencia habilitada tanto en `dev` com
 Eso permite conservar dashboards y estado entre redeploys.
 Para evitar inconsistencias entre el secret y la base interna de Grafana, el pipeline ejecuta un reset del usuario `admin` justo despues de instalar o actualizar el stack de monitoreo.
 
+Esto se hace porque, cuando Grafana ya tiene una base persistida, cambiar solo el secret o el valor de Helm no siempre actualiza el password real del usuario `admin` dentro de la base SQLite.
+Por eso el workflow no se limita a inyectar `grafana.adminPassword`: tambien sincroniza explicitamente el password dentro del contenedor y luego verifica el login real antes de continuar.
+
 Ejemplo:
 
 ```bash
@@ -262,6 +265,15 @@ Credenciales:
 - password: el valor del secret de GitHub Actions correspondiente
 
 Aunque Grafana usa ese valor como password inicial, el pipeline ademas lo sincroniza explicitamente dentro del pod para asegurar que el primer login funcione incluso cuando ya existe estado persistido.
+
+La solucion definitiva para que funcione a la primera es esta:
+
+1. Helm instala o actualiza Grafana.
+2. El workflow ejecuta `grafana cli admin reset-admin-password` con `--homepath` y `--config` explicitos.
+3. El workflow hace un login real por HTTP contra Grafana usando el password del secret.
+4. Si el login falla, el pipeline falla.
+
+Con eso se evita que GitHub Actions marque el despliegue como exitoso cuando la interfaz web todavia no acepta el password configurado.
 
 Secrets esperados por el pipeline:
 
