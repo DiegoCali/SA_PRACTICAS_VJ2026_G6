@@ -3,6 +3,9 @@ alertmanager:
 
 grafana:
   adminPassword: CHANGE_ME_GRAFANA_ADMIN_PASSWORD
+  persistence:
+    enabled: true
+    size: 10Gi
   ingress:
     enabled: true
     ingressClassName: traefik

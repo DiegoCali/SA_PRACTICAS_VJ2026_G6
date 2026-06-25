@@ -206,6 +206,10 @@ Ese chart instala al menos:
 - kube-state-metrics
 - node-exporter
 
+En este proyecto, `Grafana` queda con persistencia habilitada tanto en `dev` como en `prod`.
+Eso permite conservar dashboards y estado entre redeploys.
+Para evitar inconsistencias entre el secret y la base interna de Grafana, el pipeline ejecuta un reset del usuario `admin` justo despues de instalar o actualizar el stack de monitoreo.
+
 Ejemplo:
 
 ```bash
@@ -256,6 +260,8 @@ Credenciales:
 
 - usuario: `admin`
 - password: el valor del secret de GitHub Actions correspondiente
+
+Aunque Grafana usa ese valor como password inicial, el pipeline ademas lo sincroniza explicitamente dentro del pod para asegurar que el primer login funcione incluso cuando ya existe estado persistido.
 
 Secrets esperados por el pipeline:
 

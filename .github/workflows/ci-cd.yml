@@ -354,6 +354,12 @@ jobs:
             --wait \
             --timeout 900s
 
+      - name: Sync Grafana admin password
+        run: |
+          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
+          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
+            /usr/share/grafana/bin/grafana cli admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_DEV }}"
+
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
 
@@ -536,6 +542,12 @@ jobs:
             --set grafana.ingress.hosts[0]="grafana.${PUBLIC_IP}.nip.io" \
             --wait \
             --timeout 900s
+
+      - name: Sync Grafana admin password
+        run: |
+          kubectl rollout status deployment/monitoring-grafana -n "${MONITORING_NAMESPACE}" --timeout=300s
+          kubectl exec -n "${MONITORING_NAMESPACE}" deploy/monitoring-grafana -c grafana -- \
+            /usr/share/grafana/bin/grafana cli admin reset-admin-password "${{ secrets.GRAFANA_ADMIN_PASSWORD_PROD }}"
 
       - name: Build Helm dependencies
         run: helm dependency build ./k3s-deploy/
