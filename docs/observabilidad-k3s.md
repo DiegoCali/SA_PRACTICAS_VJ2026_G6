@@ -315,7 +315,9 @@ helm upgrade --install filmstars ./k3s-deploy/ \
 
 ## Como entrar a Grafana
 
-> **Captura:** pantalla de login de Grafana (`grafana.<IP>.nip.io`) y vista general de dashboards disponibles tras autenticarse.
+![alt text](../docs/assets/grafana-login.png)
+
+![alt text](../docs/assets/grafana-dashboards.png)
 
 Grafana se publica por Ingress.
 

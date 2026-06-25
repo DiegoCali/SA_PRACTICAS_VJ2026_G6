@@ -49,7 +49,7 @@ Los módulos son bloques reutilizables de recursos relacionados. En FilmStars:
 
 Los environments `dev` y `prod` llaman a los mismos módulos con distintos valores de CIDR e `instance_type`.
 
-> **Captura:** consola de AWS EC2 mostrando la instancia, la Elastic IP y el Security Group creados por Terraform.
+![alt text](../docs/assets/instanciaEC2.png)
 
 ---
 
@@ -212,7 +212,9 @@ Cada módulo de Ansible compara el estado actual con el deseado antes de actuar:
 
 Esto hace que ejecutar el mismo playbook dos veces produzca exactamente el mismo resultado sin efectos secundarios.
 
-> **Captura:** salida del terminal del playbook `provision-k3s.yml` con los tres roles (`common`, `k3s-server`, `helm`) completados y el resumen `ok=X changed=Y unreachable=0 failed=0`.
+![alt text](../docs/assets/playbook1.png)
+
+![alt text](../docs/assets/playbook2.png)
 
 ---
 
