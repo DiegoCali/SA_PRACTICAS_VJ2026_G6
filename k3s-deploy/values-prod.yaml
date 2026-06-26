@@ -97,6 +97,10 @@ global:
     maxReplicas: 3
     targetCPUUtilization: 80
 
+monitoring:
+  enabled: false
+  namespace: monitoring
+
 secrets:
   global:
     postgresql:

@@ -23,3 +23,16 @@ docs/logs/
 # Helm local artifacts
 k3s-deploy/charts/
 k3s-deploy/Chart.lock
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!**/terraform.tfvars.example
+crash.log
+crash.*.log
+
+# Ansible
+infra/ansible/inventory/hosts.ini
+*.retry

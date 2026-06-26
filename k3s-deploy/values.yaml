@@ -8,6 +8,7 @@ global:
 
   harbor:
     server: harbor.filmstars.local
+    project: filmstars
     username: admin
     password: "CHANGE_ME"
     imagePullSecretName: harbor-credentials
@@ -168,6 +169,10 @@ global:
     minReplicas: 2
     maxReplicas: 5
     targetCPUUtilization: 70
+
+monitoring:
+  enabled: false
+  namespace: monitoring
 
 secrets:
   global:

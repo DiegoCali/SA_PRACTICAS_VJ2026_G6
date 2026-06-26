@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AdminService } from '../admin/admin.service';
 import { ComprasService } from '../compras/compras.service';
+import { MetricsService } from '../metrics/metrics.service';
 import { PeliculasService } from '../peliculas/peliculas.service';
 import { SeleccionService } from '../seleccion/seleccion.service';
 
@@ -11,32 +12,49 @@ export class ValidacionBoletosService {
   constructor(
     private readonly adminService: AdminService,
     private readonly comprasService: ComprasService,
+    private readonly metricsService: MetricsService,
     private readonly peliculasService: PeliculasService,
     private readonly seleccionService: SeleccionService,
   ) {}
 
   async validarBoleto(codigoQR: string) {
-    const resultadoBoleto = await this.comprasService.validarBoleto(codigoQR);
+    const startedAt = process.hrtime.bigint();
+    let resultado = 'ERROR';
 
-    if (resultadoBoleto.codigo !== 'OK') {
+    try {
+      const resultadoBoleto = await this.comprasService.validarBoleto(codigoQR);
+      resultado = resultadoBoleto.codigo ?? 'UNKNOWN';
+
+      if (resultadoBoleto.codigo !== 'OK') {
+        return resultadoBoleto;
+      }
+
+      await this.marcarAsientoEnUso(resultadoBoleto.boleto);
+
       return resultadoBoleto;
+    } finally {
+      this.metricsService.recordTicketValidation('qr', resultado, this.elapsedSeconds(startedAt));
     }
-
-    await this.marcarAsientoEnUso(resultadoBoleto.boleto);
-
-    return resultadoBoleto;
   }
 
   async validarBoletoPorId(boletoId: string) {
-    const resultadoBoleto = await this.comprasService.validarBoletoPorId(boletoId);
+    const startedAt = process.hrtime.bigint();
+    let resultado = 'ERROR';
 
-    if (resultadoBoleto.codigo !== 'OK') {
+    try {
+      const resultadoBoleto = await this.comprasService.validarBoletoPorId(boletoId);
+      resultado = resultadoBoleto.codigo ?? 'UNKNOWN';
+
+      if (resultadoBoleto.codigo !== 'OK') {
+        return resultadoBoleto;
+      }
+
+      await this.marcarAsientoEnUso(resultadoBoleto.boleto);
+
       return resultadoBoleto;
+    } finally {
+      this.metricsService.recordTicketValidation('id', resultado, this.elapsedSeconds(startedAt));
     }
-
-    await this.marcarAsientoEnUso(resultadoBoleto.boleto);
-
-    return resultadoBoleto;
   }
 
   async buscarBoletos(filters: {
@@ -113,5 +131,9 @@ export class ValidacionBoletosService {
     } catch {
       return null;
     }
+  }
+
+  private elapsedSeconds(startedAt: bigint): number {
+    return Number(process.hrtime.bigint() - startedAt) / 1_000_000_000;
   }
 }

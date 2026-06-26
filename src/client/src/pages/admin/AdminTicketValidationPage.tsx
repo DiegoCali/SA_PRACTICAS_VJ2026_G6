@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Html5Qrcode } from "html5-qrcode"
 import {
+  Camera,
   ImageUp,
   Loader2,
   CheckCircle2,
@@ -147,6 +148,10 @@ export default function AdminTicketValidationPage() {
   })
 
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const [isCameraActive, setIsCameraActive] = React.useState(false)
+  const [cameraError, setCameraError] = React.useState("")
+  const [scannerReady, setScannerReady] = React.useState(false)
+  const html5QrCodeRef = React.useRef<Html5Qrcode | null>(null)
   const showContingencyResults = searchLoading || Boolean(searchError) || searchResults.length > 0
 
   async function validar(codigoQR: string) {
@@ -186,6 +191,80 @@ export default function AdminTicketValidationPage() {
       console.error(err)
       setScanLoading(false)
     }
+  }
+
+  async function startCamera() {
+    setCameraError("")
+    try {
+      const tempStream = await navigator.mediaDevices.getUserMedia({ video: true })
+      tempStream.getTracks().forEach(track => track.stop())
+
+      setScannerReady(true)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error al iniciar la cámara"
+      setCameraError(msg)
+      console.error("[startCamera/permission]", err)
+    }
+  }
+
+  React.useEffect(() => {
+    if (!scannerReady) return
+
+    let cancelled = false
+    setIsCameraActive(true)
+
+    const scanner = new Html5Qrcode("qr-camera-reader")
+    html5QrCodeRef.current = scanner
+
+    async function init() {
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          (decodedText) => {
+            validar(decodedText)
+            stopCamera()
+          },
+          () => { /* ignore */ },
+        )
+      } catch {
+        if (cancelled) return
+        try {
+          await scanner.start(
+            { facingMode: "user" },
+            { fps: 10, qrbox: { width: 250, height: 250 } },
+            (decodedText) => {
+              validar(decodedText)
+              stopCamera()
+            },
+            () => { /* ignore */ },
+          )
+        } catch (err) {
+          if (!cancelled) {
+            const msg = err instanceof Error ? err.message : "Error al iniciar la cámara"
+            setIsCameraActive(false)
+            setCameraError(msg)
+            console.error("[startCamera/init]", err)
+          }
+        }
+      }
+    }
+
+    init()
+
+    return () => { cancelled = true }
+  }, [scannerReady])
+
+  function stopCamera() {
+    const scanner = html5QrCodeRef.current
+    if (scanner) {
+      try { scanner.stop() } catch { /* ignore */ }
+      try { scanner.clear() } catch { /* ignore */ }
+    }
+    html5QrCodeRef.current = null
+    setIsCameraActive(false)
+    setCameraError("")
+    setScannerReady(false)
   }
 
   async function handleSearch(e: React.FormEvent) {
@@ -255,6 +334,16 @@ export default function AdminTicketValidationPage() {
     const file = e.dataTransfer.files?.[0]
     if (file) handleFile(file)
   }
+
+  React.useEffect(() => {
+    const scanner = html5QrCodeRef.current
+    return () => {
+      if (scanner) {
+        try { scanner.stop() } catch { /* ignore */ }
+        try { scanner.clear() } catch { /* ignore */ }
+      }
+    }
+  }, [])
 
   return (
     <div className="space-y-6">
@@ -366,6 +455,56 @@ export default function AdminTicketValidationPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Escáner con cámara</CardTitle>
+          <CardDescription>
+            Usa la cámara para escanear el código QR desde el celular del cliente.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!isCameraActive ? (
+            <div className="flex flex-col items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={startCamera}
+                disabled={scanLoading}
+              >
+                <Camera className="h-4 w-4" />
+                Iniciar cámara
+              </Button>
+            </div>
+          ) : null }
+          <div
+            id="qr-camera-reader"
+            className="overflow-hidden rounded-2xl border border-border"
+            style={{ maxWidth: 400, display: isCameraActive ? 'block' : 'none' }}
+          />
+          {isCameraActive && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">
+                  Apunta la cámara al código QR del boleto
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={stopCamera}
+                >
+                  Detener cámara
+                </Button>
+              </div>
+            </div>
+          )}
+          {cameraError && (
+            <p className="text-sm text-destructive">{cameraError}</p>
+          )}
+        </CardContent>
+      </Card>
 
       {result && (
         <div className="space-y-3">

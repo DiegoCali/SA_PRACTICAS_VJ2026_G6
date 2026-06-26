@@ -43,11 +43,15 @@ echo "Encontrados $spec_count archivos de test"
 cd "$service_dir"
 
 echo "Instalando dependencias..."
-if ! pnpm install --silent > /dev/null 2>&1; then
+install_log="$(mktemp)"
+if ! pnpm install --silent > "$install_log" 2>&1; then
   echo "[FAIL] Error en pnpm install"
+  cat "$install_log"
+  rm -f "$install_log"
   echo "{\"service\":\"$SERVICE\",\"status\":\"FAIL_INSTALL\",\"has_tests\":true}" > "$OUTPUT_FILE"
   exit 1
 fi
+rm -f "$install_log"
 
 echo "Ejecutando tests..."
 if PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm test:cov > /dev/null 2>&1; then

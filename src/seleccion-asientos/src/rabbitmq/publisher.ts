@@ -7,7 +7,7 @@ export class RabbitMQPublisher implements OnModuleInit {
   private channel: Channel;
   private readonly exchange = 'seat_events';
   private retries = 0;
-  private maxRetries = 10;
+  private reconectando = false;
 
   async onModuleInit() {
     await this.connectWithRetry();
@@ -18,13 +18,21 @@ export class RabbitMQPublisher implements OnModuleInit {
       await this.connect();
     } catch (error) {
       this.retries++;
-      if (this.retries <= this.maxRetries) {
-        console.log(` RabbitMQ no disponible, reintentando en 5 seg... (${this.retries}/${this.maxRetries})`);
-        setTimeout(() => this.connectWithRetry(), 5000);
-      } else {
-        console.error(' No se pudo conectar a RabbitMQ después de múltiples intentos');
-      }
+      const delay = Math.min(5000 * this.retries, 30000);
+      console.log(` RabbitMQ no disponible, reintentando en ${delay / 1000}s (intento ${this.retries})`);
+      setTimeout(() => this.connectWithRetry(), delay);
     }
+  }
+
+  private handleDisconnect() {
+    if (this.reconectando) return;
+    this.reconectando = true;
+    console.log('Conexion a RabbitMQ perdida, reconectando...');
+    this.retries = 0;
+    setTimeout(() => {
+      this.reconectando = false;
+      this.connectWithRetry();
+    }, 2000);
   }
 
   async connect() {
@@ -33,6 +41,11 @@ export class RabbitMQPublisher implements OnModuleInit {
     this.channel = await this.connection.createChannel();
     await this.channel.assertExchange(this.exchange, 'direct', { durable: true });
     console.log('RabbitMQ Publisher conectado');
+
+    this.connection.on('close', () => this.handleDisconnect());
+    this.connection.on('error', (err: any) => console.error(`Conexion RabbitMQ error: ${err.message}`));
+    this.channel.on('close', () => this.handleDisconnect());
+    this.channel.on('error', (err: any) => console.error(`Canal RabbitMQ error: ${err.message}`));
   }
 
   async publishReservaCreada(data: {
@@ -46,23 +59,35 @@ export class RabbitMQPublisher implements OnModuleInit {
       console.log(' Canal no disponible, mensaje no enviado');
       return;
     }
-    const message = Buffer.from(JSON.stringify(data));
-    this.channel.publish(this.exchange, 'reserva.created', message, { persistent: true });
-    console.log(` Evento 'reserva.created' para reserva ${data.reservaId}`);
+    try {
+      const message = Buffer.from(JSON.stringify(data));
+      this.channel.publish(this.exchange, 'reserva.created', message, { persistent: true });
+      console.log(` Evento 'reserva.created' para reserva ${data.reservaId}`);
+    } catch (error: any) {
+      console.error(`No se pudo publicar 'reserva.created': ${error.message}`);
+    }
   }
 
   async publishPagoSolicitado(reservaId: string, asientos: string[]) {
     if (!this.channel) return;
-    const message = Buffer.from(JSON.stringify({ reservaId, asientos }));
-    this.channel.publish(this.exchange, 'payment.requested', message, { persistent: true });
-    console.log(` Evento 'payment.requested' para reserva ${reservaId}`);
+    try {
+      const message = Buffer.from(JSON.stringify({ reservaId, asientos }));
+      this.channel.publish(this.exchange, 'payment.requested', message, { persistent: true });
+      console.log(` Evento 'payment.requested' para reserva ${reservaId}`);
+    } catch (error: any) {
+      console.error(`No se pudo publicar 'payment.requested': ${error.message}`);
+    }
   }
 
   async publishReservaCancelada(reservaId: string) {
     if (!this.channel) return;
-    const message = Buffer.from(JSON.stringify({ reservaId }));
-    this.channel.publish(this.exchange, 'reserva.cancelled', message, { persistent: true });
-    console.log(` Evento 'reserva.cancelled' para reserva ${reservaId}`);
+    try {
+      const message = Buffer.from(JSON.stringify({ reservaId }));
+      this.channel.publish(this.exchange, 'reserva.cancelled', message, { persistent: true });
+      console.log(` Evento 'reserva.cancelled' para reserva ${reservaId}`);
+    } catch (error: any) {
+      console.error(`No se pudo publicar 'reserva.cancelled': ${error.message}`);
+    }
   }
 
   async close() {

@@ -9,7 +9,7 @@ export class Consumer implements OnModuleInit {
   private ch: Channel;
   private readonly exchange = 'seat_events';
   private retries = 0;
-  private maxRetries = 10;
+  private reconectando = false;
 
   constructor(private readonly cache: ReservaCacheService) {
     this.logger.log('Consumer instanciado');
@@ -30,13 +30,21 @@ export class Consumer implements OnModuleInit {
     } catch (err: any) {
       this.logger.error(`Error conectando a RabbitMQ: ${err.message}`, err.stack);
       this.retries++;
-      if (this.retries <= this.maxRetries) {
-        this.logger.warn(`Reintentando en 5s (${this.retries}/${this.maxRetries})`);
-        setTimeout(() => this.connectWithRetry(), 5000);
-      } else {
-        this.logger.error('Agotados todos los reintentos de RabbitMQ');
-      }
+      const delay = Math.min(5000 * this.retries, 30000);
+      this.logger.warn(`Reintentando en ${delay / 1000}s (intento ${this.retries})`);
+      setTimeout(() => this.connectWithRetry(), delay);
     }
+  }
+
+  private handleDisconnect() {
+    if (this.reconectando) return;
+    this.reconectando = true;
+    this.logger.warn('Conexion a RabbitMQ perdida, reconectando...');
+    this.retries = 0;
+    setTimeout(() => {
+      this.reconectando = false;
+      this.connectWithRetry();
+    }, 2000);
   }
 
   private async connect() {
@@ -46,6 +54,11 @@ export class Consumer implements OnModuleInit {
     this.ch = await this.conn.createChannel();
     await this.ch.assertExchange(this.exchange, 'direct', { durable: true });
     this.logger.log(`Exchange '${this.exchange}' asegurado`);
+
+    this.conn.on('close', () => this.handleDisconnect());
+    this.conn.on('error', (err: any) => this.logger.error(`Conexion RabbitMQ error: ${err.message}`));
+    this.ch.on('close', () => this.handleDisconnect());
+    this.ch.on('error', (err: any) => this.logger.error(`Canal RabbitMQ error: ${err.message}`));
   }
 
   private async setupQueues() {

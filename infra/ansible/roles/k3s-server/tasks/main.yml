@@ -1,0 +1,35 @@
+---
+- name: Download k3s install script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /tmp/install-k3s.sh
+    mode: "0755"
+
+- name: Install k3s server (idempotente)
+  ansible.builtin.shell: |
+    set -e
+    INSTALL_K3S_EXEC="{{ k3s_install_exec }}{{ ' --tls-san ' + k3s_public_ip if k3s_public_ip | length > 0 else '' }}" \
+    {{ ('INSTALL_K3S_VERSION=' + k3s_version) if k3s_version else '' }} \
+    /tmp/install-k3s.sh
+  args:
+    creates: /usr/local/bin/k3s
+
+- name: Wait for k3s kubeconfig to exist
+  ansible.builtin.wait_for:
+    path: /etc/rancher/k3s/k3s.yaml
+    timeout: 120
+
+- name: Wait for node to report Ready
+  ansible.builtin.command: kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml get nodes --no-headers
+  register: node_status
+  until: "'Ready' in node_status.stdout"
+  retries: 30
+  delay: 10
+  changed_when: false
+
+- name: Rewrite kubeconfig server address to the public IP
+  ansible.builtin.replace:
+    path: /etc/rancher/k3s/k3s.yaml
+    regexp: 'https://127\.0\.0\.1:6443'
+    replace: "https://{{ k3s_public_ip }}:6443"
+  when: k3s_public_ip | length > 0
